@@ -909,6 +909,161 @@
       0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
       100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.7); opacity: 0; }
     }
+
+    /* ==================== 考前保命口袋书 & 作文模板训练器 & 套卷台账 ==================== */
+    .pocket-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 160;
+      background: var(--bg);
+      display: none;
+      flex-direction: column;
+    }
+    .pocket-overlay.open { display: flex; }
+    .pocket-header {
+      background: linear-gradient(135deg, #1E3A8A, #4338CA);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .pocket-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 14px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .pocket-tab-btn {
+      padding: 7px 12px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--muted);
+      background: #F1F5F9;
+      white-space: nowrap;
+      border: 1.5px solid transparent;
+    }
+    .pocket-tab-btn.active {
+      background: var(--primary-bg);
+      color: var(--primary);
+      border-color: #93C5FD;
+    }
+    .pocket-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 36px;
+      max-width: 760px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .formula-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .formula-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-left: 4px solid var(--primary-light);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .formula-card h4 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .formula-card p {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+    .essay-box {
+      background: #fff;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .essay-text {
+      font-size: 14px;
+      line-height: 1.85;
+      color: #0F172A;
+      background: #F8FAFC;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 10px 0;
+      white-space: pre-wrap;
+    }
+    .cloze-blank {
+      display: inline-block;
+      min-width: 68px;
+      padding: 1px 8px;
+      margin: 0 2px;
+      border-radius: 6px;
+      background: #FEF3C7;
+      border: 1.5px dashed #F59E0B;
+      color: #FEF3C7;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+    }
+    .cloze-blank.revealed {
+      background: var(--green-bg);
+      border-style: solid;
+      border-color: var(--green);
+      color: #065F46;
+    }
+    .score-input-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .score-field {
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .score-field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .score-field input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      outline: none;
+    }
+    .paper-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
@@ -922,6 +1077,7 @@
           <span class="countdown-pill" id="countdownPill">距春考 17 天</span>
         </div>
         <div class="stats-pills">
+          <button class="stat-pill" style="background:rgba(251,191,36,0.28); border:1px solid rgba(251,191,36,0.55);" onclick="openPocketGuide('math')" title="随时速查数学公式、100分作文模板与考场策略">📖 口袋书</button>
           <button class="stat-pill" onclick="toggleSound()" id="soundToggleBtn" title="开关游戏音效">🔊</button>
           <button class="stat-pill" onclick="switchTab('mecha')" title="能量币，可抽盲盒/换奖励">🪙 <span id="topCoins">0</span></button>
           <span class="stat-pill" title="经验值">⚡ <span id="topXp">0</span></span>
@@ -1110,10 +1266,40 @@
           <div class="subj-icon subj-cn">📖</div>
           <div class="level-info">
             <h3>语文基础保分专项（5题）</h3>
-            <div class="level-meta"><span class="tag tag-blue">稳拿105+</span><span>错别字 / 成语 / 病句 / 古诗文</span></div>
+            <div class="level-meta"><span class="tag tag-blue">稳拿105+</span><span>错别字 / 成语 / 病句 / 标点 / 文言</span></div>
           </div>
         </div>
         <button class="btn btn-primary btn-sm">开练</button>
+      </div>
+
+      <div class="level-card" style="border-color:#93C5FD; background:#F8FAFF;" onclick="startMathFillDrill()">
+        <div class="level-left">
+          <div class="subj-icon subj-math">✍️</div>
+          <div class="level-info">
+            <h3>数学手算填空特训（6题 · 专攻25分填空）</h3>
+            <div class="level-meta"><span class="tag tag-blue">无选项盲测</span><span>指对数 / 数列 / 向量 / 二次函数 / 计数</span></div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm">开练</button>
+      </div>
+
+      <div class="level-card" style="border-color:#FDBA74; background:#FFFDF7;" onclick="startEssayTemplateDrill()">
+        <div class="level-left">
+          <div class="subj-icon subj-en">📝</div>
+          <div class="level-info">
+            <h3>100分作文金句与模板挖空特训（8题）</h3>
+            <div class="level-meta"><span class="tag tag-orange">提分杠杆</span><span>英语40分书信通知 + 语文60分作文名句</span></div>
+          </div>
+        </div>
+        <button class="btn btn-orange btn-sm">开练</button>
+      </div>
+
+      <div class="card" style="background:linear-gradient(135deg, #FEF3C7, #FFF7ED); border-color:#FCD34D; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div>
+          <div style="font-size:15px; font-weight:800; color:#92400E;">📖 考前保命口袋书（早读/睡前必翻）</div>
+          <div style="font-size:12px; color:#B45309; margin-top:2px;">数学20公式+解答题防白卷模板 · 英语3套万能作文背诵 · 语文名句与考场配速</div>
+        </div>
+        <button class="btn btn-orange btn-sm" onclick="openPocketGuide('math')">立即翻看 →</button>
       </div>
     </section>
 
@@ -1155,6 +1341,31 @@
       </div>
 
       <div class="card">
+        <div class="section-title">
+          <span>📄 真题套卷实考分数台账（450分制）</span>
+          <span class="tag tag-green">目标 300–325+</span>
+        </div>
+        <p style="font-size:12.5px; color:var(--muted);">纸上做完 2024 / 2025 / 2026 真题或学校模考后，把三科真实估分记下来，系统自动算总分、看提分曲线并同步进微信战报！</p>
+        <input type="text" id="paperNameInput" class="fill-input" style="font-size:14px; padding:9px 12px; margin-top:10px;" placeholder="套卷名称（如：2024年广东3+证书真题）" />
+        <div class="score-input-grid">
+          <div class="score-field">
+            <label>📖 语文 (满分150)</label>
+            <input type="number" id="paperCnInput" min="0" max="150" placeholder="如 105" />
+          </div>
+          <div class="score-field">
+            <label>📐 数学 (满分150)</label>
+            <input type="number" id="paperMathInput" min="0" max="150" placeholder="如 95" />
+          </div>
+          <div class="score-field">
+            <label>🗣️ 英语 (满分150)</label>
+            <input type="number" id="paperEnInput" min="0" max="150" placeholder="如 85" />
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full btn-sm" style="padding:10px;" onclick="addPaperScore()">💾 记录本次实考成绩</button>
+        <div id="paperHistoryBox" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
         <div class="section-title"><span>🏆 阶段限时大测成绩单</span></div>
         <div id="examHistoryBox"></div>
       </div>
@@ -1162,9 +1373,9 @@
       <div class="card">
         <div class="section-title">
           <span>🔐 进度防丢失存档码</span>
-          <span class="tag tag-blue">换手机/清缓存也能恢复</span>
+          <span class="tag tag-blue" id="backupStatusTag">换手机/清缓存也能恢复</span>
         </div>
-        <p style="font-size:12.5px; color:var(--muted);">点击导出后直接发到自己微信保存；若需恢复进度，粘贴存档码到下方点击恢复即可。</p>
+        <p style="font-size:12.5px; color:var(--muted);">建议每 2—3 天导出一次发到自己微信保存；若需恢复进度，粘贴存档码到下方点击恢复即可。</p>
         <div style="display:flex; gap:8px; margin-top:10px;">
           <button class="btn btn-primary btn-sm" style="flex:1;" onclick="exportBackupCode()">📤 一键复制存档码</button>
           <button class="btn btn-outline btn-sm" style="flex:1;" onclick="importBackupCode()">📥 粘贴并恢复进度</button>
@@ -1202,6 +1413,24 @@
       <button class="btn btn-outline btn-sm" style="background:#fff;" onclick="clearScratchpad()">清空</button>
       <button class="btn btn-green btn-sm" onclick="closeScratchpad()">收起继续答题</button>
     </div>
+  </div>
+
+  <!-- ==================== 考前保命口袋书（公式/作文模板/大题步骤/考场配速） ==================== -->
+  <div class="pocket-overlay" id="pocketOverlay">
+    <div class="pocket-header">
+      <div>
+        <div style="font-size:16px; font-weight:800;">📖 1月9日春考 · 考前保命口袋书</div>
+        <div style="font-size:11.5px; opacity:0.88;">早读 / 睡前 / 考前 10 分钟速览，吃透稳冲 300–325+</div>
+      </div>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,0.2); color:#fff;" onclick="closePocketGuide()">✕ 关闭</button>
+    </div>
+    <div class="pocket-tabs" id="pocketTabs">
+      <button class="pocket-tab-btn active" data-ptab="math" onclick="switchPocketTab('math')">📐 数学20公式&大题</button>
+      <button class="pocket-tab-btn" data-ptab="en_essay" onclick="switchPocketTab('en_essay')">🗣️ 英语40分作文</button>
+      <button class="pocket-tab-btn" data-ptab="cn_essay" onclick="switchPocketTab('cn_essay')">📖 语文60分作文&默写</button>
+      <button class="pocket-tab-btn" data-ptab="strategy" onclick="switchPocketTab('strategy')">⏱️ 考场配速&止损</button>
+    </div>
+    <div class="pocket-body" id="pocketBody"></div>
   </div>
 
   <!-- ==================== 底部 5 导航栏 ==================== -->
@@ -1339,7 +1568,7 @@
         },
         questions: [
           {
-            id: "q_d0_1",
+            id: "q_d0_1", subj: "math",
             q: "【数学·送分热身】已知集合 A = {1, 2, 3}，集合 B = {2, 3, 5}，则交集 A ∩ B = （ ）",
             opts: ["{2, 3}", "{1, 2, 3, 5}", "{1}", "{5}"],
             ans: 0,
@@ -1347,7 +1576,7 @@
             tip: "口诀：∩ 像门框，只留公共的。"
           },
           {
-            id: "q_d0_2",
+            id: "q_d0_2", subj: "en",
             q: "【英语·送分热身】— I'm sorry I'm late.\n— ______. Come in, please.",
             opts: ["Never mind", "You're welcome", "Good luck", "I'd love to"],
             ans: 0,
@@ -1356,7 +1585,7 @@
             audio: "I'm sorry I'm late. Never mind."
           },
           {
-            id: "q_d0_3",
+            id: "q_d0_3", subj: "cn",
             q: "【语文·送分热身】下列词语书写完全正确的一项是（ ）",
             opts: ["迫不及待", "迫不急待", "谈笑风声", "不可思意"],
             ans: 0,
@@ -2181,7 +2410,7 @@
     const QUESTION_MAP = {};
     LEVELS.forEach(lvl => {
       lvl.questions.forEach(q => {
-        QUESTION_MAP[q.id] = { ...q, levelId: lvl.id, subj: lvl.subj, tag: lvl.tag, levelTitle: lvl.title };
+        QUESTION_MAP[q.id] = { ...q, levelId: lvl.id, subj: q.subj || lvl.subj, tag: q.tag || lvl.tag, levelTitle: lvl.title };
       });
     });
 
@@ -2337,6 +2566,363 @@
         tip: "口诀：商店先不买 = Just looking, thanks。",
         audio: "Can I help you, sir? Just looking, thanks."
       },
+      // --- 英语扩容：完形填空高频语境 (+10题) ---
+      {
+        id: "ext_en_19", subj: "en", tag: "真题·完形填空", levelId: "d4_en",
+        q: "【完形填空】The little boy was ______ excited that he couldn't fall asleep before the school trip.",
+        opts: ["so", "too", "very", "such"], ans: 0,
+        exp: "固定句型 so + 形容词 + that 从句，表示“如此……以至于……”。",
+        tip: "口诀：看见 形容词 + that 从句，前面秒选 so！",
+        audio: "The little boy was so excited that he couldn't fall asleep."
+      },
+      {
+        id: "ext_en_20", subj: "en", tag: "真题·完形填空", levelId: "d3_en",
+        q: "【完形填空】Please ______ the lights when you leave the classroom to save electricity.",
+        opts: ["turn off", "turn on", "turn up", "turn down"], ans: 0,
+        exp: "为了省电，离开教室应该“关灯”turn off；turn on 是打开，turn up 调大声音。",
+        tip: "高频短语：turn on（打开）、turn off（关闭）、turn down（调小/拒绝）。",
+        audio: "Please turn off the lights when you leave the classroom."
+      },
+      {
+        id: "ext_en_21", subj: "en", tag: "真题·完形填空", levelId: "d3_en",
+        q: "【完形填空】If you don't know the meaning of the new word, you can ______ it up in a dictionary.",
+        opts: ["look", "put", "give", "make"], ans: 0,
+        exp: "固定动词短语 look up 表示“（在词典、资料中）查阅”。",
+        tip: "口诀：查词典 = look up in a dictionary。",
+        audio: "You can look it up in a dictionary."
+      },
+      {
+        id: "ext_en_22", subj: "en", tag: "真题·完形填空", levelId: "d4_en",
+        q: "【完形填空】Hurry up, ______ we will miss the early train to Guangzhou!",
+        opts: ["or", "and", "so", "but"], ans: 0,
+        exp: "祈使句 + or + 句子，表示“否则就会……”。快点，否则会错过早班火车！",
+        tip: "口诀：Hurry up 后面配 or（否则）！",
+        audio: "Hurry up, or we will miss the early train!"
+      },
+      {
+        id: "ext_en_23", subj: "en", tag: "真题·完形填空", levelId: "d3_en",
+        q: "【完形填空】The sports meeting was ______ off because of the heavy rain.",
+        opts: ["put", "taken", "turned", "cut"], ans: 0,
+        exp: "固定短语 put off 表示“推迟、延期”；运动会因大雨被推迟了。",
+        tip: "高频短语：put off（推迟）、take off（脱下/起飞）。",
+        audio: "The sports meeting was put off because of the heavy rain."
+      },
+      {
+        id: "ext_en_24", subj: "en", tag: "真题·完形填空", levelId: "d4_en",
+        q: "【完形填空】We didn't go to the park yesterday ______ it rained heavily all day.",
+        opts: ["because", "so", "but", "unless"], ans: 0,
+        exp: "后半句“下了一整天大雨”是“没去公园”的原因，用连词 because。",
+        tip: "口诀：前果后因用 because，前因后果用 so。",
+        audio: "We didn't go to the park yesterday because it rained heavily."
+      },
+      {
+        id: "ext_en_25", subj: "en", tag: "真题·完形填空", levelId: "d3_en",
+        q: "【完形填空】It ______ me about 30 minutes to walk to school every morning.",
+        opts: ["takes", "spends", "costs", "pays"], ans: 0,
+        exp: "固定句型 It takes sb. + 时间 + to do sth. 表示“做某事花费某人多少时间”。",
+        tip: "铁律：It 做主语花时间，永远只选 takes！人做主语才选 spend。",
+        audio: "It takes me about thirty minutes to walk to school."
+      },
+      {
+        id: "ext_en_26", subj: "en", tag: "真题·完形填空", levelId: "d3_en",
+        q: "【完形填空】My father spent two hours ______ the broken bike yesterday.",
+        opts: ["fixing", "to fix", "fix", "fixed"], ans: 0,
+        exp: "固定句型 spend + 时间/金钱 + (in) doing sth.，动词必须用 -ing 形式。",
+        tip: "口诀：看见 spend，后面动词必加 -ing！",
+        audio: "My father spent two hours fixing the broken bike."
+      },
+      {
+        id: "ext_en_27", subj: "en", tag: "真题·完形填空", levelId: "d4_en",
+        q: "【完形填空】You should be ______ when you cross the busy street.",
+        opts: ["careful", "careless", "angry", "bored"], ans: 0,
+        exp: "过繁忙的马路时应该“小心谨慎”（careful），careless 是粗心的。",
+        tip: "词缀秒认：-ful 表正面“充满”，-less 表否定“没有”。",
+        audio: "You should be careful when you cross the busy street."
+      },
+      {
+        id: "ext_en_28", subj: "en", tag: "真题·完形填空", levelId: "d3_en",
+        q: "【完形填空】Don't worry. I will ______ after your pet dog while you are away.",
+        opts: ["look", "take", "run", "go"], ans: 0,
+        exp: "固定短语 look after 表示“照顾、照看”（同义短语 take care of）。",
+        tip: "高频搭配：look after = take care of（照顾）。",
+        audio: "I will look after your pet dog while you are away."
+      },
+      // --- 英语扩容：语法填空核心考点 (+12题) ---
+      {
+        id: "ext_en_29", subj: "en", tag: "真题·语法填空", levelId: "d4_en",
+        q: "【语法填空】English ______ by millions of people all over the world.",
+        opts: ["is spoken", "speaks", "spoke", "is speaking"], ans: 0,
+        exp: "英语是“被人们说”的，且后面有典型被动标志 by，一般现在时被动语态用 is spoken。",
+        tip: "口诀：看见 by + 执行者，立刻找 be + 过去分词（被动语态）！",
+        audio: "English is spoken by millions of people all over the world."
+      },
+      {
+        id: "ext_en_30", subj: "en", tag: "真题·语法填空", levelId: "d4_en",
+        q: "【语法填空】Look! The boys ______ football happily on the playground.",
+        opts: ["are playing", "play", "played", "will play"], ans: 0,
+        exp: "句首有 Look!（看！）或 Listen!（听！）是现在进行时的标志，主语复数用 are playing。",
+        tip: "口诀：句首有 Look! / Listen! / now，秒选 be + doing！",
+        audio: "Look! The boys are playing football on the playground."
+      },
+      {
+        id: "ext_en_31", subj: "en", tag: "真题·语法填空", levelId: "d4_en",
+        q: "【语法填空】This bridge ______ built five years ago.",
+        opts: ["was", "is", "were", "has"], ans: 0,
+        exp: "five years ago（五年前）表过去，主语 This bridge 是单数且被建造，用一般过去时被动 was built。",
+        tip: "口诀：ago 配过去时，单数被动用 was！",
+        audio: "This bridge was built five years ago."
+      },
+      {
+        id: "ext_en_32", subj: "en", tag: "真题·语法填空", levelId: "d4_en",
+        q: "【语法填空】______ useful advice our teacher gave us!",
+        opts: ["What", "What a", "How", "How a"], ans: 0,
+        exp: "advice（建议）是不可数名词！感叹不可数名词不能加 a，直接用 What + 形容词 + 不可数名词。",
+        tip: "避坑铁律：advice / weather / news / information 不可数，感叹用 What 不加 a！",
+        audio: "What useful advice our teacher gave us!"
+      },
+      {
+        id: "ext_en_33", subj: "en", tag: "真题·语法填空", levelId: "d4_en",
+        q: "【语法填空】— Must I finish the report today?\n— No, you ______. You can hand it in tomorrow.",
+        opts: ["needn't", "mustn't", "can't", "shouldn't"], ans: 0,
+        exp: "Must I ...? 的否定回答永远用 No, you needn't（不必）或 No, you don't have to；mustn't 是“严禁”，语意不符。",
+        tip: "必考陷阱：Must 提问否定答 needn't，绝不选 mustn't！",
+        audio: "Must I finish the report today? No, you needn't."
+      },
+      {
+        id: "ext_en_34", subj: "en", tag: "真题·语法填空", levelId: "d4_en",
+        q: "【语法填空】The boy ______ is wearing a blue jacket is my best friend.",
+        opts: ["who", "which", "where", "when"], ans: 0,
+        exp: "定语从句先行词 The boy 是“人”，且在从句中作主语，关系代词用 who 或 that。",
+        tip: "定语从句秒选：先行词是人用 who，是物用 which！",
+        audio: "The boy who is wearing a blue jacket is my best friend."
+      },
+      {
+        id: "ext_en_35", subj: "en", tag: "真题·语法填空", levelId: "d4_en",
+        q: "【语法填空】Tom runs much ______ than any other student in his class.",
+        opts: ["faster", "fast", "fastest", "more fast"], ans: 0,
+        exp: "句中有比较级黄金标志词 than，且 much 修饰比较级，fast 的比较级为 faster。",
+        tip: "口诀：看见 than，闭眼找比较级（-er 或 more）！",
+        audio: "Tom runs much faster than any other student."
+      },
+      {
+        id: "ext_en_36", subj: "en", tag: "真题·语法填空", levelId: "d3_en",
+        q: "【语法填空】He enjoys ______ to light music when he feels stressed.",
+        opts: ["listening", "to listen", "listen", "listened"], ans: 0,
+        exp: "enjoy / finish / practice / mind / keep 后面接动词，必须用 -ing 形式。",
+        tip: "必背 doing 五金刚：enjoy / finish / practice / mind / keep + doing！",
+        audio: "He enjoys listening to light music."
+      },
+      {
+        id: "ext_en_37", subj: "en", tag: "真题·语法填空", levelId: "d3_en",
+        q: "【语法填空】My parents decide ______ a new computer for my study.",
+        opts: ["to buy", "buying", "buy", "bought"], ans: 0,
+        exp: "decide / want / hope / plan / wish 后面接动词，固定用不定式 to do。",
+        tip: "必背 to do 五金刚：want / hope / plan / decide / wish + to do！",
+        audio: "My parents decide to buy a new computer."
+      },
+      {
+        id: "ext_en_38", subj: "en", tag: "真题·语法填空", levelId: "d4_en",
+        q: "【语法填空】This is ______ honest boy, so everyone trusts him.",
+        opts: ["an", "a", "the", "/"], ans: 0,
+        exp: "honest 中字母 h 不发音，以元音音素 /ɒ/ 开头，泛指“一个诚实的男孩”用不定冠词 an。",
+        tip: "冠词必考坑：an hour / an honest boy（h不发音用 an）；a university（u发/ju:/用 a）！",
+        audio: "This is an honest boy, so everyone trusts him."
+      },
+      {
+        id: "ext_en_39", subj: "en", tag: "真题·语法填空", levelId: "d4_en",
+        q: "【语法填空】Not only my sister but also I ______ going to visit the museum this Sunday.",
+        opts: ["am", "is", "are", "were"], ans: 0,
+        exp: "Not only ... but also ... 连接两个主语遵循“就近原则”，动词跟最近的主语 I 保持一致，选 am。",
+        tip: "口诀：not only...but also... / neither...nor... 看离动词最近的主语！",
+        audio: "Not only my sister but also I am going to visit the museum."
+      },
+      {
+        id: "ext_en_40", subj: "en", tag: "真题·语法填空", levelId: "d4_en",
+        q: "【语法填空】Could you tell me ______?",
+        opts: ["where the bank is", "where is the bank", "where was the bank", "is where the bank"], ans: 0,
+        exp: "宾语从句必须用“陈述语序”（主语在动词前面），即 where the bank is，绝不能倒装成 where is the bank！",
+        tip: "宾语从句铁律：永远选“连接词 + 主语 + 动词”的陈述语序！",
+        audio: "Could you tell me where the bank is?"
+      },
+      // --- 英语扩容：阅读理解定位法 (+10题) ---
+      {
+        id: "ext_en_41", subj: "en", tag: "真题·阅读定位", levelId: "d2_en",
+        q: "【阅读菜单】\"Happy Noodle House: Beef Noodles ¥18, Chicken Noodles ¥15, Tomato Egg Noodles ¥12. Free green tea for all customers! Open: 10:30 AM - 9:30 PM.\"\n\nHow much is a bowl of Chicken Noodles?",
+        opts: ["15 yuan", "18 yuan", "12 yuan", "Free"], ans: 0,
+        exp: "定位关键词 Chicken Noodles，紧随其后的价格是 ¥15。",
+        tip: "阅读广告题：直接找题干原词 Chicken Noodles 对应的数字！",
+        audio: "Chicken noodles are fifteen yuan."
+      },
+      {
+        id: "ext_en_42", subj: "en", tag: "真题·阅读定位", levelId: "d2_en",
+        q: "【阅读通知】\"English Speech Contest: Time: 2:30 PM, Friday, Dec 27. Place: School Hall (3rd Floor). Sign up at Room 204 before Wednesday.\"\n\nWhere will the English Speech Contest be held?",
+        opts: ["In the School Hall", "In Room 204", "On the playground", "In the library"], ans: 0,
+        exp: "注意区分 Place（举办地点：School Hall）和 Sign up（报名地点：Room 204），问举办地选 School Hall。",
+        tip: "阅读避坑：看清问的是活动地点（held/Place）还是报名地点（Sign up）！",
+        audio: "The contest will be held in the School Hall."
+      },
+      {
+        id: "ext_en_43", subj: "en", tag: "真题·阅读定位", levelId: "d2_en",
+        q: "【阅读失物招领】\"Lost: A black backpack with a math textbook and a student ID card inside. Left in the dining hall at noon. If found, please call Li Hua at 138-0013-8000.\"\n\nWhat color is Li Hua's lost backpack?",
+        opts: ["Black", "Blue", "White", "Red"], ans: 0,
+        exp: "定位 backpack，前面直接写着 A black backpack（黑色双肩包）。",
+        tip: "定位词：color + backpack → black，2秒得分！",
+        audio: "Lost: A black backpack."
+      },
+      {
+        id: "ext_en_44", subj: "en", tag: "真题·阅读定位", levelId: "d2_en",
+        q: "【阅读短文】\"Drinking enough water every day helps keep your body healthy. Doctors advise teenagers to drink about 6 to 8 glasses of water daily instead of sweet cola.\"\n\nHow many glasses of water do doctors advise teenagers to drink every day?",
+        opts: ["6 to 8 glasses", "2 to 3 glasses", "10 to 12 glasses", "Only 1 glass"], ans: 0,
+        exp: "定位 glasses of water，原文直接给出 about 6 to 8 glasses of water daily。",
+        tip: "问 How many 直接扫原文里的阿拉伯数字！",
+        audio: "Doctors advise teenagers to drink six to eight glasses of water daily."
+      },
+      {
+        id: "ext_en_45", subj: "en", tag: "真题·阅读定位", levelId: "d2_en",
+        q: "【阅读邮件】\"Hi Jack, Our class will visit the Science Park by school bus at 8:00 AM next Tuesday. Please bring your own lunch and a bottle of water. — Wang Lin\"\n\nHow will the class go to the Science Park?",
+        opts: ["By school bus", "By subway", "On foot", "By bike"], ans: 0,
+        exp: "问 How（交通方式），定位原文 by school bus（乘校车）。",
+        tip: "口诀：问交通方式 How，回原文秒找 by + 交通工具！",
+        audio: "Our class will visit the Science Park by school bus."
+      },
+      {
+        id: "ext_en_46", subj: "en", tag: "真题·阅读定位", levelId: "d2_en",
+        q: "【阅读招聘】\"Weekend Volunteer Needed: City Library needs 5 volunteers to help put books in order. Must be over 16 years old and patient. Email us at volunteer@citylib.org.\"\n\nHow can you apply for this volunteer job?",
+        opts: ["By sending an email", "By making a phone call", "By visiting Room 101", "By writing a letter"], ans: 0,
+        exp: "定位联系方式：原文最后一句 Email us at volunteer@citylib.org（发邮件联系）。",
+        tip: "问联系方式：看末尾是 call（电话）还是 email（发邮件）。",
+        audio: "Email us at volunteer at citylib dot org."
+      },
+      {
+        id: "ext_en_47", subj: "en", tag: "真题·阅读定位", levelId: "d2_en",
+        q: "【阅读贴士】\"Tips for Better Sleep: 1. Go to bed at the same time every night. 2. Turn off your phone 30 minutes before sleeping. 3. Do not drink coffee after 4:00 PM.\"\n\nWhat should you avoid drinking after 4:00 PM?",
+        opts: ["Coffee", "Warm milk", "Water", "Fruit juice"], ans: 0,
+        exp: "定位 4:00 PM，原文第 3 条：Do not drink coffee after 4:00 PM。",
+        tip: "avoid = do not（避免/不要），定位时间 4:00 PM 直接锁答案！",
+        audio: "Do not drink coffee after four PM."
+      },
+      {
+        id: "ext_en_48", subj: "en", tag: "真题·阅读定位", levelId: "d2_en",
+        q: "【阅读短文】\"Shenzhen was a small fishing village more than 40 years ago. Today, it has grown into a modern city famous for high technology and innovation.\"\n\nWhat is Shenzhen famous for today?",
+        opts: ["High technology and innovation", "Fishing villages", "Ancient palaces", "Cold winter weather"], ans: 0,
+        exp: "定位 famous for，原文直接写 famous for high technology and innovation。",
+        tip: "原文原词复现法：famous for 后面紧跟的就是答案！",
+        audio: "Today, Shenzhen is famous for high technology and innovation."
+      },
+      {
+        id: "ext_en_49", subj: "en", tag: "真题·阅读定位", levelId: "d2_en",
+        q: "【阅读车票】\"High-Speed Train G1002: Guangzhou South → Shenzhen North. Departure: 09:15. Arrival: 09:45. Seat: Coach 05, 12F. Price: ¥74.5.\"\n\nHow long does the train ride take?",
+        opts: ["30 minutes", "45 minutes", "15 minutes", "1 hour"], ans: 0,
+        exp: "出发 Departure 09:15，到达 Arrival 09:45，相减得 30 分钟。",
+        tip: "车票题高频词：Departure（出发）、Arrival（到达）。",
+        audio: "Departure is nine fifteen, arrival is nine forty five."
+      },
+      {
+        id: "ext_en_50", subj: "en", tag: "真题·阅读定位", levelId: "d2_en",
+        q: "【阅读环保】\"Green School Week starts on Monday. Students are encouraged to bring reusable cups and recycle waste paper. The class with the most recycled paper will win a prize.\"\n\nWhat will the class with the most recycled paper get?",
+        opts: ["A prize", "A free trip", "New desks", "Extra holidays"], ans: 0,
+        exp: "定位 the most recycled paper，原文末句明确说 will win a prize（赢得奖品）。",
+        tip: "精准对应原文短语 win a prize！",
+        audio: "The class with the most recycled paper will win a prize."
+      },
+      // --- 英语扩容：补全对话高频场景 (+6题) ---
+      {
+        id: "ext_en_51", subj: "en", tag: "真题·补全对话", levelId: "d1_en",
+        q: "— What's the weather like in Guangzhou today?\n— ______.",
+        opts: ["It's sunny and warm", "It's Monday", "It's 8 o'clock", "It's very kind of you"], ans: 0,
+        exp: "What's the weather like? 询问天气状况，回答用 It's + 天气形容词（sunny/rainy/cloudy/warm）。",
+        tip: "口诀：问 weather（天气），找 sunny/rainy/warm/cold！",
+        audio: "What's the weather like today? It's sunny and warm."
+      },
+      {
+        id: "ext_en_52", subj: "en", tag: "真题·补全对话", levelId: "d5_en",
+        q: "— What's wrong with you, young man?\n— ______. I can't stop coughing.",
+        opts: ["I have a bad cold", "I'm fine, thanks", "Good idea", "See you later"], ans: 0,
+        exp: "看病场景：医生问 What's wrong with you? / What's the matter?，回答病情 I have a bad cold / headache / fever。",
+        tip: "看病高频句：What's the matter? → I have a cold / fever。",
+        audio: "What's wrong with you? I have a bad cold."
+      },
+      {
+        id: "ext_en_53", subj: "en", tag: "真题·补全对话", levelId: "d1_en",
+        q: "— Why don't we go for a walk after dinner?\n— ______! Let's go.",
+        opts: ["Sounds great", "Never mind", "I'm sorry to hear that", "Here you are"], ans: 0,
+        exp: "Why don't we ...? / How about ...? 是提建议，同意建议回应 Sounds great! / Good idea!。",
+        tip: "口诀：别人提建议，赞同选 Good idea / Sounds great！",
+        audio: "Why don't we go for a walk? Sounds great!"
+      },
+      {
+        id: "ext_en_54", subj: "en", tag: "真题·补全对话", levelId: "d5_en",
+        q: "— I failed my math test and feel really sad.\n— ______. Keep working hard and you'll do better next time.",
+        opts: ["I'm sorry to hear that", "Congratulations", "Well done", "My pleasure"], ans: 0,
+        exp: "听到别人遭遇坏消息（生病、挂科、受伤），必须礼貌安慰 I'm sorry to hear that。",
+        tip: "口诀：坏消息必回 I'm sorry to hear that！",
+        audio: "I'm sorry to hear that. You'll do better next time."
+      },
+      {
+        id: "ext_en_55", subj: "en", tag: "真题·补全对话", levelId: "d5_en",
+        q: "— Would you like some tea or coffee?\n— ______. Just a glass of water, please.",
+        opts: ["Neither, thanks", "Both, please", "Yes, I would", "Of course"], ans: 0,
+        exp: "后句说“只要一杯水”，说明茶和咖啡两者都不要，英语两者都不选 Neither, thanks。",
+        tip: "口诀：二选一全不要 = Neither, thanks！",
+        audio: "Would you like some tea or coffee? Neither, thanks."
+      },
+      {
+        id: "ext_en_56", subj: "en", tag: "真题·补全对话", levelId: "d1_en",
+        q: "— I am going to take an important exam tomorrow.\n— ______!",
+        opts: ["Good luck", "You're welcome", "Not at all", "That's a pity"], ans: 0,
+        exp: "对方明天要参加重要考试或比赛，祝福语必选 Good luck!（祝你好运！）。",
+        tip: "口诀：考试比赛前送祝福 = Good luck!",
+        audio: "I am going to take an important exam tomorrow. Good luck!"
+      },
+      // --- 英语扩容：完成句子核心句型 (+6题，对应真题10分) ---
+      {
+        id: "ext_en_57", subj: "en", tag: "真题·完成句子", levelId: "d4_en",
+        q: "【完成句子】这个箱子太重了，我搬不动。\nThe box is ______ heavy for me ______ carry.",
+        opts: ["too; to", "so; that", "such; that", "enough; to"], ans: 0,
+        exp: "固定句型 too + 形容词 + (for sb.) + to do sth. 表示“太……而不能做某事”。",
+        tip: "口诀：太……而不能 = too ... to ...（注意后面接动词原形）！",
+        audio: "The box is too heavy for me to carry."
+      },
+      {
+        id: "ext_en_58", subj: "en", tag: "真题·完成句子", levelId: "d4_en",
+        q: "【完成句子】他过去常常在晚饭后打篮球。\nHe ______ ______ play basketball after dinner.",
+        opts: ["used to", "is used to", "was used to", "uses to"], ans: 0,
+        exp: "used to do sth. 表示“过去常常做某事（现在不常做了）”；be used to doing 才是习惯于做某事。",
+        tip: "高频辨析：过去常常 = used to do；习惯于 = be used to doing。",
+        audio: "He used to play basketball after dinner."
+      },
+      {
+        id: "ext_en_59", subj: "en", tag: "真题·完成句子", levelId: "d3_en",
+        q: "【完成句子】在老师的帮助下，我的英语进步很大。\n______ the teacher's ______, my English has improved a lot.",
+        opts: ["With; help", "Under; help", "By; helping", "In; help"], ans: 0,
+        exp: "固定介词短语 with one's help / with the help of ... 表示“在某人的帮助下”。",
+        tip: "背熟：在……帮助下 = with one's help（介词用 with 不是 under）！",
+        audio: "With the teacher's help, my English has improved a lot."
+      },
+      {
+        id: "ext_en_60", subj: "en", tag: "真题·完成句子", levelId: "d3_en",
+        q: "【完成句子】我们都以我们伟大的祖国为荣。\nWe are all ______ ______ our great country.",
+        opts: ["proud of", "afraid of", "full of", "tired of"], ans: 0,
+        exp: "固定短语 be proud of 表示“以……为自豪/骄傲”（同义 take pride in）。",
+        tip: "高频搭配：be proud of（自豪）、be afraid of（害怕）、be full of（充满）。",
+        audio: "We are all proud of our great country."
+      },
+      {
+        id: "ext_en_61", subj: "en", tag: "真题·完成句子", levelId: "d4_en",
+        q: "【完成句子】对你来说，每天背 20 个单词很重要。\n______ is very important for you ______ memorize 20 words every day.",
+        opts: ["It; to", "That; to", "This; for", "It; of"], ans: 0,
+        exp: "形式主语黄金句型：It is + 形容词 + for sb. + to do sth.。",
+        tip: "作文+完成句子万能句：It is important for us to do sth.！",
+        audio: "It is very important for you to memorize twenty words every day."
+      },
+      {
+        id: "ext_en_62", subj: "en", tag: "真题·完成句子", levelId: "d4_en",
+        q: "【完成句子】只要你坚持努力，你的梦想终会实现。\nIf you keep working hard, your dream will ______ ______.",
+        opts: ["come true", "come out", "come up", "come back"], ans: 0,
+        exp: "固定短语 come true 表示“（梦想、愿望）实现”。",
+        tip: "高频送分短语：dream come true（梦想成真）！",
+        audio: "Your dream will come true."
+      },
 
       // --- 语文：标点符号 + 句子衔接 + 字音字形 + 病句成语 + 文言虚实词 + 现代文阅读 (18题) ---
       {
@@ -2450,6 +3036,333 @@
         opts: ["夸张和比喻", "拟人和排比", "反问和对偶", "借代和设问"], ans: 0,
         exp: "“三千尺”极言瀑布之高是夸张；把瀑布比作“银河”是比喻。",
         tip: "口诀：三千尺/白发三千丈 = 夸张；疑似银河 = 比喻。"
+      },
+      // --- 语文扩容：高频字音 (+8题) ---
+      {
+        id: "ext_cn_17", subj: "cn", tag: "真题·高频字音", levelId: "d1_cn",
+        q: "下列词语中，加点字读音完全正确的一项是（ ）",
+        opts: ["氛（fēn）围   倔（jué）强", "氛（fèn）围   炽（zhì）热", "潜（qiǎn）力  校（xiào）对", "称（chèng）职  畸（qí）形"], ans: 0,
+        exp: "A全对。氛围读 fēn（不是四声），炽热读 chì，潜力读 qián，校对读 jiào，称职读 chèn，畸形读 jī。",
+        tip: "高频读音坑：氛围(fēn)、潜力(qián)、炽热(chì)、畸形(jī)！"
+      },
+      {
+        id: "ext_cn_18", subj: "cn", tag: "真题·高频字音", levelId: "d1_cn",
+        q: "下列词语中，加点字读音完全正确的一项是（ ）",
+        opts: ["惩（chéng）罚   勉强（qiǎng）", "惩（chěng）罚   载（zǎi）重", "血（xuě）液    肖（xiāo）像", "笨拙（zhuó）   绯（fěi）闻"], ans: 0,
+        exp: "A全对。惩罚读 chéng，载重读 zài，血液读 xuè，肖像读 xiào，笨拙读 zhuō，绯闻读 fēi。",
+        tip: "高频字音：惩罚(chéng)、笨拙(zhuō)、肖像(xiào)、绯闻(fēi)！"
+      },
+      {
+        id: "ext_cn_19", subj: "cn", tag: "真题·高频字音", levelId: "d1_cn",
+        q: "下列词语中，加点字读音完全正确的一项是（ ）",
+        opts: ["提（dī）防   悄（qiǎo）然", "提（tí）防   粗犷（kuàng）", "脊（jí）梁   联袂（jué）", "惬（xiá）意  哺（pǔ）育"], ans: 0,
+        exp: "A全对。提防读 dī，粗犷读 guǎng，脊梁读 jǐ，联袂读 mèi，惬意读 qiè，哺育读 bǔ。",
+        tip: "春考最爱考：提防(dī)、粗犷(guǎng)、哺育(bǔ)、惬意(qiè)！"
+      },
+      {
+        id: "ext_cn_20", subj: "cn", tag: "真题·高频字音", levelId: "d1_cn",
+        q: "下列词语中，加点字读音完全正确的一项是（ ）",
+        opts: ["着（zhuó）陆   嫉（jí）妒", "着（zháo）陆   嫉（jì）妒", "处（chù）分    模（mú）仿", "参（cān）差    发酵（xiào）"], ans: 0,
+        exp: "A全对。嫉妒读 jí（二声），处分读 chǔ，模仿读 mó，参差读 cēn，发酵读 jiào。",
+        tip: "口诀：嫉妒(jí)二声，发酵(jiào)不读 xiào，参差(cēn cī)！"
+      },
+      {
+        id: "ext_cn_21", subj: "cn", tag: "真题·高频字音", levelId: "d1_cn",
+        q: "下列词语中，加点字读音完全正确的一项是（ ）",
+        opts: ["塑（sù）料   创（chuāng）伤", "塑（suò）料  创（chuàng）伤", "憎（zèng）恨  订（dīng）正", "隽（jùn）永   包庇（pì）"], ans: 0,
+        exp: "A全对。塑料读 sù，创伤表伤痛读 chuāng，憎恨读 zēng，订正读 dìng，隽永读 juàn，包庇读 bì。",
+        tip: "口诀：塑料(sù)、包庇(bì)、创伤(chuāng)！"
+      },
+      {
+        id: "ext_cn_22", subj: "cn", tag: "真题·高频字音", levelId: "d1_cn",
+        q: "下列词语中，加点字读音完全相同的一项是（ ）",
+        opts: ["屏息   屏气   屏除", "勉强   强迫   强大", "省悟   省亲   节省", "薄弱   薄饼   厚古薄今"], ans: 0,
+        exp: "A项三个“屏”都表抑止/排除，全读 bǐng。B项强大读 qiáng；C项节省读 shěng；D项薄饼读 báo。",
+        tip: "多音字按意思定音：表抑止/去掉的“屏”全读 bǐng！"
+      },
+      {
+        id: "ext_cn_23", subj: "cn", tag: "真题·高频字音", levelId: "d1_cn",
+        q: "下列词语中，加点字读音完全正确的一项是（ ）",
+        opts: ["绯（fēi）红   庇（bì）护", "绯（fěi）红   玷（zhān）污", "殷（yīn）红   勾（gōu）当", "剽（piāo）窃  酗（xiōng）酒"], ans: 0,
+        exp: "A全对。玷污读 diàn，殷红（表黑红色）读 yān，勾当读 gòu，酗酒读 xù。",
+        tip: "高危词：殷(yān)红、玷(diàn)污、酗(xù)酒！"
+      },
+      {
+        id: "ext_cn_24", subj: "cn", tag: "真题·高频字音", levelId: "d1_cn",
+        q: "下列词语中，加点字读音完全正确的一项是（ ）",
+        opts: ["匀称（chèn）   追溯（sù）", "匀称（chèng）  追溯（shuò）", "狭隘（yì）     歼（qiān）灭", "哺（fǔ）乳     畸（jī）形"], ans: 0,
+        exp: "A全对。追溯读 sù，狭隘读 ài，歼灭读 jiān，哺乳读 bǔ。",
+        tip: "高频字音：追溯(sù)、狭隘(ài)、歼灭(jiān)！"
+      },
+      // --- 语文扩容：高频字形/错别字 (+8题) ---
+      {
+        id: "ext_cn_25", subj: "cn", tag: "真题·高频字形", levelId: "d1_cn",
+        q: "下列各组词语中，没有错别字的一项是（ ）",
+        opts: ["川流不息  名副其实  脱颖而出", "穿流不息  名符其实  脱颖而出", "再接再励  迫不急待  变本加厉", "走头无路  谈笑风声  直接了当"], ans: 0,
+        exp: "A全对。川流不息（河川的川）、名副其实（副）、直截了当（截）。",
+        tip: "口诀：川流不息像河水，名副其实不是符，直截了当不是接！"
+      },
+      {
+        id: "ext_cn_26", subj: "cn", tag: "真题·高频字形", levelId: "d1_cn",
+        q: "下列各组词语中，没有错别字的一项是（ ）",
+        opts: ["悬梁刺股  甘拜下风  精兵简政", "悬梁刺骨  甘败下风  精兵减政", "墨守成规  一愁莫展  振聋发聩", "世外桃园  原形必露  如火如茶"], ans: 0,
+        exp: "A全对。悬梁刺股（大腿叫股）、甘拜下风（拜服）、原形毕露（毕=全）、如火如荼（荼）。",
+        tip: "必背易错字：刺股（不是骨）、甘拜下风（不是败）、原形毕露（不是必）！"
+      },
+      {
+        id: "ext_cn_27", subj: "cn", tag: "真题·高频字形", levelId: "d1_cn",
+        q: "下列各组词语中，没有错别字的一项是（ ）",
+        opts: ["融会贯通  水泄不通  循规蹈矩", "融汇贯通  水泻不通  循规蹈距", "一鼓作气  礼尚往来  相形见拙", "滥竽充数  莫名其妙  惹事生非"], ans: 0,
+        exp: "A全对。融会贯通（会=领会）、水泄不通（泄）、相形见绌（绌）、惹是生非（是）。",
+        tip: "口诀：融会贯通要领会，相形见绌绞丝旁，惹是生非是非的是！"
+      },
+      {
+        id: "ext_cn_28", subj: "cn", tag: "真题·高频字形", levelId: "d1_cn",
+        q: "下列各组词语中，没有错别字的一项是（ ）",
+        opts: ["变本加厉  出类拔萃  锋芒毕露", "变本加利  出类拔粹  峰芒毕露", "声名鹊起  呕心沥血  一诺千斤", "兴高彩烈  旁征博引  美轮美奂"], ans: 0,
+        exp: "A全对。变本加厉（厉）、出类拔萃（草字头萃）、一诺千金（金）、兴高采烈（采）。",
+        tip: "口诀：兴高采烈没有三撇，一诺千金是黄金！"
+      },
+      {
+        id: "ext_cn_29", subj: "cn", tag: "真题·高频字形", levelId: "d1_cn",
+        q: "下列各组词语中，没有错别字的一项是（ ）",
+        opts: ["精神焕发  不屈不挠  戒骄戒躁", "精神涣发  不屈不饶  戒骄戒燥", "走投无路  义不容辞  一如继往", "挺而走险  提纲挈领  脍炙人口"], ans: 0,
+        exp: "A全对。焕发（火字旁）、不屈不挠（提手旁）、戒骄戒躁（足字旁急躁）、一如既往（既）、铤而走险（金字旁）。",
+        tip: "口诀：急躁跺脚足字旁（戒骄戒躁），一如既往是既！"
+      },
+      {
+        id: "ext_cn_30", subj: "cn", tag: "真题·高频字形", levelId: "d1_cn",
+        q: "下列各组词语中，没有错别字的一项是（ ）",
+        opts: ["精益求精  鞠躬尽瘁  实事求是", "精益求精  鞠躬尽粹  实事求事", "沧海一粟  唇枪舌箭  眼花缭乱", "别出心裁  针贬时弊  一气呵成"], ans: 0,
+        exp: "A全对。鞠躬尽瘁（病字头瘁）、实事求是（是）、唇枪舌剑（剑）、针砭时弊（石字旁砭）。",
+        tip: "口诀：唇枪舌剑是宝剑，鞠躬尽瘁病字头！"
+      },
+      {
+        id: "ext_cn_31", subj: "cn", tag: "真题·高频字形", levelId: "d1_cn",
+        q: "下列各组词语中，没有错别字的一项是（ ）",
+        opts: ["莫衷一是  根深蒂固  迫不及待", "莫忠一是  根深缔固  迫不及待", "委屈求全  记忆犹新  平心而论", "破斧沉舟  察言观色  门可罗雀"], ans: 0,
+        exp: "A全对。B应为莫衷一是、根深蒂固；C应为委曲求全（曲）；D应为破釜沉舟（砸饭锅的釜，不是斧）。",
+        tip: "口诀：破釜沉舟砸饭锅（釜），委曲求全（曲），莫衷一是（衷）！"
+      },
+      {
+        id: "ext_cn_32", subj: "cn", tag: "真题·高频字形", levelId: "d1_cn",
+        q: "下列各组词语中，没有错别字的一项是（ ）",
+        opts: ["按部就班  既往不咎  墨守成规", "按步就班  既往不究  墨守成规", "一劳永逸  穿流不息  心旷神怡", "金榜提名  集思广益  锲而不舍"], ans: 0,
+        exp: "A全对。既往不咎（咎=责备）、川流不息（川）、金榜题名（题）。",
+        tip: "口诀：按部就班（部）、既往不咎（咎）！"
+      },
+      // --- 语文扩容：成语辨析 (+8题) ---
+      {
+        id: "ext_cn_33", subj: "cn", tag: "真题·成语辨析", levelId: "d1_cn",
+        q: "下列句子中，引号内成语使用恰当的一项是（ ）",
+        opts: ["面对突如其来的暴雨，志愿者们“义无反顾”地冲在最前面。", "这篇作文写得太差了，字里行间全是病句，真是“文不加点”。", "他平时从不学习，考前临时抱佛脚，竟想“一蹴而就”考上名校。", "小明的卧室乱得像垃圾场，真是“美轮美奂”。"], ans: 0,
+        exp: "“义无反顾”指为正义勇往直前，恰当。“文不加点”指写文章一气呵成、不用修改（褒义，不是不加标点）；“美轮美奂”专形容高大华丽的建筑物。",
+        tip: "必背望文生义成语：文不加点（文思敏捷）、美轮美奂（只夸建筑）！"
+      },
+      {
+        id: "ext_cn_34", subj: "cn", tag: "真题·成语辨析", levelId: "d1_cn",
+        q: "下列句子中，引号内成语使用不正确的一项是（ ）",
+        opts: ["他们俩是多年不见的老同学，在街上相遇，真是“破镜重圆”。", "我们要把基础题做稳，不能“好高骛远”一味去啃偏难怪题。", "港珠澳大桥的建成凝聚了无数工程师“精益求精”的工匠精神。", "虽然离考试只剩半个月，但他依然“从容不迫”地按计划复习。"], ans: 0,
+        exp: "“破镜重圆”专指失散或离异的夫妻重新团聚，绝不能用于老同学重逢！",
+        tip: "对象误用必背：破镜重圆、相敬如宾、举案齐眉（全专指夫妻）！"
+      },
+      {
+        id: "ext_cn_35", subj: "cn", tag: "真题·成语辨析", levelId: "d1_cn",
+        q: "下列句子中，引号内成语使用恰当的一项是（ ）",
+        opts: ["这道数学题他讲解得非常透彻，让全班同学“豁然开朗”。", "在图书馆看书时，大家都在“高谈阔论”，安静极了。", "为了帮同桌进步，他经常“不耻下问”地向成绩更好的学霸请教。", "这次春游取消了，同学们听说后都“喜出望外”地叹了口气。"], ans: 0,
+        exp: "“豁然开朗”形容一下子明白过来，恰当。“不耻下问”指地位高/学问大的人向不如自己的人请教，不能用于向学霸或老师请教！",
+        tip: "高频陷阱：不耻下问 = 只能上位问下位，向老师/学霸请教绝不能用！"
+      },
+      {
+        id: "ext_cn_36", subj: "cn", tag: "真题·成语辨析", levelId: "d1_cn",
+        q: "下列句子中，引号内成语使用恰当的一项是（ ）",
+        opts: ["只要每天坚持攻克错题，积少成多，成绩一定会“水到渠成”地提升。", "这部科幻电影特效震撼，剧情精彩，观众看得“惨不忍睹”。", "小明写完作业后，把书桌收拾得“支离破碎”，整洁极了。", "他在考试中作弊被抓，真是“大快人心”的好榜样。"], ans: 0,
+        exp: "“水到渠成”比喻条件成熟事情自然成功，完全契合语境。其余三项感情色彩严重错误。",
+        tip: "成语秒杀：先判断句子是好还是坏，感情色彩不对立刻排除！"
+      },
+      {
+        id: "ext_cn_37", subj: "cn", tag: "真题·成语辨析", levelId: "d1_cn",
+        q: "下列句子中，引号内成语使用不正确的一项是（ ）",
+        opts: ["国庆期间各大景区游客多得像海浪一样，真是“万人空巷”。", "老师语重心长的嘱托让我“受益匪浅”。", "面对复杂的问题，我们要“抽丝剥茧”，一步步找到突破口。", "作为中职生，练就一技之长同样可以“大有作为”。"], ans: 0,
+        exp: "“万人空巷”指家家户户都从巷子里出来欢迎或庆祝盛况，强调街巷空了（多用于欢庆），不能单纯用来形容景区人多拥挤或冷清。",
+        tip: "高频陷阱：万人空巷 = 欢庆盛况，不是冷清，也不是景区拥挤！"
+      },
+      {
+        id: "ext_cn_38", subj: "cn", tag: "真题·成语辨析", levelId: "d1_cn",
+        q: "下列句子中，引号内成语使用恰当的一项是（ ）",
+        opts: ["中国航天团队“锲而不舍”地攻关，一次次刷新太空探索纪录。", "他写字龙飞凤舞，字迹潦草得“差强人意”，老师给了一个大大的零分。", "这道送分题太简单了，全班同学都“束手无策”地秒选出了答案。", "小王性格孤僻，从不与人交流，在班上总是“炙手可热”。"], ans: 0,
+        exp: "“锲而不舍”指坚持不懈，恰当。“差强人意”意思是“大体上还能让人满意”（褒义），不是让人不满意；“炙手可热”是贬义词，指权势大、气焰盛。",
+        tip: "高频反转成语：差强人意 = 大体满意（不是不满意）！炙手可热 = 贬义！"
+      },
+      {
+        id: "ext_cn_39", subj: "cn", tag: "真题·成语辨析", levelId: "d1_cn",
+        q: "下列句子中，引号内成语使用恰当的一项是（ ）",
+        opts: ["考前最后几天切忌慌乱，要“稳扎稳打”，把会做的题全拿满分。", "这个故事讲得太感人了，听众们听得“忍俊不禁”，纷纷流下眼泪。", "他每天早出晚归努力打工，真是个“游手好闲”的好青年。", "这幅画画得栩栩如生，简直“不堪入目”。"], ans: 0,
+        exp: "“稳扎稳打”恰当。“忍俊不禁”意思是忍不住要发笑（不能配流眼泪）。",
+        tip: "口诀：忍俊不禁 = 忍不住笑（绝不能和“笑起来”连用，也不能配流泪）！"
+      },
+      {
+        id: "ext_cn_40", subj: "cn", tag: "真题·成语辨析", levelId: "d1_cn",
+        q: "下列句子中，引号内成语使用恰当的一项是（ ）",
+        opts: ["经过 16 天高强度刷题复盘，他对数学公式已经“烂熟于心”。", "大家都在认真听课，只有他一个人在下面“目不转睛”地睡觉。", "这次比赛我们班赢了冠军，对手输得“拍手称快”。", "这篇文章抄袭了别人的旧作，真是“别出心裁”。"], ans: 0,
+        exp: "“烂熟于心”形容掌握得非常熟练，完全贴合语境。",
+        tip: "结合语境逻辑排除矛盾项！"
+      },
+      // --- 语文扩容：病句 + 标点 + 衔接 (+10题) ---
+      {
+        id: "ext_cn_41", subj: "cn", tag: "真题·病句辨析", levelId: "d2_cn",
+        q: "下列各句中，没有语病的一项是（ ）",
+        opts: ["养成每天复盘错题的习惯，能显著提高我们的学习效率。", "通过老师的耐心辅导，使我的数学成绩提高了 30 分。", "学校采取多项措施，防止校园欺凌事件不再发生。", "他那崇高的品质，经常浮现在我的脑海中。"], ans: 0,
+        exp: "B缺主语（通过…使）；C否定不当（防止…不再）；D搭配不当（品质不能浮现，形象/身影才能浮现）。",
+        tip: "病句雷达：缺主语、否定不当、主谓搭配不当！"
+      },
+      {
+        id: "ext_cn_42", subj: "cn", tag: "真题·病句辨析", levelId: "d2_cn",
+        q: "下列各句中，没有语病的一项是（ ）",
+        opts: ["广东省春季高考为中职生提供了升入公办高校的重要通道。", "据统计，今年报考人数比去年增加了大约 15% 左右。", "我们要发扬并继承中华民族勤劳勇敢的优良传统。", "能否保持良好的考场心态，是这次高考取得高分的关键。"], ans: 0,
+        exp: "A全对。B“大约…左右”重复；C语序不当，应先“继承”再“发扬”；D“能否”（两面）配“取得高分”（一面）不搭配。",
+        tip: "语序高频坑：先“继承”后“发扬”，先“发现”后“解决”！"
+      },
+      {
+        id: "ext_cn_43", subj: "cn", tag: "真题·病句辨析", levelId: "d2_cn",
+        q: "下列句子中，存在“语序不当”语病的一项是（ ）",
+        opts: ["我们要及时解决并发现复习中暴露出的薄弱知识点。", "他不仅数学学得好，而且英语口语也很流利。", "图书馆里整齐地摆放着各类专业技能书籍。", "认真审题是避免粗心丢分的有效方法。"], ans: 0,
+        exp: "A项逻辑顺序颠倒，必须先“发现”问题，然后才能“解决”问题。",
+        tip: "口诀：看见“并/和”连两个动词，查先后顺序（先发现后解决）！"
+      },
+      {
+        id: "ext_cn_44", subj: "cn", tag: "真题·病句辨析", levelId: "d2_cn",
+        q: "下列各句中，没有语病的一项是（ ）",
+        opts: ["为了考上理想的大专院校，他制订了详细的 16 天冲刺计划。", "从他的发言中，给了我很大的启发。", "他每天坚持背诵英语单词，大约背了至少 50 个。", "止咳祛痰片的主要成分是由远志、桔梗、贝母等配制而成的。"], ans: 0,
+        exp: "B项“从……中，给了……”缺主语；C项“大约”与“至少”矛盾；D项句式杂糅（“主要成分是……”与“是由……配制而成的”杂糅）。",
+        tip: "高频杂糅：主要成分是……（去掉“由……配制而成的”）！"
+      },
+      {
+        id: "ext_cn_45", subj: "cn", tag: "真题·标点符号", levelId: "d2_cn",
+        q: "下列句子中，标点符号使用完全正确的一项是（ ）",
+        opts: ["“只要不放弃，”班主任鼓励道，“最后半个月完全可以逆袭！”", "“只要不放弃，”班主任鼓励道：“最后半个月完全可以逆袭！”", "桌子上放着语文、数学、英语、等三科真题卷。", "今天下午我们是复习数列？还是复习三角函数？"], ans: 0,
+        exp: "A全对。“某某说”在引语中间时，后面用逗号不用冒号！C项“等”前不用顿号；D项选择问句中间用逗号、句尾用问号。",
+        tip: "标点口诀：某某说在中间用逗号；“和/等”前不加顿号！"
+      },
+      {
+        id: "ext_cn_46", subj: "cn", tag: "真题·标点符号", levelId: "d2_cn",
+        q: "下列句子中，标点符号使用正确的一项是（ ）",
+        opts: ["我很喜欢《劝学》里的名句：“锲而不舍，金石可镂。”", "他问我明天几点钟去图书馆？", "参加志愿活动的大约有二、三十名同学。", "书架上摆满了小说，散文，诗歌和戏剧。"], ans: 0,
+        exp: "A全对。B项陈述句转述疑问用句号；C项约数“二三十”不加顿号；D项并列词语之间用顿号。",
+        tip: "口诀：并列短词用顿号，相邻约数无顿号，陈述句尾用句号！"
+      },
+      {
+        id: "ext_cn_47", subj: "cn", tag: "真题·句子衔接", levelId: "d5_cn",
+        q: "填入下面横线处最恰当的一句话是（ ）\n做错题并不可怕，可怕的是错完就扔在一边。______，错题才能真正变成考场上的提分台阶。",
+        opts: ["只有把每一道错题反复回炉吃透", "所以我们干脆不要做题了", "因为好学生从来不会做错题", "哪怕把错题本锁进抽屉里"], ans: 0,
+        exp: "后句有“才”，前句应配“只有……”，且紧扣“把错题吃透”的主题。",
+        tip: "口诀：盯紧关联词“只有……才……”，话题首尾呼应！"
+      },
+      {
+        id: "ext_cn_48", subj: "cn", tag: "真题·句子衔接", levelId: "d5_cn",
+        q: "把下列句子组成语意连贯的一段话，排序最恰当的一项是（ ）\n① 而是脚踏实地走好今天的每一步  ② 成功从来不是一蹴而就的奇迹  ③ 当你把每天的 3 小时做到极致  ④ 梦想的大门自然会为你敞开",
+        opts: ["②①③④", "①②③④", "③④②①", "②③①④"], ans: 0,
+        exp: "②①用“不是……而是……”固定搭配先亮观点，③④顺接行动与结果。",
+        tip: "排序绝招：先捆绑关联词（②不是…①而是…），秒排错误项！"
+      },
+      {
+        id: "ext_cn_49", subj: "cn", tag: "真题·应用文格式", levelId: "d6_cn",
+        q: "写一张“借条”时，为防止金额被涂改，最规范的做法是（ ）",
+        opts: ["借到的钱数同时写阿拉伯数字和汉字大写（如：伍佰元整）", "只写一个大概的数，比如“大概几百块”", "不需要写借款人的姓名和日期", "把借条标题写成“欠条”就可以随便混用"], ans: 0,
+        exp: "广东3+证书语文应用文高频考点：借条/收条涉及金额必须大写（壹贰叁肆伍陆柒捌玖拾佰仟）防涂改，且必须注明归还时间与落款。",
+        tip: "应用文必考：借条金额须大写，写明何物、何数、何时还！"
+      },
+      {
+        id: "ext_cn_50", subj: "cn", tag: "真题·应用文格式", levelId: "d6_cn",
+        q: "学校学生会要发布一则“寻物启事”，下列标题与正文写法规范的一项是（ ）",
+        opts: ["标题居中写“寻物启事”，正文写清丢失物品特征、时间地点及联系方式", "标题写成“寻物启示”，不留联系方式", "落款处先写日期，下一行再写失主姓名", "称呼必须写“敬爱的全校领导同志们”"], ans: 0,
+        exp: "“启事”是“事情的事”（绝不能写成“启示”！）；落款必须先署名后日期。",
+        tip: "应用文高频坑：寻物启事/招领启事（事，不是示）；招领启事绝不能写清物品具体特征防冒领！"
+      },
+      // --- 语文扩容：文言文实虚词 + 文学常识 + 现代文阅读 (+12题) ---
+      {
+        id: "ext_cn_51", subj: "cn", tag: "真题·文言实词", levelId: "d4_cn",
+        q: "《劝学》“假舟楫者，非能水也，而绝江河”中，“绝”字的意思是（ ）",
+        opts: ["横渡", "断绝", "非常", "放弃"], ans: 0,
+        exp: "句意：借助船桨的人，并不擅长游泳，却能横渡长江黄河。“绝”在文言文中常考“横渡”。",
+        tip: "《劝学》高频词：绝 = 横渡，水 = 游泳（名词作动词）！"
+      },
+      {
+        id: "ext_cn_52", subj: "cn", tag: "真题·文言实词", levelId: "d4_cn",
+        q: "《岳阳楼记》“去国怀乡，忧谗畏讥”中，“去”和“国”的意思分别是（ ）",
+        opts: ["离开；国都（京城）", "前往；国家", "去掉；祖国", "过去；边疆"], ans: 0,
+        exp: "古今异义高频词：“去”在古代指离开，“国”多指国都（京城）。",
+        tip: "必背古今异义：去 = 离开；国 = 国都；走 = 跑！"
+      },
+      {
+        id: "ext_cn_53", subj: "cn", tag: "真题·文言实词", levelId: "d4_cn",
+        q: "《师说》“师者，所以传道受业解惑也”中，“受”字的意思是（ ）",
+        opts: ["通“授”，传授", "接受", "忍受", "遭受"], ans: 0,
+        exp: "通假字：“受”通“授”，意为传授（学业）。",
+        tip: "《师说》必考通假字：受 = 授（传授）！"
+      },
+      {
+        id: "ext_cn_54", subj: "cn", tag: "真题·文言虚词", levelId: "d4_cn",
+        q: "《师说》“吾师道也，夫庸知其年之先后生于吾乎”中，“师”字的用法是（ ）",
+        opts: ["名词作动词，意为“学习”", "名词，意为“老师”", "名词，意为“军队”", "形容词，意为“高明”"], ans: 0,
+        exp: "“吾师道也”意为“我学习的是道理”，此处“师”活用作动词，意为“学习”。",
+        tip: "口诀：吾师道也 = 我学习道理（师 = 学习）。"
+      },
+      {
+        id: "ext_cn_55", subj: "cn", tag: "真题·文言实词", levelId: "d4_cn",
+        q: "《劝学》“故不积跬步，无以至千里”中，“故”和“至”的意思分别是（ ）",
+        opts: ["所以、因此；到达", "故意；甚至", "过去；极点", "故事；至于"], ans: 0,
+        exp: "句意：所以不积累每一小步，就无法到达千里之外。故=所以，至=到达。",
+        tip: "文言高频词：故 = 所以；至 = 到达！"
+      },
+      {
+        id: "ext_cn_56", subj: "cn", tag: "真题·文言虚词", levelId: "d4_cn",
+        q: "《陋室铭》“无丝竹之乱耳，无案牍之劳形”中，“丝竹”指的是（ ）",
+        opts: ["奏乐的声音（音乐）", "蚕丝和竹子", "衣服和家具", "写字的毛笔"], ans: 0,
+        exp: "“丝”指弦乐器，“竹”指管乐器，合称“丝竹”，借代音乐（奏乐声）。",
+        tip: "文化常识：丝竹 = 音乐；案牍 = 官府公文！"
+      },
+      {
+        id: "ext_cn_57", subj: "cn", tag: "真题·文学常识", levelId: "d3_cn",
+        q: "下列作家与称号对应完全正确的一项是（ ）",
+        opts: ["李白——诗仙   杜甫——诗圣", "白居易——诗佛   王维——诗鬼", "苏轼——婉约派代表   李清照——豪放派代表", "韩愈——宋代文学家   荀子——汉代思想家"], ans: 0,
+        exp: "A全对。王维是“诗佛”，李贺是“诗鬼”；苏轼是豪放派，李清照是婉约派；韩愈是唐代，荀子是战国。",
+        tip: "必背称号：诗仙李白、诗圣杜甫、诗佛王维、唐宋八大家之首韩愈！"
+      },
+      {
+        id: "ext_cn_58", subj: "cn", tag: "真题·文学常识", levelId: "d3_cn",
+        q: "中国古代“四大名著”与作者对应不正确的一项是（ ）",
+        opts: ["《水浒传》——罗贯中", "《三国演义》——罗贯中", "《西游记》——吴承恩", "《红楼梦》——曹雪芹"], ans: 0,
+        exp: "《水浒传》的作者是施耐庵，不是罗贯中！",
+        tip: "四大名著必背：施耐庵《水浒》、罗贯中《三国》、吴承恩《西游》、曹雪芹《红楼》。"
+      },
+      {
+        id: "ext_cn_59", subj: "cn", tag: "真题·文学常识", levelId: "d3_cn",
+        q: "《劝学》和《师说》的作者分别是（ ）",
+        opts: ["荀子；韩愈", "孟子；柳宗元", "孔子；苏轼", "庄子；欧阳修"], ans: 0,
+        exp: "《劝学》是战国时期思想家荀子的名篇；《师说》是唐代文学家韩愈的代表作。",
+        tip: "必背两篇：荀子《劝学》、韩愈《师说》！"
+      },
+      {
+        id: "ext_cn_60", subj: "cn", tag: "真题·现代文阅读", levelId: "d5_cn",
+        q: "在说明文阅读中，句子“我国的石拱桥有悠久的历史，其中最著名的例如赵州桥和卢沟桥”运用了什么说明方法？（ ）",
+        opts: ["举例子", "列数字", "作比较", "下定义"], ans: 0,
+        exp: "句中出现标志词“例如”并列举赵州桥、卢沟桥两个具体事例，属于“举例子”（作用：具体真实地说明了……）。",
+        tip: "说明方法秒认：例如/比如→举例子；比/高于→作比较；像/宛如→打比方！"
+      },
+      {
+        id: "ext_cn_61", subj: "cn", tag: "真题·现代文阅读", levelId: "d5_cn",
+        q: "在记叙文阅读中，文章开头描写“窗外寒风凛冽，枯黄的树叶在空中打着旋”，这种环境描写最常见的作用是（ ）",
+        opts: ["渲染凄凉/紧张的氛围，烘托人物低落的心情", "说明作者非常懂地理气候知识", "仅仅是为了凑字数", "展示窗外景色十分温暖喜庆"], ans: 0,
+        exp: "景物/环境描写答题套路：① 渲染……气氛；② 烘托人物……心情；③ 为下文情节作铺垫。",
+        tip: "阅读环境描写三板斧：渲染气氛 + 烘托心情 + 推动情节！"
+      },
+      {
+        id: "ext_cn_62", subj: "cn", tag: "真题·修辞辨析", levelId: "d5_cn",
+        q: "句子“青春是清晨的第一缕阳光，青春是奔流不息的大海，青春是永不言败的誓言”运用的修辞手法是（ ）",
+        opts: ["排比和比喻", "夸张和反问", "设问和借代", "对偶和拟人"], ans: 0,
+        exp: "三个结构相同、语气一致的“青春是……”构成排比；把青春比作阳光、大海，属于比喻。",
+        tip: "口诀：三句以上句式相同 = 排比（增强气势）；A 是 B = 暗喻！"
       }
     ];
 
@@ -2489,13 +3402,24 @@
 
     function genMathQuestionByTopic(topic) {
       const uid = "dyn_m_" + topic + "_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
-      // Topic 1: 集合交/并/补 + 充要条件 + 一元二次不等式 + 绝对值不等式
+      // Topic 1: 集合交/并集 + 充要条件 + 绝对值不等式 + 一元二次不等式
       if (topic === 1) {
         const r = Math.random();
-        if (r < 0.28) {
+        if (r < 0.22) {
           const base = randInt(1, 3);
           const A = [base, base + 1, base + 2, base + 3];
           const B = [base + 2, base + 3, base + 4];
+          const askUnion = Math.random() < 0.4;
+          if (askUnion) {
+            return {
+              id: uid, type: "choice", subj: "math", tag: "变式·集合并集", levelId: "d1_math",
+              q: `已知集合 A = {${A.join(", ")}}，集合 B = {${B.join(", ")}}，则并集 A ∪ B = （ ）`,
+              opts: makeUniqueOptions(`{${A.join(", ")}, ${base + 4}}`, [`{${base + 2}, ${base + 3}}`, `{${base}, ${base + 1}}`, `{${base + 4}}`]),
+              ans: 0,
+              exp: `并集 ∪ 表示把两个集合的全部元素合在一起（重复只写一次），即 {${A.join(", ")}, ${base + 4}}。`,
+              tip: "口诀：∪ 像大碗，全部装进来；∩ 像门框，只留公共的。"
+            };
+          }
           return {
             id: uid, type: "choice", subj: "math", tag: "变式·集合交集", levelId: "d1_math",
             q: `已知集合 A = {${A.join(", ")}}，集合 B = {${B.join(", ")}}，则 A ∩ B = （ ）`,
@@ -2505,7 +3429,42 @@
             tip: "口诀：∩ 取公共元素，∪ 全部合并。"
           };
         }
-        if (r < 0.55) {
+        if (r < 0.46) {
+          // 充要条件（广东春考几乎年年必考 5 分！）
+          const mode = randInt(1, 3);
+          if (mode === 1) {
+            const small = randInt(3, 6), big = randInt(1, small - 1);
+            return {
+              id: uid, type: "choice", subj: "math", tag: "变式·充要条件", levelId: "d1_math",
+              q: `“x > ${small}” 是 “x > ${big}” 的（ ）`,
+              opts: ["充分不必要条件", "必要不充分条件", "充要条件", "既不充分也不必要条件"],
+              ans: 0,
+              exp: `x > ${small} 的范围更小，一定能推出 x > ${big}（充分）；但 x > ${big}（如取 ${big + 0.5}）推不出 x > ${small}（不必要）。口诀“小推大，充分不必要”！`,
+              tip: "秒杀口诀：小范围推大范围 = 充分不必要；大推小 = 必要不充分！"
+            };
+          }
+          if (mode === 2) {
+            const a = randInt(2, 5);
+            return {
+              id: uid, type: "choice", subj: "math", tag: "变式·充要条件", levelId: "d1_math",
+              q: `“x = ${a}” 是 “x² = ${a * a}” 的（ ）`,
+              opts: ["充分不必要条件", "必要不充分条件", "充要条件", "既不充分也不必要条件"],
+              ans: 0,
+              exp: `x = ${a} 一定有 x² = ${a * a}（充分）；但 x² = ${a * a} 还可以是 x = -${a}，推不出 x = ${a}（不必要）。`,
+              tip: "口诀：平方有两个根（±a），单根推平方 = 充分不必要！"
+            };
+          }
+          const small = randInt(3, 6), big = randInt(1, small - 1);
+          return {
+            id: uid, type: "choice", subj: "math", tag: "变式·充要条件", levelId: "d1_math",
+            q: `“x > ${big}” 是 “x > ${small}” 的（ ）`,
+            opts: ["必要不充分条件", "充分不必要条件", "充要条件", "既不充分也不必要条件"],
+            ans: 0,
+            exp: `x > ${big} 范围更大，推不出 x > ${small}（不充分）；反过来 x > ${small} 能推出 x > ${big}（必要）。口诀“大推小，必要不充分”！`,
+            tip: "秒杀口诀：前面范围更大 = 必要不充分！"
+          };
+        }
+        if (r < 0.72) {
           const k = randInt(2, 6);
           const isLess = Math.random() < 0.55;
           const ansStr = isLess ? `{x | -${k} < x < ${k}}` : `{x | x < -${k} 或 x > ${k}}`;
@@ -2532,15 +3491,16 @@
         return {
           id: uid, type: "choice", subj: "math", tag: "变式·一元二次不等式", levelId: "d1_math",
           q: `不等式 x²${bStr}${cStr} ${sign} 0 的解集是（ ）`,
-          opts: makeUniqueOptions(ansStr, [wrong1, `{x | ${-r2} < x < ${-r1}}`, `{x | ${r1} ≤ x ≤ ${r2}}`]),
+          opts: makeUniqueOptions(ansStr, [wrong1, `{x | ${-r2} < x < ${-r1}}`, `{x | ${r1} ≤ x ≤ ${r2}}`, `{x | x ≤ ${r1} 或 x ≥ ${r2}}`, `{x | ${r1 - 1} < x < ${r2 + 1}}`]),
           ans: 0,
           exp: `因式分解得 (x ${r1 >= 0 ? "- " + r1 : "+ " + (-r1)})(x ${r2 >= 0 ? "- " + r2 : "+ " + (-r2)}) ${sign} 0，两根为 ${r1} 和 ${r2}。开口向上，${isLess ? "小于 0 取中间" : "大于 0 取两边"}，故解集为 ${ansStr}。`,
           tip: "口诀：a>0 时，大于取两边，小于取中间！"
         };
       }
-      // Topic 2: 指数与对数运算（含同底对数相加）
+      // Topic 2: 指数与对数运算（含同底对数相加 + 分数指数幂）
       if (topic === 2) {
-        if (Math.random() < 0.42) {
+        const r = Math.random();
+        if (r < 0.34) {
           const pairs = [[6, 2, 3], [10, 2, 5], [12, 3, 4], [15, 3, 5]];
           const [base, m, n] = pairs[randInt(0, pairs.length - 1)];
           return {
@@ -2550,6 +3510,21 @@
             ans: 0,
             exp: `同底对数相加等于真数相乘：log_${base}(${m}) + log_${base}(${n}) = log_${base}(${m}×${n}) = log_${base}(${base}) = 1。`,
             tip: "口诀：同底对数加变乘，logₐa = 1！"
+          };
+        }
+        if (r < 0.62) {
+          const cubes = [[8, 2], [27, 3], [64, 4]];
+          const sqs = [[4, 2], [9, 3], [16, 4], [25, 5]];
+          const [cVal, cRoot] = cubes[randInt(0, cubes.length - 1)];
+          const [sVal, sRoot] = sqs[randInt(0, sqs.length - 1)];
+          const ansVal = cRoot + sRoot;
+          return {
+            id: uid, type: "choice", subj: "math", tag: "变式·分数指数幂", levelId: "d2_math",
+            q: `计算 ${cVal}^(1/3) + ${sVal}^(1/2) 的值等于（ ）`,
+            opts: makeUniqueOptions(ansVal, [ansVal + 1, ansVal - 1, cRoot * sRoot, ansVal + 2]),
+            ans: 0,
+            exp: `1/3 次方就是开立方，1/2 次方就是开平方：${cVal}^(1/3) = ${cRoot}，${sVal}^(1/2) = ${sRoot}，相加得 ${ansVal}。`,
+            tip: "口诀：分母是几就开几次根号！a^(1/2)=√a，a^(1/3)=∛a。"
           };
         }
         const bases = [2, 3, 5];
@@ -2568,10 +3543,10 @@
           tip: "口诀：logₐ(aⁿ)=n，任何非零数的 0 次方都等于 1。"
         };
       }
-      // Topic 3: 等差数列(an / Sn / 等差中项) + 等比数列
+      // Topic 3: 等差数列(an / Sn / 等差中项) + 等比数列(an / S3 / 等比中项)
       if (topic === 3) {
         const r = Math.random();
-        if (r < 0.55) {
+        if (r < 0.45) {
           const a1 = randInt(1, 5);
           const d = randInt(2, 4);
           const n = randInt(4, 5);
@@ -2588,7 +3563,7 @@
             tip: "做数列题第一件事：圈出问的是第 n 项 aₙ 还是前 n 项和 Sₙ！"
           };
         }
-        if (r < 0.78) {
+        if (r < 0.68) {
           const a = randInt(2, 10);
           const diff = randInt(2, 6) * 2;
           const b = a + diff;
@@ -2604,19 +3579,33 @@
         }
         const a1 = randInt(1, 3);
         const q = randInt(2, 3);
+        const a2 = a1 * q;
         const a3 = a1 * q * q;
+        const askSum3 = Math.random() < 0.45;
+        if (askSum3) {
+          const s3 = a1 + a2 + a3;
+          return {
+            id: uid, type: "choice", subj: "math", tag: "变式·等比前n项和", levelId: "d3_math",
+            q: `在等比数列中，已知首项 a₁ = ${a1}，公比 q = ${q}，则前 3 项和 S₃ = （ ）`,
+            opts: makeUniqueOptions(s3, [a3, s3 + a1, s3 - a1, a1 + a2]),
+            ans: 0,
+            exp: `笨办法最稳：写出前 3 项为 ${a1}，${a2}，${a3}，相加 S₃ = ${a1} + ${a2} + ${a3} = ${s3}。`,
+            tip: "口诀：等比前 3 项和直接列出来加，100% 不出错！"
+          };
+        }
         return {
           id: uid, type: "choice", subj: "math", tag: "变式·等比数列", levelId: "d3_math",
           q: `在等比数列中，已知首项 a₁ = ${a1}，公比 q = ${q}，则第 3 项 a₃ = （ ）`,
-          opts: makeUniqueOptions(a3, [a1 * q, a3 * q, a1 + 2 * q, a3 + 3]),
+          opts: makeUniqueOptions(a3, [a2, a3 * q, a1 + 2 * q, a3 + 3]),
           ans: 0,
-          exp: `等比数列后一项是前一项乘公比 q：a₁ = ${a1}，a₂ = ${a1 * q}，a₃ = ${a3}。`,
+          exp: `等比数列后一项是前一项乘公比 q：a₁ = ${a1}，a₂ = ${a2}，a₃ = ${a3}。`,
           tip: "口诀：等比就是连着乘 q，a₃ = a₁ · q²。"
         };
       }
-      // Topic 4: 函数定义域 + 分段函数求值
+      // Topic 4: 函数定义域 + 分段函数求值 + 二次函数对称轴与最值
       if (topic === 4) {
-        if (Math.random() < 0.45) {
+        const r = Math.random();
+        if (r < 0.34) {
           const a = randInt(2, 4), b = randInt(1, 5);
           const xVal = randInt(1, 3);
           const askNeg = Math.random() < 0.5;
@@ -2629,6 +3618,33 @@
             ans: 0,
             exp: `因为 x = ${inputX} ${askNeg ? "< 0，代入下段 x² + 1" : "≥ 0，代入上段 " + a + "x + " + b}，算得 f(${inputX}) = ${ansVal}。`,
             tip: "口诀：分段函数先看 x 的范围，再选对应表达式代入！"
+          };
+        }
+        if (r < 0.68) {
+          // 二次函数对称轴与最小值（每年高频必考 5 分！）
+          const h = randInt(1, 4);
+          const k = randInt(-3, 5);
+          const b = -2 * h;
+          const c = h * h + k;
+          const cStr = c === 0 ? "" : (c > 0 ? ` + ${c}` : ` - ${-c}`);
+          const askMin = Math.random() < 0.55;
+          if (askMin) {
+            return {
+              id: uid, type: "choice", subj: "math", tag: "变式·二次函数最值", levelId: "d4_math",
+              q: `二次函数 f(x) = x² ${b}x${cStr} 的最小值是（ ）`,
+              opts: makeUniqueOptions(k, [h, -k, c, k + 2]),
+              ans: 0,
+              exp: `先求对称轴 x = -b/(2a) = ${-b}/2 = ${h}，再代入函数得最小值 f(${h}) = ${h}² - ${2 * h}×${h}${cStr} = ${k}（或配方为 (x-${h})² ${k >= 0 ? "+ " + k : "- " + (-k)}）。`,
+              tip: "口诀：对称轴 x = -b/(2a)，把对称轴代回 f(x) 就是最值！"
+            };
+          }
+          return {
+            id: uid, type: "choice", subj: "math", tag: "变式·二次函数对称轴", levelId: "d4_math",
+            q: `二次函数 f(x) = x² ${b}x${cStr} 的图像对称轴方程是（ ）`,
+            opts: makeUniqueOptions(`x = ${h}`, [`x = -${h}`, `x = ${2 * h}`, `x = ${k}`, `x = 0`, `x = ${h + 1}`]),
+            ans: 0,
+            exp: `套对称轴公式 x = -b/(2a) = -(${b})/(2×1) = ${h}。`,
+            tip: "口诀：对称轴公式 x = -b/(2a)，千万别丢了负号！"
           };
         }
         const k = randInt(1, 6);
@@ -2647,24 +3663,61 @@
           tip: "口诀：根号在分母用小括号 ( )，在分子用中括号 [ ]。"
         };
       }
-      // Topic 5: 三角函数象限 + 特殊角计算
+      // Topic 5: 三角函数最小正周期 + 特殊角 + 象限正负 + 解三角形面积
       if (topic === 5) {
-        if (Math.random() < 0.38) {
+        const r = Math.random();
+        if (r < 0.3) {
+          // 三角函数最小正周期 T = 2π/|ω|（广东春考几乎年年考 5 分！）
+          const wOpts = [
+            { w: "2", T: "π", wr: ["2π", "π/2", "4π"] },
+            { w: "4", T: "π/2", wr: ["π", "2π", "π/4"] },
+            { w: "1/2", T: "4π", wr: ["2π", "π", "π/2"] }
+          ];
+          const pick = wOpts[randInt(0, wOpts.length - 1)];
+          const fn = Math.random() < 0.5 ? "sin" : "cos";
+          const amp = randInt(2, 4);
+          return {
+            id: uid, type: "choice", subj: "math", tag: "变式·三角函数周期", levelId: "d5_math",
+            q: `函数 y = ${amp}${fn}(${pick.w}x) 的最小正周期 T = （ ）`,
+            opts: makeUniqueOptions(pick.T, pick.wr),
+            ans: 0,
+            exp: `sin(ωx) 和 cos(ωx) 的最小正周期公式为 T = 2π / |ω|，这里 ω = ${pick.w}（前面的振幅 ${amp} 不影响周期！），故 T = 2π / (${pick.w}) = ${pick.T}。`,
+            tip: "秒杀公式：T = 2π / |ω|，只看 x 前面的系数，别管外面的数字！"
+          };
+        }
+        if (r < 0.55) {
+          // 解三角形面积公式 S = 1/2 · a · b · sinC（选择+大题必考！）
+          const a = randInt(2, 6) * 2;
+          const b = randInt(3, 7);
+          const area = (a * b) / 4; // sin30° = 1/2 => S = 1/2 * a * b * 1/2 = a*b/4
+          const evenA = a % 4 === 0 ? a : a + 2;
+          const cleanArea = (evenA * b) / 4;
+          return {
+            id: uid, type: "choice", subj: "math", tag: "变式·解三角形面积", levelId: "d5_math",
+            q: `在 △ABC 中，已知边 a = ${evenA}，b = ${b}，角 C = 30°，则 △ABC 的面积 S = （ ）`,
+            opts: makeUniqueOptions(cleanArea, [cleanArea * 2, evenA * b, cleanArea + 2, cleanArea - 1]),
+            ans: 0,
+            exp: `三角形面积公式 S = (1/2)ab·sinC = (1/2)×${evenA}×${b}×sin30° = (1/2)×${evenA}×${b}×(1/2) = ${cleanArea}。`,
+            tip: "必背公式：S = 1/2 · a · b · sinC，sin30° = 1/2！"
+          };
+        }
+        if (r < 0.75) {
           const items = [
             { q: "计算 2sin30° + tan45° 的值等于（ ）", ans: "2", wr: ["1", "√3", "3/2"], exp: "sin30° = 1/2，tan45° = 1，故 2×(1/2) + 1 = 2。" },
-            { q: "计算 cos60° + sin²30° + cos²30° 的值等于（ ）", ans: "3/2", wr: ["1", "2", "1/2"], exp: "cos60° = 1/2，且 sin²30° + cos²30° = 1，故 1/2 + 1 = 3/2。" }
+            { q: "计算 cos60° + sin²30° + cos²30° 的值等于（ ）", ans: "3/2", wr: ["1", "2", "1/2"], exp: "cos60° = 1/2，且 sin²30° + cos²30° = 1，故 1/2 + 1 = 3/2。" },
+            { q: "计算 2cos60° + 3sin90° 的值等于（ ）", ans: "4", wr: ["3", "2", "5"], exp: "cos60° = 1/2，sin90° = 1，故 2×(1/2) + 3×1 = 4。" }
           ];
           const pick = items[randInt(0, items.length - 1)];
           return {
             id: uid, type: "choice", subj: "math", tag: "变式·特殊角三角函数", levelId: "d5_math",
             q: pick.q, opts: makeUniqueOptions(pick.ans, pick.wr), ans: 0, exp: pick.exp,
-            tip: "必背：sin30° = cos60° = 1/2，tan45° = 1，sin²α + cos²α = 1。"
+            tip: "必背：sin30° = cos60° = 1/2，tan45° = 1，sin90° = 1，sin²α + cos²α = 1。"
           };
         }
         const quad = randInt(2, 4);
         if (quad === 2) {
           return {
-            id: uid, type: "choice", subj: "math", tag: "变式·三角函数", levelId: "d5_math",
+            id: uid, type: "choice", subj: "math", tag: "变式·三角函数象限", levelId: "d5_math",
             q: `已知 α 是第二象限角，且 sinα = 4/5，则 cosα = （ ）`,
             opts: ["-3/5", "3/5", "-4/3", "4/3"], ans: 0,
             exp: "由 sin²α + cos²α = 1 得 |cosα| = 3/5；第二象限只有 sin 为正，故 cosα = -3/5。",
@@ -2673,7 +3726,7 @@
         }
         if (quad === 4) {
           return {
-            id: uid, type: "choice", subj: "math", tag: "变式·三角函数", levelId: "d5_math",
+            id: uid, type: "choice", subj: "math", tag: "变式·三角函数象限", levelId: "d5_math",
             q: `已知 α 是第四象限角，且 cosα = 3/5，则 sinα = （ ）`,
             opts: ["-4/5", "4/5", "-3/4", "3/4"], ans: 0,
             exp: "由 sin²α + cos²α = 1 得 |sinα| = 4/5；第四象限只有 cos 为正，故 sinα = -4/5。",
@@ -2681,22 +3734,22 @@
           };
         }
         return {
-          id: uid, type: "choice", subj: "math", tag: "变式·三角函数", levelId: "d5_math",
+          id: uid, type: "choice", subj: "math", tag: "变式·三角函数象限", levelId: "d5_math",
           q: `已知 α 是第三象限角，且 sinα = -3/5，则 cosα = （ ）`,
           opts: ["-4/5", "4/5", "-3/4", "3/4"], ans: 0,
           exp: "第三象限只有 tan 为正，sin 和 cos 都是负的，故 cosα = -4/5。",
           tip: "口诀：三正切（第三象限 sin、cos 全负）。"
         };
       }
-      // Topic 6: 平面向量(数量积/平行) + 点到直线距离 + 圆方程
+      // Topic 6: 平面向量(数量积/平行/模长) + 直线斜率平行垂直 + 点到直线距离 + 圆方程
       if (topic === 6) {
         const r = Math.random();
-        if (r < 0.35) {
+        if (r < 0.22) {
           const x1 = randInt(1, 4), y1 = randInt(-3, 3);
           const x2 = randInt(-2, 4), y2 = randInt(1, 4);
           const dot = x1 * x2 + y1 * y2;
           return {
-            id: uid, type: "choice", subj: "math", tag: "变式·平面向量", levelId: "d6_math",
+            id: uid, type: "choice", subj: "math", tag: "变式·平面向量数量积", levelId: "d6_math",
             q: `已知向量 a = (${x1}, ${y1})，向量 b = (${x2}, ${y2})，则数量积 a · b = （ ）`,
             opts: makeUniqueOptions(dot, [dot + 2, dot - 3, x1 * y2 + x2 * y1, `(${x1 * x2}, ${y1 * y2})`]),
             ans: 0,
@@ -2704,8 +3757,57 @@
             tip: "口诀：横乘横 + 纵乘纵，结果是一个数字。"
           };
         }
-        if (r < 0.68) {
-          // 经典 3x + 4y + C = 0 点到直线距离（分母 √(3²+4²) = 5，绝佳考场送分）
+        if (r < 0.44) {
+          // 向量平行或模长（必考 5 分！）
+          if (Math.random() < 0.55) {
+            const x1 = randInt(1, 3), y1 = randInt(2, 4);
+            const k = randInt(2, 3);
+            const x2 = x1 * k, ansM = y1 * k;
+            return {
+              id: uid, type: "choice", subj: "math", tag: "变式·向量平行", levelId: "d6_math",
+              q: `已知向量 a = (${x1}, ${y1})，向量 b = (${x2}, m)，若 a ∥ b（两向量平行），则 m = （ ）`,
+              opts: makeUniqueOptions(ansM, [-ansM, Math.round((x1 * x2) / y1) + 1, ansM + 2, y1]),
+              ans: 0,
+              exp: `向量平行充要条件（交叉相乘相等）：x₁y₂ - x₂y₁ = 0 → ${x1}m = ${x2}×${y1} = ${x2 * y1} → m = ${ansM}。`,
+              tip: "铁律对比：垂直用 x₁x₂ + y₁y₂ = 0；平行用交叉相乘 x₁y₂ = x₂y₁！"
+            };
+          }
+          const triples = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [3, -4, 5]];
+          const [vx, vy, mod] = triples[randInt(0, triples.length - 1)];
+          return {
+            id: uid, type: "choice", subj: "math", tag: "变式·向量模长", levelId: "d6_math",
+            q: `已知向量 a = (${vx}, ${vy})，则向量的模 |a| = （ ）`,
+            opts: makeUniqueOptions(mod, [Math.abs(vx) + Math.abs(vy), mod * mod, mod + 2, Math.abs(vx - vy)]),
+            ans: 0,
+            exp: `向量模长公式 |a| = √(x² + y²) = √((${vx})² + (${vy})²) = √${mod * mod} = ${mod}。`,
+            tip: "口诀：求向量模长就是勾股定理开根号（常见 3-4-5、6-8-10、5-12-13）！"
+          };
+        }
+        if (r < 0.64) {
+          // 直线斜率与垂直/平行判定（高频 5 分！）
+          const k1 = randInt(2, 5);
+          const askPerp = Math.random() < 0.55;
+          if (askPerp) {
+            return {
+              id: uid, type: "choice", subj: "math", tag: "变式·直线垂直斜率", levelId: "d6_math",
+              q: `已知直线 l₁ 的斜率为 ${k1}，直线 l₂ 与 l₁ 垂直（l₁ ⊥ l₂），则直线 l₂ 的斜率为（ ）`,
+              opts: makeUniqueOptions(`-1/${k1}`, [`1/${k1}`, `-${k1}`, `${k1}`]),
+              ans: 0,
+              exp: `两直线垂直充要条件：斜率之积 k₁·k₂ = -1，所以 k₂ = -1/${k1}（倒数再加负号）。`,
+              tip: "口诀：平行斜率相等（k₁=k₂），垂直斜率负倒数（k₁·k₂=-1）！"
+            };
+          }
+          const c = randInt(1, 6);
+          return {
+            id: uid, type: "choice", subj: "math", tag: "变式·直线斜率", levelId: "d6_math",
+            q: `直线 ${k1}x - y + ${c} = 0 的斜率 k = （ ）`,
+            opts: makeUniqueOptions(k1, [-k1, c, `1/${k1}`]),
+            ans: 0,
+            exp: `把直线化成斜截式 y = ${k1}x + ${c}，x 前面的系数就是斜率 k = ${k1}（或套公式 k = -A/B = -${k1}/(-1) = ${k1}）。`,
+            tip: "口诀：化成 y = kx + b，x 前面的数就是斜率 k！"
+          };
+        }
+        if (r < 0.82) {
           const x0 = randInt(1, 3), y0 = randInt(0, 2);
           const targetNum = randInt(1, 3) * 5;
           const C = targetNum - (3 * x0 + 4 * y0);
@@ -2730,12 +3832,12 @@
           tip: "口诀：圆心看反号，半径要开方！"
         };
       }
-      // Topic 7: 概率古典概型 + 平均数与方差
-      if (Math.random() < 0.4) {
+      // Topic 7: 概率古典概型 + 平均数/中位数 + 分步计数原理
+      const r7 = Math.random();
+      if (r7 < 0.34) {
         const m = randInt(4, 10);
         const step = randInt(1, 3);
         const arr = [m - step, m, m + step];
-        const variance = Number(((2 * step * step) / 3).toFixed(2));
         const varStr = step === 3 ? "6" : (step === 1 ? "2/3" : "8/3");
         return {
           id: uid, type: "choice", subj: "math", tag: "变式·统计平均数", levelId: "d7_math",
@@ -2746,16 +3848,41 @@
           tip: "口诀：平均数 = 总和 ÷ 个数。"
         };
       }
+      if (r7 < 0.62) {
+        // 分类/分步计数原理（纯送分 5 分！）
+        const a = randInt(3, 5), b = randInt(2, 4);
+        const isStep = Math.random() < 0.6;
+        if (isStep) {
+          return {
+            id: uid, type: "choice", subj: "math", tag: "变式·分步计数原理", levelId: "d7_math",
+            q: `某同学有 ${a} 件不同颜色的上衣和 ${b} 条不同款式的裤子，从中各选 1 件搭配一套衣服，共有多少种不同穿法？（ ）`,
+            opts: makeUniqueOptions(a * b, [a + b, a * b + 2, Math.abs(a - b) + 1]),
+            ans: 0,
+            exp: `穿一套衣服需要“分两步”完成（先选上衣，再选裤子），用分步乘法原理：${a} × ${b} = ${a * b} 种！`,
+            tip: "口诀：分步完成用乘法（上衣×裤子），分类任选一种用加法！"
+          };
+        }
+        return {
+          id: uid, type: "choice", subj: "math", tag: "变式·分类计数原理", levelId: "d7_math",
+          q: `从广州到深圳，每天有 ${a} 趟高铁和 ${b} 班大巴可选，若只任选其中一种交通工具出发，共有多少种不同选法？（ ）`,
+          opts: makeUniqueOptions(a + b, [a * b, a + b + 2, Math.max(a, b)]),
+          ans: 0,
+          exp: `选高铁或选大巴都能直接到达，属于“分类”完成，用分类加法原理：${a} + ${b} = ${a + b} 种！`,
+          tip: "口诀：分类任选一种用加法，分步一步步做用乘法！"
+        };
+      }
       const red = randInt(2, 5);
-      const black = randInt(3, 6);
+      let black = randInt(3, 6);
+      if (black === red) black = red + 1;
       const total = red + black;
       const gcd = (x, y) => (y === 0 ? x : gcd(y, x % y));
       const g = gcd(red, total);
       const ansFrac = `${red / g}/${total / g}`;
+      const rbG = gcd(red, black);
       return {
         id: uid, type: "choice", subj: "math", tag: "变式·古典概型", levelId: "d7_math",
         q: `一个袋子里有 ${red} 个红球和 ${black} 个黑球，随机摸出 1 个球，摸到红球的概率是（ ）`,
-        opts: makeUniqueOptions(ansFrac, [`${red}/${black}`, `${black / gcd(black, total)}/${total / gcd(black, total)}`, `1/${total}`, `1/2`]),
+        opts: makeUniqueOptions(ansFrac, [`${red / rbG}/${black / rbG}`, `${black / gcd(black, total)}/${total / gcd(black, total)}`, `1/${total}`, `1/2`, `1/3`, `2/3`]),
         ans: 0,
         exp: `总球数 = ${red} + ${black} = ${total}，红球 ${red} 个，概率 P = ${red}/${total} = ${ansFrac}。`,
         tip: "口诀：符合条件的个数 ÷ 总个数，记得约分。"
@@ -2769,6 +3896,91 @@
         list.push(genMathQuestionByTopic(topic));
       }
       return list;
+    }
+
+    // 数学手算填空特训（专攻真实考场 25 分填空题，杜绝纯蒙选项！）
+    function generateMathFillDrill(count = 6) {
+      const uid = () => "dyn_mfill_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+      const gens = [
+        () => {
+          const bases = [2, 3, 5];
+          const a = bases[randInt(0, 2)], n = randInt(2, 3);
+          const val = Math.pow(a, n), z = randInt(3, 9);
+          const ans = n + 1;
+          return {
+            id: uid(), type: "fill", subj: "math", tag: "数学填空·指对数", levelId: "d2_math",
+            q: `【数学填空】计算：log_${a}(${val}) + ${z}⁰ = ______（填数字）`,
+            answer: String(ans), accept: [String(ans)],
+            exp: `因为 ${a}^${n} = ${val}，所以 log_${a}(${val}) = ${n}，又 ${z}⁰ = 1，故结果 = ${n} + 1 = ${ans}。`,
+            tip: "口诀：非零数 0 次方是 1，logₐ(aⁿ)=n。"
+          };
+        },
+        () => {
+          const a1 = randInt(1, 5), d = randInt(2, 4), n = randInt(4, 6);
+          const an = a1 + (n - 1) * d;
+          return {
+            id: uid(), type: "fill", subj: "math", tag: "数学填空·等差数列", levelId: "d3_math",
+            q: `【数学填空】等差数列中，首项 a₁ = ${a1}，公差 d = ${d}，则第 ${n} 项 a_${n} = ______`,
+            answer: String(an), accept: [String(an)],
+            exp: `套公式 a_${n} = a₁ + (${n}-1)d = ${a1} + ${n - 1}×${d} = ${an}。`,
+            tip: "口诀：第 n 项加 (n-1) 个公差 d。"
+          };
+        },
+        () => {
+          const x1 = randInt(1, 4), y1 = randInt(1, 3), x2 = randInt(1, 4), y2 = randInt(-2, 3);
+          const dot = x1 * x2 + y1 * y2;
+          return {
+            id: uid(), type: "fill", subj: "math", tag: "数学填空·向量数量积", levelId: "d6_math",
+            q: `【数学填空】已知向量 a = (${x1}, ${y1})，b = (${x2}, ${y2})，则 a · b = ______`,
+            answer: String(dot), accept: [String(dot)],
+            exp: `数量积 = x₁x₂ + y₁y₂ = ${x1}×${x2} + ${y1}×(${y2}) = ${dot}。`,
+            tip: "口诀：横乘横 + 纵乘纵。"
+          };
+        },
+        () => {
+          const triples = [[3, 4, 5], [6, 8, 10], [5, 12, 13]];
+          const [vx, vy, mod] = triples[randInt(0, triples.length - 1)];
+          return {
+            id: uid(), type: "fill", subj: "math", tag: "数学填空·向量模长", levelId: "d6_math",
+            q: `【数学填空】已知向量 a = (${vx}, ${vy})，则向量的模 |a| = ______`,
+            answer: String(mod), accept: [String(mod)],
+            exp: `|a| = √(${vx}² + ${vy}²) = √${mod * mod} = ${mod}。`,
+            tip: "口诀：勾股数 3-4-5、6-8-10、5-12-13 直接秒杀！"
+          };
+        },
+        () => {
+          const h = randInt(1, 4), k = randInt(1, 6);
+          const b = -2 * h, c = h * h + k;
+          return {
+            id: uid(), type: "fill", subj: "math", tag: "数学填空·二次函数最值", levelId: "d4_math",
+            q: `【数学填空】二次函数 f(x) = x² ${b}x + ${c} 的最小值是 ______`,
+            answer: String(k), accept: [String(k)],
+            exp: `对称轴 x = -b/(2a) = ${h}，代入得 f(${h}) = ${h}² - ${2 * h}×${h} + ${c} = ${k}。`,
+            tip: "口诀：先算对称轴 x=-b/(2a)，再代回去算最小值！"
+          };
+        },
+        () => {
+          const a = randInt(3, 5), b = randInt(2, 4);
+          return {
+            id: uid(), type: "fill", subj: "math", tag: "数学填空·分步计数", levelId: "d7_math",
+            q: `【数学填空】从 ${a} 件上衣和 ${b} 条裤子中各选 1 件搭配，共有 ______ 种穿法`,
+            answer: String(a * b), accept: [String(a * b)],
+            exp: `分步乘法原理：${a} × ${b} = ${a * b} 种。`,
+            tip: "口诀：分步完成用乘法！"
+          };
+        },
+        () => {
+          const a = randInt(2, 8), diff = randInt(2, 5) * 2, b = a + diff, mid = (a + b) / 2;
+          return {
+            id: uid(), type: "fill", subj: "math", tag: "数学填空·等差中项", levelId: "d3_math",
+            q: `【数学填空】若 ${a}，x，${b} 成等差数列，则 x = ______`,
+            answer: String(mid), accept: [String(mid)],
+            exp: `等差中项 x = (${a} + ${b}) / 2 = ${mid}。`,
+            tip: "口诀：两边相加除以 2。"
+          };
+        }
+      ];
+      return shuffle(gens).slice(0, count).map(fn => fn());
     }
 
     // 智能防重抽题引擎：永远优先抽取孩子从未做过的新题，彻底杜绝背答案！
@@ -2817,7 +4029,37 @@
       { id: "fill_d7_e1", day: 7, subj: "en", type: "fill", tag: "英语·通知模板", levelId: "d7_en", q: "通知万能句：All students are welcome to take ______ in it.（参加，填1个词）", answer: "part", accept: ["part"], exp: "固定搭配 take part in 表示“参加活动”。", tip: "背熟：take part in。", audio: "All students are welcome to take part in it." },
       { id: "fill_d7_e2", day: 7, subj: "en", type: "fill", tag: "英语·通知模板", levelId: "d7_en", q: "通知万能句：Please remember to arrive ______ time.（准时，填1个介词）", answer: "on", accept: ["on"], exp: "固定搭配 on time 表示“准时”。", tip: "口诀：准时 on time。", audio: "Please remember to arrive on time." },
       { id: "fill_d7_c1", day: 7, subj: "cn", type: "fill", tag: "语文·名句默写", levelId: "d7_cn", q: "名句默写：但愿人长久，千里共______娟。（填1个字）", answer: "婵", accept: ["婵", "婵娟"], exp: "苏轼《水调歌头》“千里共婵娟”是女字旁的“婵”，指明月。", tip: "口诀：婵娟指月女字旁。" },
-      { id: "fill_d7_c2", day: 7, subj: "cn", type: "fill", tag: "语文·易错字填空", levelId: "d7_cn", q: "写出正确汉字：一______莫展（一点计策也施展不出）", answer: "筹", accept: ["筹", "一筹莫展"], exp: "“筹”指计策、办法，是竹字头的“筹”，不是发愁的“愁”。", tip: "口诀：竹筹算计 = 一筹莫展。" }
+      { id: "fill_d7_c2", day: 7, subj: "cn", type: "fill", tag: "语文·易错字填空", levelId: "d7_cn", q: "写出正确汉字：一______莫展（一点计策也施展不出）", answer: "筹", accept: ["筹", "一筹莫展"], exp: "“筹”指计策、办法，是竹字头的“筹”，不是发愁的“愁”。", tip: "口诀：竹筹算计 = 一筹莫展。" },
+      // --- 英语扩容填空：语法填空 + 完成句子 + 作文金句 (14题) ---
+      { id: "fill_ex_e1", day: 1, subj: "en", type: "fill", tag: "英语·语法填空", levelId: "d3_en", q: "Thank you for ______ (help) me with my math.（填入正确动词形式）", answer: "helping", accept: ["helping"], exp: "介词 for 后接动词必须用 -ing 形式 helping。", tip: "口诀：介词后动词一律加 -ing！", audio: "Thank you for helping me with my math." },
+      { id: "fill_ex_e2", day: 2, subj: "en", type: "fill", tag: "英语·语法填空", levelId: "d4_en", q: "Guangzhou is one of the ______ (big) cities in China.（填最高级）", answer: "biggest", accept: ["biggest"], exp: "one of the + 形容词最高级 + 复数名词，big 双写 g 加 est。", tip: "拼写注意：b-i-g-g-e-s-t（双写 g）！", audio: "Guangzhou is one of the biggest cities in China." },
+      { id: "fill_ex_e3", day: 3, subj: "en", type: "fill", tag: "英语·语法填空", levelId: "d4_en", q: "There ______ be a sports meeting in our school next Friday.（表将来，填1词）", answer: "will", accept: ["will"], exp: "There be 句型的将来时为 There will be，绝不能用 have！", tip: "铁律：There will be！", audio: "There will be a sports meeting next Friday." },
+      { id: "fill_ex_e4", day: 4, subj: "en", type: "fill", tag: "英语·完成句子", levelId: "d4_en", q: "It ______ me 20 minutes to finish the homework every day.（花费，填1词）", answer: "takes", accept: ["takes"], exp: "固定句型 It takes sb. + 时间 + to do sth.。", tip: "口诀：It 做主语花时间用 takes！", audio: "It takes me twenty minutes to finish the homework." },
+      { id: "fill_ex_e5", day: 4, subj: "en", type: "fill", tag: "英语·完成句子", levelId: "d4_en", q: "The box is ______ heavy for me to carry.（太……而不能，填1词）", answer: "too", accept: ["too"], exp: "固定句型 too ... to ... 表示“太……而不能”。", tip: "口诀：too + 形容词 + to do！", audio: "The box is too heavy for me to carry." },
+      { id: "fill_ex_e6", day: 5, subj: "en", type: "fill", tag: "英语·固定搭配", levelId: "d3_en", q: "Never ______ up when you face difficulties!（放弃，填1个动词）", answer: "give", accept: ["give"], exp: "give up 表示“放弃”。", tip: "背熟：give up（放弃）！", audio: "Never give up when you face difficulties!" },
+      { id: "fill_ex_e7", day: 5, subj: "en", type: "fill", tag: "英语·固定搭配", levelId: "d3_en", q: "We should ______ attention to our health.（注意，填1个动词）", answer: "pay", accept: ["pay"], exp: "固定搭配 pay attention to 表示“注意”。", tip: "口诀：pay attention to！", audio: "We should pay attention to our health." },
+      { id: "fill_ex_e8", day: 6, subj: "en", type: "fill", tag: "英语·作文模板", levelId: "d6_en", q: "书信万能句：I am glad to ______ you to our school party.（邀请，填1个动词）", answer: "invite", accept: ["invite"], exp: "invite sb. to ... 表示“邀请某人参加……”，书信/邀请信必背核心词！", tip: "拼写：i-n-v-i-t-e。", audio: "I am glad to invite you to our school party." },
+      { id: "fill_ex_e9", day: 6, subj: "en", type: "fill", tag: "英语·作文模板", levelId: "d6_en", q: "作文高级衔接词：What's ______, we will play games together.（此外，填1词）", answer: "more", accept: ["more"], exp: "What's more（此外/更重要的是）是提升作文分档的必背连接词。", tip: "三板斧：First of all / Secondly / What's more。", audio: "What's more, we will play games together." },
+      { id: "fill_ex_e10", day: 7, subj: "en", type: "fill", tag: "英语·作文模板", levelId: "d7_en", q: "通知万能结尾：Don't miss this wonderful ______.（机会，填1个名词）", answer: "chance", accept: ["chance"], exp: "Don't miss this wonderful chance!（不要错过这个精彩机会！）通知类作文绝佳结尾。", tip: "拼写：c-h-a-n-c-e。", audio: "Don't miss this wonderful chance!" },
+      { id: "fill_ex_e11", day: 6, subj: "en", type: "fill", tag: "英语·作文模板", levelId: "d6_en", q: "建议信万能句：Here are some useful ______ for you.（建议，填复数名词）", answer: "suggestions", accept: ["suggestions", "tips"], exp: "Here are some useful suggestions / tips for you.（以下给你一些有用的建议），注意 advice 不可数不能加 s。", tip: "复数建议用 suggestions 或 tips，advice 绝不加 s！", audio: "Here are some useful suggestions for you." },
+      { id: "fill_ex_e12", day: 7, subj: "en", type: "fill", tag: "英语·作文模板", levelId: "d6_en", q: "书信祝福结尾：Best ______!（最美好的祝愿，填1个复数名词）", answer: "wishes", accept: ["wishes"], exp: "书信落款前必写 Best wishes!（祝好），注意 wish 要加 es。", tip: "拼写：w-i-s-h-e-s。", audio: "Best wishes!" },
+      // --- 语文扩容填空：广东考纲高频古诗文名句易错字默写 + 易错字 (18题) ---
+      { id: "fill_ex_c1", day: 3, subj: "cn", type: "fill", tag: "语文·名句默写", levelId: "d3_cn", q: "名句默写：长风破浪会有时，直挂云帆济______海。（填1个字）", answer: "沧", accept: ["沧", "沧海"], exp: "李白《行路难》“济沧海”指渡过大海，三点水“沧”。", tip: "口诀：大海有水三点水 = 沧海！" },
+      { id: "fill_ex_c2", day: 3, subj: "cn", type: "fill", tag: "语文·名句默写", levelId: "d3_cn", q: "名句默写：会当______绝顶，一览众山小。（填1个字）", answer: "凌", accept: ["凌"], exp: "杜甫《望岳》“会当凌绝顶”指登上最高峰，两点水“凌”，不是“临”。", tip: "口诀：凌云壮志两点水 = 会当凌绝顶！" },
+      { id: "fill_ex_c3", day: 4, subj: "cn", type: "fill", tag: "语文·名句默写", levelId: "d4_cn", q: "名句默写：故不积______步，无以至千里。（《劝学》，填1个字）", answer: "跬", accept: ["跬", "跬步"], exp: "《劝学》“不积跬步”指半步，足字旁加圭（跬）。", tip: "口诀：迈步用脚足字旁 = 跬步！" },
+      { id: "fill_ex_c4", day: 4, subj: "cn", type: "fill", tag: "语文·名句默写", levelId: "d4_cn", q: "名句默写：______而不舍，金石可镂。（《劝学》，填1个字）", answer: "锲", accept: ["锲", "锲而不舍"], exp: "“锲”指雕刻，金字旁（用金属刀雕刻），不是提手旁“契”。", tip: "口诀：金属刀雕刻 = 锲而不舍！" },
+      { id: "fill_ex_c5", day: 4, subj: "cn", type: "fill", tag: "语文·名句默写", levelId: "d4_cn", q: "名句默写：师者，所以传道______业解惑也。（《师说》，填1个字）", answer: "受", accept: ["受", "授"], exp: "《师说》原文写作通假字“受”（传道受业解惑），默写时按原文写“受”最稳！", tip: "必考通假字：传道受业解惑（原文用受）！" },
+      { id: "fill_ex_c6", day: 3, subj: "cn", type: "fill", tag: "语文·名句默写", levelId: "d3_cn", q: "名句默写：先天下之忧而忧，后天下之______而乐。（《岳阳楼记》，填1个字）", answer: "乐", accept: ["乐"], exp: "范仲淹《岳阳楼记》千古名句：先天下之忧而忧，后天下之乐而乐。", tip: "作文也能直接引用的黄金名句！" },
+      { id: "fill_ex_c7", day: 3, subj: "cn", type: "fill", tag: "语文·名句默写", levelId: "d3_cn", q: "名句默写：人生自古谁无死？留取丹心照______青。（《过零丁洋》，填1个字）", answer: "汗", accept: ["汗", "汗青"], exp: "“汗青”指史册（古代用火烤竹简出汗以便写字），三点水“汗”，不是“汉”！", tip: "口诀：烤竹出汗写史书 = 汗青！" },
+      { id: "fill_ex_c8", day: 5, subj: "cn", type: "fill", tag: "语文·名句默写", levelId: "d3_cn", q: "名句默写：无边落木______下，不尽长江滚滚来。（《登高》，填2个叠字）", answer: "萧萧", accept: ["萧萧"], exp: "杜甫《登高》“无边落木萧萧下”，草字头的“萧萧”，不是“潇潇”。", tip: "口诀：落木草木草字头 = 萧萧下！" },
+      { id: "fill_ex_c9", day: 5, subj: "cn", type: "fill", tag: "语文·名句默写", levelId: "d3_cn", q: "名句默写：出淤泥而不染，______清涟而不妖。（《爱莲说》，填1个字）", answer: "濯", accept: ["濯"], exp: "“濯”意为洗涤，三点水加翟（濯），是春考名句默写高危易错字。", tip: "口诀：用水洗涤三点水 = 濯清涟！" },
+      { id: "fill_ex_c10", day: 6, subj: "cn", type: "fill", tag: "语文·名句默写", levelId: "d3_cn", q: "名句默写：沉舟侧畔千帆过，病树前头万木______。（刘禹锡，填1个字）", answer: "春", accept: ["春"], exp: "刘禹锡《酬乐天扬州初逢席上见赠》“病树前头万木春”，极佳的励志名句。", tip: "口诀：沉舟千帆过，病树万木春！" },
+      { id: "fill_ex_c11", day: 6, subj: "cn", type: "fill", tag: "语文·名句默写", levelId: "d3_cn", q: "名句默写：山重水复疑无路，柳暗花明又一______。（陆游，填1个字）", answer: "村", accept: ["村"], exp: "陆游《游山西村》“柳暗花明又一村”。", tip: "口诀：游山西村 → 又一村！" },
+      { id: "fill_ex_c12", day: 7, subj: "cn", type: "fill", tag: "语文·名句默写", levelId: "d3_cn", q: "名句默写：落红不是无情物，化作春泥更______花。（龚自珍，填1个字）", answer: "护", accept: ["护", "护花"], exp: "龚自珍《己亥杂诗》“化作春泥更护花”，作文写奉献主题必背名句。", tip: "口诀：落红化泥更护花！" },
+      { id: "fill_ex_c13", day: 1, subj: "cn", type: "fill", tag: "语文·易错字填空", levelId: "d1_cn", q: "写出正确汉字：名______其实（名声和实际相符合）", answer: "副", accept: ["副", "名副其实"], exp: "“副”意为相称、符合，不是符合的“符”。", tip: "口诀：名副其实用“副”！" },
+      { id: "fill_ex_c14", day: 2, subj: "cn", type: "fill", tag: "语文·易错字填空", levelId: "d1_cn", q: "写出正确汉字：______流不息（像河水一样连绵不断）", answer: "川", accept: ["川", "川流不息"], exp: "“川”指河流，不是穿衣服的“穿”。", tip: "口诀：河流不息 = 川流不息！" },
+      { id: "fill_ex_c15", day: 5, subj: "cn", type: "fill", tag: "语文·易错字填空", levelId: "d1_cn", q: "写出正确汉字：甘______下风（真心佩服，自认不如）", answer: "拜", accept: ["拜", "甘拜下风"], exp: "“拜”表示礼拜敬服，不是失败的“败”。", tip: "口诀：佩服拜服 = 甘拜下风！" },
+      { id: "fill_ex_c16", day: 7, subj: "cn", type: "fill", tag: "语文·易错字填空", levelId: "d1_cn", q: "写出正确汉字：戒骄戒______（警惕骄傲与急躁）", answer: "躁", accept: ["躁", "戒骄戒躁"], exp: "急躁会跺脚，是足字旁的“躁”，不是干燥的“燥”。", tip: "口诀：急躁跺脚足字旁 = 戒骄戒躁！" }
     ];
 
     FILL_DRILLS.forEach(q => {
@@ -2891,12 +4133,41 @@
         dailyStudySeconds: {}, // { "2026-12-24": 1200 }
         completedLevels: {},   // { d1_math: { accuracy: 100 } }
         drillsCompleted: {},   // { "d1_warmup": true, "d1_math_drill": 1, "d1_en_fill": true, "d1_cn_fill": true, "d1_daily_test": 90 }
-        examRecords: {},       // { exam_d3: { score: 80, est450: 320, date: "...", wrongCount: 2 } }
+        examRecords: {},       // { exam_d3: { score: 80, est450: 293, date: "...", wrongCount: 2 } }
         mistakes: {},          // { q_id: { qId, wrongCount, streakCorrect: 0|1|2, nextReviewDay: 2 } }
         seenQuestions: {},     // 已做过的题目 ID 集合（用于智能防重优先推新题）
         subjStats: { math: { a: 0, c: 0 }, en: { a: 0, c: 0 }, cn: { a: 0, c: 0 } },
         customQuestions: {},   // 动态生成的错题快照，确保错题本可离线回炉
-        dayChecks: {}          // { d8_0: true }
+        dayChecks: {},         // { d8_0: true }
+        paperScores: [],       // [{ id, name, cn, math, en, total, date }] 真题套卷实考台账
+        essayChecklist: {},    // { cn_chk_0: true } 作文考场自检清单
+        lastBackupDate: ""     // 上次导出存档码日期
+      };
+    }
+
+    function mergeState(parsed) {
+      const def = defaultState();
+      if (!parsed || typeof parsed !== "object") return def;
+      return {
+        ...def,
+        ...parsed,
+        mecha: { ...def.mecha, ...(parsed.mecha || {}) },
+        subjStats: {
+          math: { ...def.subjStats.math, ...((parsed.subjStats && parsed.subjStats.math) || {}) },
+          en: { ...def.subjStats.en, ...((parsed.subjStats && parsed.subjStats.en) || {}) },
+          cn: { ...def.subjStats.cn, ...((parsed.subjStats && parsed.subjStats.cn) || {}) }
+        },
+        dailyStudySeconds: parsed.dailyStudySeconds || {},
+        completedLevels: parsed.completedLevels || {},
+        drillsCompleted: parsed.drillsCompleted || {},
+        examRecords: parsed.examRecords || {},
+        mistakes: parsed.mistakes || {},
+        seenQuestions: parsed.seenQuestions || {},
+        customQuestions: parsed.customQuestions || {},
+        dayChecks: parsed.dayChecks || {},
+        vouchers: Array.isArray(parsed.vouchers) ? parsed.vouchers : [],
+        paperScores: Array.isArray(parsed.paperScores) ? parsed.paperScores : [],
+        essayChecklist: parsed.essayChecklist || {}
       };
     }
 
@@ -2904,20 +4175,7 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultState();
-        const parsed = JSON.parse(raw);
-        const def = defaultState();
-        return {
-          ...def,
-          ...parsed,
-          mecha: { ...def.mecha, ...(parsed.mecha || {}) },
-          subjStats: {
-            math: { ...def.subjStats.math, ...((parsed.subjStats && parsed.subjStats.math) || {}) },
-            en: { ...def.subjStats.en, ...((parsed.subjStats && parsed.subjStats.en) || {}) },
-            cn: { ...def.subjStats.cn, ...((parsed.subjStats && parsed.subjStats.cn) || {}) }
-          },
-          seenQuestions: parsed.seenQuestions || {},
-          vouchers: Array.isArray(parsed.vouchers) ? parsed.vouchers : []
-        };
+        return mergeState(JSON.parse(raw));
       } catch (e) {
         return defaultState();
       }
@@ -2999,16 +4257,17 @@
     function speakEnglish(text) {
       try {
         if (!("speechSynthesis" in window)) {
-          showToast("当前浏览器不支持语音朗读");
+          showToast("当前浏览器（如微信内置页）暂不支持朗读，可点右上角用系统浏览器打开");
           return;
         }
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = "en-US";
-        utter.rate = 0.92;
+        utter.rate = 0.9;
+        utter.onerror = () => showToast("语音引擎未就绪，可直接对照文本跟读");
         window.speechSynthesis.speak(utter);
       } catch (e) {
-        showToast("语音朗读启动失败");
+        showToast("语音朗读暂不可用，可直接对照英文默读");
       }
     }
 
@@ -3326,13 +4585,26 @@
             <div class="sub-action-row ${mathDrillCnt >= 1 ? 'done-row' : ''}">
               <div>
                 <div style="font-size:13.5px; font-weight:800; color:var(--text);">♾️ 同考点「无限变式」特训（10题/组）</div>
-                <div style="font-size:11.5px; color:var(--muted);">每次生成全新数字，建议完成 2 组练到肌肉记忆（已完成 ${mathDrillCnt} 组）</div>
+                <div style="font-size:11.5px; color:var(--muted);">每次生成全新数字，覆盖充要条件/周期/向量/直线等必考点（已完成 ${mathDrillCnt} 组）</div>
               </div>
-              <button class="btn ${mathDrillCnt >= 1 ? 'btn-green' : 'btn-primary'} btn-sm" style="flex-shrink:0;" onclick="startMathDrill(${day})">
-                ${mathDrillCnt >= 1 ? '再刷一组' : '开始特训'}
-              </button>
+              <div style="display:flex; gap:6px; flex-shrink:0;">
+                <button class="btn ${mathDrillCnt >= 1 ? 'btn-green' : 'btn-primary'} btn-sm" onclick="startMathDrill(${day})">
+                  ${mathDrillCnt >= 1 ? '再刷变式' : '开始特训'}
+                </button>
+                <button class="btn btn-outline btn-sm" onclick="startMathFillDrill()" title="无选项手算填空">✍️ 填空</button>
+              </div>
             </div>
           </div>
+
+          ${day >= 6 ? `
+            <div class="card" style="background:linear-gradient(135deg, #FEF3C7, #FFF7ED); border-color:#FCD34D; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+              <div>
+                <div style="font-size:14px; font-weight:800; color:#92400E;">📝 100分作文保命冲刺（英语40分 + 语文60分）</div>
+                <div style="font-size:12px; color:#B45309; margin-top:2px;">点开一键背诵 3 套英语万能模板（支持遮词自测）与语文五段三分式自检清单！</div>
+              </div>
+              <button class="btn btn-orange btn-sm" onclick="openPocketGuide('en_essay')">打开作文模板 →</button>
+            </div>
+          ` : ''}
 
           <!-- STEP 3: 英语 50 分钟 -->
           <div class="step-block" style="border-left: 4px solid #EA580C;">
@@ -3420,12 +4692,18 @@
 
         <div class="step-block" style="border-left: 4px solid #7C3AED;">
           <div class="step-header">
-            <div class="step-title">♾️ 第 3 步 · 综合变式与填空保温</div>
-            <span class="step-time">建议 30 分钟</span>
+            <div class="step-title">♾️ 第 3 步 · 综合变式、填空与口袋书保温</div>
+            <span class="step-time">建议 35 分钟</span>
           </div>
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
             <button class="btn btn-primary btn-sm" style="padding:10px;" onclick="startMathDrill(${day})">📐 数学综合 10 题 (${mathDrillCnt})</button>
-            <button class="btn btn-orange btn-sm" style="padding:10px;" onclick="startFillDrill(${day}, 'all')">✍️ 语英高频填空 6 题</button>
+            <button class="btn btn-outline btn-sm" style="padding:10px; border-color:#93C5FD; color:var(--primary);" onclick="startMathFillDrill()">✍️ 数学手算填空 6 题</button>
+            <button class="btn btn-orange btn-sm" style="padding:10px;" onclick="startFillDrill(${day}, 'all')">🗣️ 语英高频填空 6 题</button>
+            <button class="btn btn-outline btn-sm" style="padding:10px; border-color:#FDBA74; color:#C2410C;" onclick="openPocketGuide('math')">📖 翻看保命口袋书</button>
+          </div>
+          <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:12px; color:var(--muted);">📄 做完今天纸质真题卷后，记得录入三科实考分数追踪提分！</span>
+            <button class="btn btn-green btn-sm" onclick="switchTab('report')">去录入真题分数 →</button>
           </div>
         </div>
 
@@ -3538,6 +4816,35 @@
         phase: "quiz",
         queue: qs,
         totalFirstTry: qs.length
+      });
+      openEngine();
+    }
+
+    function startMathFillDrill() {
+      const qs = generateMathFillDrill(6);
+      session = createBaseSession({
+        mode: "math_fill",
+        day: state.selectedDay,
+        title: "数学 25 分手算填空特训",
+        phase: "quiz",
+        queue: qs,
+        totalFirstTry: qs.length
+      });
+      openEngine();
+    }
+
+    function startEssayTemplateDrill() {
+      const pool = FILL_DRILLS.filter(f =>
+        f.tag.includes("作文") || f.tag.includes("模板") || f.tag.includes("名句默写")
+      );
+      const picked = pickFreshQuestions(pool, 8).map(f => QUESTION_MAP[f.id]);
+      session = createBaseSession({
+        mode: "essay_drill",
+        day: state.selectedDay,
+        title: "100分作文模板与名句默写特训",
+        phase: "quiz",
+        queue: picked,
+        totalFirstTry: picked.length
       });
       openEngine();
     }
@@ -3820,6 +5127,8 @@
             <div style="display:flex; flex-direction:column; gap:10px;">
               ${(state.tickets || 0) > 0 ? `<button class="btn btn-orange btn-full" onclick="closeEngine(); switchTab('mecha');">🎁 立即去抽机甲盲盒（剩 ${state.tickets} 张券）→</button>` : ''}
               ${session.mode === "math_drill" ? `<button class="btn btn-green btn-full" onclick="startMathDrill(${session.day})">♾️ 趁手感好，再来一组 10 题变式</button>` : ''}
+              ${session.mode === "math_fill" ? `<button class="btn btn-green btn-full" onclick="startMathFillDrill()">✍️ 再来一组 6 题数学手算填空</button>` : ''}
+              ${session.mode === "essay_drill" ? `<button class="btn btn-green btn-full" onclick="startEssayTemplateDrill()">📝 再抽测一组作文模板与名句</button>` : ''}
               <button class="btn btn-primary btn-full" onclick="closeEngine()">返回今日路线图</button>
             </div>
           </div>
@@ -4029,6 +5338,9 @@
           state.mistakes[q.id].streakCorrect = Math.min(2, state.mistakes[q.id].streakCorrect + 1);
           if (state.mistakes[q.id].streakCorrect === 1) {
             state.mistakes[q.id].nextReviewDay = state.selectedDay + 1;
+          } else if (state.mistakes[q.id].streakCorrect >= 2 && q.id.startsWith("dyn_") && state.customQuestions && state.customQuestions[q.id]) {
+            // 动态变式错题已彻底斩杀，自动清理题干快照防止存档码膨胀
+            delete state.customQuestions[q.id];
           }
         }
       } else {
@@ -4167,6 +5479,10 @@
         const k = `d${session.day}_math_drill`;
         state.drillsCompleted[k] = (state.drillsCompleted[k] || 0) + 1;
         bonusCoins = 45;
+      } else if (session.mode === "math_fill") {
+        bonusCoins = 40;
+      } else if (session.mode === "essay_drill") {
+        bonusCoins = 40;
       } else if (session.mode === "fill_drill") {
         state.drillsCompleted[`d${session.day}_${session.subj}_fill`] = true;
         bonusCoins = 30;
@@ -4240,7 +5556,8 @@
       });
 
       const score = Math.round((correctCnt / session.queue.length) * 100);
-      const est450 = Math.round(score * 3.8 + 30); // 折合广东3+证书 450 分制预估（含作文保底）
+      // 务实折算广东3+证书 450 分制（80分≈293分，90分≈324分，避免客观题虚拟虚高）
+      const est450 = Math.min(430, Math.round(score * 3.1 + 45));
       state.xp += 100;
       state.coins = (state.coins || 0) + 80;
       state.tickets = (state.tickets || 0) + 2;
@@ -4248,7 +5565,7 @@
       state.examRecords[session.examCfg.id] = {
         title: session.examCfg.title,
         score,
-        est450: Math.min(435, est450),
+        est450,
         wrongCount: wrongList.length,
         date: new Date().toLocaleDateString("zh-CN")
       };
@@ -4256,7 +5573,7 @@
       SFX.clear();
       launchConfetti(50);
 
-      session.examResult = { score, est450: Math.min(435, est450), wrongList };
+      session.examResult = { score, est450, wrongList };
       session.phase = "exam_result";
       renderEngine();
     }
@@ -4633,55 +5950,368 @@
     }
 
     // =========================================================================
-    // 8. TAB 4：战报、分科450分制实时估分、阶段测验记录与一键复制
+    // 7.5 考前保命口袋书 + 100分作文万能模板（支持遮词自测 + 语音跟读 + 自检清单）
     // =========================================================================
+    let currentPocketTab = "math";
+    let clozeHideMode = false;
+
+    const EN_ESSAY_TEMPLATES = [
+      {
+        id: "tpl_letter",
+        title: "模板 ① · 书信 / 邀请信 / 活动介绍（最高频 · 保底 28–32 分）",
+        scene: "适用：给外国朋友/笔友/同学写信介绍校园活动、邀请参加、分享生活",
+        audio: "Dear Tom, How are you doing? I am writing to tell you something about our school activity. First of all, it will be held in our school hall at two thirty this Friday afternoon. Secondly, we will have many interesting activities, such as singing, dancing and playing games. What's more, you can make many new friends and learn more about Chinese culture. I sincerely hope you can join us. I am looking forward to your early reply. Best wishes! Yours, Li Hua.",
+        segments: [
+          "Dear Tom,\n",
+          "  ", { k: "How are you doing?" }, " ", { k: "I am writing to tell you" }, " something about our school activity.\n",
+          "  ", { k: "First of all," }, " it will be held in our school hall at 2:30 this Friday afternoon. ",
+          { k: "Secondly," }, " we will have many interesting activities, such as singing, dancing and playing games. ",
+          { k: "What's more," }, " you can make many new friends and learn more about Chinese culture.\n",
+          "  I sincerely hope you can join us. ", { k: "I am looking forward to your early reply." }, "\n",
+          "  ", { k: "Best wishes!" }, "\nYours,\nLi Hua"
+        ]
+      },
+      {
+        id: "tpl_notice",
+        title: "模板 ② · 校园通知 Notice（格式白送分 · 保底 28–32 分）",
+        scene: "适用：学生会/班级发布比赛、讲座、志愿服务、春游通知",
+        audio: "Notice. To make our school life more colorful, we are going to hold a basketball match on the playground at three PM this Saturday. All students are welcome to take part in it. Please remember to wear sports shoes and arrive on time. Don't miss this wonderful chance! The Student Union.",
+        segments: [
+          "                  ", { k: "Notice" }, "\n",
+          "  ", { k: "To make our school life more colorful," }, " we ", { k: "are going to hold" }, " a basketball match on the playground at 3:00 PM this Saturday.\n",
+          "  ", { k: "All students are welcome to take part in it." }, " Please remember to wear sports shoes and ", { k: "arrive on time." }, "\n",
+          "  ", { k: "Don't miss this wonderful chance!" }, "\n                        The Student Union"
+        ]
+      },
+      {
+        id: "tpl_advice",
+        title: "模板 ③ · 建议信 / 求助回信（高频备用 · 保底 26–30 分）",
+        scene: "适用：朋友遇到学习困难、压力大、健康问题，给对方提 3 条建议",
+        audio: "Dear Jack, I am sorry to hear that you have some trouble with your study. Here are some useful suggestions for you. First of all, you should make a clear study plan every day. Secondly, it is very important for you to review your mistakes carefully. What's more, never give up when you face difficulties. I hope my advice will be helpful to you. Best wishes! Yours, Li Hua.",
+        segments: [
+          "Dear Jack,\n",
+          "  ", { k: "I am sorry to hear that" }, " you have some trouble with your study. ", { k: "Here are some useful suggestions for you." }, "\n",
+          "  ", { k: "First of all," }, " you should make a clear study plan every day. ",
+          { k: "Secondly," }, " ", { k: "it is very important for you to" }, " review your mistakes carefully. ",
+          { k: "What's more," }, " ", { k: "never give up" }, " when you face difficulties.\n",
+          "  I hope my advice will be helpful to you. ", { k: "Best wishes!" }, "\nYours,\nLi Hua"
+        ]
+      }
+    ];
+
+    const CN_ESSAY_CHECKLIST = [
+      "已拟好紧扣材料关键词的亮眼标题（写在第一行正中）",
+      "第一段 3—4 句话直接点题，末尾亮出明确的中心论点",
+      "采用「五段三分式」：第 2、3、4 段每段开头一句清晰分论点",
+      "举完名人事例（袁隆平/苏炳添/航天华为）后，写了 2 句紧扣论点的分析",
+      "总字数写满 750—800 字（宁多 3 行绝不少于 700 字，避免硬扣分）",
+      "卷面整洁少涂黑疙瘩，错字只用单横线轻轻划掉"
+    ];
+
+    function openPocketGuide(tab = "math") {
+      currentPocketTab = tab;
+      document.getElementById("pocketOverlay").classList.add("open");
+      switchPocketTab(tab);
+    }
+
+    function closePocketGuide() {
+      document.getElementById("pocketOverlay").classList.remove("open");
+    }
+
+    function switchPocketTab(tab) {
+      currentPocketTab = tab;
+      document.querySelectorAll(".pocket-tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.ptab === tab);
+      });
+      renderPocketTab();
+    }
+
+    function toggleClozeMode() {
+      clozeHideMode = !clozeHideMode;
+      renderPocketTab();
+      showToast(clozeHideMode ? "🙈 已开启遮词背诵模式：点击黄色挖空查看答案" : "👀 已恢复全文显示模式");
+    }
+
+    function revealCloze(el) {
+      el.classList.toggle("revealed");
+    }
+
+    function toggleEssayCheck(idx) {
+      if (!state.essayChecklist) state.essayChecklist = {};
+      const key = "cn_chk_" + idx;
+      state.essayChecklist[key] = !state.essayChecklist[key];
+      saveState();
+      renderPocketTab();
+    }
+
+    function renderPocketTab() {
+      const box = document.getElementById("pocketBody");
+      if (!box) return;
+
+      if (currentPocketTab === "math") {
+        box.innerHTML = `
+          <div class="card" style="background:var(--primary-bg); border-color:#BFDBFE;">
+            <div style="font-size:14.5px; font-weight:800; color:var(--primary);">📐 数学 150 分冲刺 95–110 分铁律</div>
+            <div style="font-size:12.5px; color:#1E40AF; margin-top:4px; line-height:1.6;">
+              选择(75分)稳拿 55–65 分 + 填空(25分)稳拿 15–20 分 + 解答题(50分)绝不交白卷抢 20–25 分 = <strong>直接破百！</strong>
+            </div>
+          </div>
+
+          <div class="section-title"><span>⚡ 必背 20 条核心公式（背完直接代数字）</span></div>
+          <div class="formula-grid">
+            <div class="formula-card">
+              <h4>1. 集合、充要条件与不等式</h4>
+              <p>• 交集 ∩ 取公共，并集 ∪ 全合并。\n• 充要条件：<strong>小范围推大范围 = 充分不必要</strong>；大推小 = 必要不充分。\n• 一元二次/绝对值不等式（a>0）：<strong>大于取两边，小于取中间</strong>。</p>
+            </div>
+            <div class="formula-card">
+              <h4>2. 指数、对数与二次函数</h4>
+              <p>• a⁰ = 1 (a≠0)；a⁻ⁿ = 1/aⁿ；a^(1/2)=√a，a^(1/3)=∛a。\n• logₐ1 = 0；logₐa = 1；logₐ(aⁿ) = n；<strong>同底对数相加 = 真数相乘</strong>。\n• 二次函数 f(x)=ax²+bx+c：<strong>对称轴 x = -b/(2a)</strong>，代入得最值！</p>
+            </div>
+            <div class="formula-card">
+              <h4>3. 等差数列 & 等比数列</h4>
+              <p>• 等差：aₙ = a₁ + (n-1)d；Sₙ = n(a₁+aₙ)/2；等差中项 2A = a + b。\n• 等比：aₙ = a₁·qⁿ⁻¹；S₃/S₄ 项数少时<strong>直接逐项列出来相加最稳</strong>！</p>
+            </div>
+            <div class="formula-card">
+              <h4>4. 三角函数 & 解三角形</h4>
+              <p>• 象限口诀：<strong>一全正，二正弦(sin)，三正切(tan)，四余弦(cos)</strong>。\n• sin²α + cos²α = 1；sin30°=cos60°=1/2，tan45°=1，sin90°=1。\n• 最小正周期：<strong>T = 2π / |ω|</strong>（只看 x 前面系数 ω）。\n• 面积公式：<strong>S = (1/2)ab·sinC</strong>；正弦定理 a/sinA = b/sinB；余弦定理 c² = a²+b²-2ab·cosC。</p>
+            </div>
+            <div class="formula-card">
+              <h4>5. 平面向量、直线与圆、概率统计</h4>
+              <p>• 向量 a=(x₁,y₁), b=(x₂,y₂)：数量积 <strong>a·b = x₁x₂ + y₁y₂</strong>；模长 |a| = √(x²+y²)。\n• <strong>垂直：x₁x₂ + y₁y₂ = 0</strong>；<strong>平行：x₁y₂ - x₂y₁ = 0</strong>（交叉相等）。\n• 直线 Ax+By+C=0 斜率 k = -A/B；平行 k₁=k₂；垂直 <strong>k₁·k₂ = -1</strong>。\n• 点到直线距离 d = |Ax₀+By₀+C| / √(A²+B²)；圆 (x-a)²+(y-b)²=r² 圆心(a,b) 半径 r。\n• 古典概型 P = 符合个数/总数；分步用乘法，分类用加法。</p>
+            </div>
+          </div>
+
+          <div class="section-title"><span>🚑 解答题 50 分“绝不交白卷”保底抢分模板</span></div>
+          <div class="formula-card" style="border-left-color:var(--orange); background:#FFFDFB;">
+            <h4 style="color:#C2410C;">哪怕不会算到底，写对下面 3 步每题稳拿 6–8 分（4题白捡 24 分+）！</h4>
+            <p><strong>① 解三角形大题：</strong>先写“解：由正弦定理 a/sinA = b/sinB”或“由余弦定理 c² = a²+b²-2ab·cosC”，把题目给的已知数全代进去，再写面积公式 S = (1/2)ab·sinC。\n<strong>② 数列大题：</strong>先写“设公差为 d（或公比为 q）”，根据已知列方程求 a₁ 和 d，再写通项公式 aₙ = a₁+(n-1)d 和求和公式 Sₙ = n(a₁+aₙ)/2。\n<strong>③ 概率统计大题：</strong>写“解：共有 N 种等可能结果”，把所有情况一一列举出来（树状图或配对），再写 P(A) = m/N。\n<strong>④ 直线与圆/向量大题：</strong>先从圆方程写出“圆心 C(a,b)，半径 r = ...”，再写出点到直线距离公式 d = |Ax₀+By₀+C|/√(A²+B²)，比较 d 与 r 的大小！</p>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="closePocketGuide(); startMathFillDrill();">✍️ 马上练一组数学手算填空（6题）→</button>
+        `;
+        return;
+      }
+
+      if (currentPocketTab === "en_essay") {
+        box.innerHTML = `
+          <div class="card" style="background:var(--orange-bg); border-color:#FDBA74;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div>
+                <div style="font-size:14.5px; font-weight:800; color:#9A3412;">🗣️ 英语 40 分作文 · 3 套模板保底 28+</div>
+                <div style="font-size:12px; color:#C2410C; margin-top:2px;">广东春考英语作文 80–100 词！只要格式对 + 三段衔接词 + 没大错，阅卷稳给 28–34 分！</div>
+              </div>
+              <button class="btn ${clozeHideMode ? 'btn-green' : 'btn-orange'} btn-sm" onclick="toggleClozeMode()">
+                ${clozeHideMode ? '👀 显示全文' : '🙈 遮词自测背诵'}
+              </button>
+            </div>
+          </div>
+
+          ${EN_ESSAY_TEMPLATES.map((tpl, idx) => {
+            const htmlContent = tpl.segments.map(seg => {
+              if (typeof seg === "string") return seg;
+              if (!clozeHideMode) return `<strong style="color:var(--primary); background:#DBEAFE; padding:0 4px; border-radius:4px;">${seg.k}</strong>`;
+              return `<span class="cloze-blank" onclick="revealCloze(this)" title="点击揭晓">${seg.k}</span>`;
+            }).join("");
+            return `
+              <div class="essay-box">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div style="font-size:14px; font-weight:800; color:var(--text);">${tpl.title}</div>
+                  <button class="btn btn-outline btn-sm" style="color:var(--primary); border-color:#93C5FD;" onclick="speakEnglish(EN_ESSAY_TEMPLATES[${idx}].audio)">🔊 全篇朗读</button>
+                </div>
+                <div style="font-size:12px; color:var(--muted); margin-top:4px;">${tpl.scene}</div>
+                <div class="essay-text">${htmlContent}</div>
+              </div>
+            `;
+          }).join("")}
+
+          <button class="btn btn-orange btn-full" onclick="closePocketGuide(); startEssayTemplateDrill();">✍️ 进入作文模板与名句挖空默写特训（8题）→</button>
+        `;
+        return;
+      }
+
+      if (currentPocketTab === "cn_essay") {
+        const chk = state.essayChecklist || {};
+        box.innerHTML = `
+          <div class="card" style="background:#F5F3FF; border-color:#DDD6FE;">
+            <div style="font-size:14.5px; font-weight:800; color:#5B21B6;">📖 语文 60 分作文 · 五段三分式稳拿 45+</div>
+            <div style="font-size:12.5px; color:#6D28D9; margin-top:4px; line-height:1.6;">
+              <strong>黄金骨架：</strong>标题居中 → ① 简述材料 + 亮出中心论点（约100字）→ ②③④ 三个分论点段（每段：分论点 + 人物事例 + 2句紧扣主题分析，各约180字）→ ⑤ 总结升华呼应开头（约100字）= <strong>稳超 750 字！</strong>
+            </div>
+          </div>
+
+          <div class="section-title"><span>🌟 3 个考场万能人物素材（任何励志/成长/责任题都能套）</span></div>
+          <div class="formula-grid">
+            <div class="formula-card" style="border-left-color:#7C3AED;">
+              <h4>素材 ① · 袁隆平（坚守、奉献、脚踏实地）</h4>
+              <p><strong>事例：</strong>一生扎根稻田六十余载，顶烈日、踏泥泞，用一粒种子改变世界，让亿万人端稳中国饭碗。\n<strong>点题金句：</strong>正是这种数十年如一日的专注与坚守，才将平凡的土地化作造福苍生的丰碑。</p>
+            </div>
+            <div class="formula-card" style="border-left-color:#7C3AED;">
+              <h4>素材 ② · 苏炳添（突破极限、自律、永不言弃）</h4>
+              <p><strong>事例：</strong>32 岁“高龄”面对质疑，坚持科学训练、精细打磨起跑技术，在奥运赛场跑出 9 秒 83 刷新亚洲纪录。\n<strong>点题金句：</strong>局限从来不是放弃的借口，唯有以极致自律突破自我，方能迎来破茧成蝶的荣光。</p>
+            </div>
+            <div class="formula-card" style="border-left-color:#7C3AED;">
+              <h4>素材 ③ · 中国航天 / 华为攻关团队（创新、自强、工匠精神）</h4>
+              <p><strong>事例：</strong>面对核心技术封锁，无数青年工程师迎难而上、精益求精，一次次攻克“卡脖子”难题，让中国智造闪耀世界。\n<strong>点题金句：</strong>青年当立鸿鹄志，以匠心磨炼一技之长，把个人奋斗融入时代浪潮。</p>
+            </div>
+          </div>
+
+          <div class="section-title"><span>✅ 考场作文 6 项防丢分自检清单（练习写完必勾）</span></div>
+          <div class="card">
+            ${CN_ESSAY_CHECKLIST.map((item, idx) => {
+              const checked = !!chk["cn_chk_" + idx];
+              return `
+                <label class="check-row ${checked ? 'done-txt' : ''}">
+                  <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleEssayCheck(${idx})" />
+                  <span style="font-size:13.5px;">${item}</span>
+                </label>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="section-title"><span>✍️ 考纲高频古诗文默写易错字速查（6分全拿）</span></div>
+          <div class="formula-card" style="border-left-color:var(--green);">
+            <p>1. 天生我<strong>材</strong>必有用（木字旁）｜ 2. 采菊东<strong>篱</strong>下（竹字头）\n3. 直挂云帆济<strong>沧</strong>海（三点水）｜ 4. 会当<strong>凌</strong>绝顶（两点水）\n5. 千里共<strong>婵</strong>娟（女字旁）｜ 6. 不积<strong>跬</strong>步（足字旁）\n7. <strong>锲</strong>而不舍，金石可镂（金字旁）｜ 8. 传道<strong>受</strong>业解惑（通假受）\n9. 留取丹心照<strong>汗</strong>青（三点水）｜ 10. 无边落木<strong>萧萧</strong>下（草字头）\n11. <strong>濯</strong>清涟而不妖（三点水）｜ 12. 化作春泥更<strong>护</strong>花</p>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="closePocketGuide(); startEssayTemplateDrill();">✍️ 立即抽测名句默写与作文金句（8题）→</button>
+        `;
+        return;
+      }
+
+      // Tab 4: 考场配速与止损铁律
+      box.innerHTML = `
+        <div class="card" style="background:var(--green-bg); border-color:#6EE7B7;">
+          <div style="font-size:15px; font-weight:800; color:#065F46;">⏱️ 1月9—10日 · 广东春考精准配速表</div>
+          <div style="font-size:12.5px; color:#047857; margin-top:4px; line-height:1.6;">
+            目标 300–325 分的铁律不是“把难题全做对”，而是<strong>把所有中低档基础题稳稳吃进肚子里，绝不在难题上死磕丢掉后面的送分题！</strong>
+          </div>
+        </div>
+
+        <div class="formula-grid">
+          <div class="formula-card">
+            <h4>📖 语文（150 分钟 ｜ 目标 105–115 分）</h4>
+            <p>• 前 25 分钟：语言基础 + 文言文 + 名句默写（果断选，别反复纠结改错）。\n• 25—75 分钟：现代文阅读 + 古诗鉴赏（按点作答，分点写①②③）。\n• <strong>最后 65—70 分钟留给 60 分作文！</strong>先花 5 分钟列五段三分提纲，留 5 分钟检查错别字和标点。</p>
+          </div>
+          <div class="formula-card">
+            <h4>📐 数学（120 分钟 ｜ 目标 95–110 分）</h4>
+            <p>• <strong>3 分钟止损铁律：</strong>选择题任何一题卡壳超过 3 分钟，立刻标记跳过，先做后面送分题！\n• 前 45 分钟：15 道选择题（第 1–12 题务必稳扎稳打，草稿纸分区工整演算）。\n• 45—65 分钟：5 道填空题（至少稳拿 3–4 题）。\n• 65—110 分钟：4 道解答题（哪怕不会全做，每题必写公式 + 代入步骤抢步骤分！）。\n• 最后 10 分钟：专门复查答题卡填涂 + 易错正负号/开闭区间。</p>
+          </div>
+          <div class="formula-card">
+            <h4>🗣️ 英语（120 分钟 ｜ 目标 85–100 分）</h4>
+            <p>• 策略：先做<strong>补全对话(15分) + 阅读理解定位(40分)</strong>，手感最好！\n• 再做完形填空(30分) + 语法填空(15分) + 完成句子(10分)。\n• <strong>最后 30 分钟专攻 40 分应用文写作！</strong>直接套背熟的书信/通知模板，把题干要点逐条写全，字迹清晰圆润，绝不留空！</p>
+          </div>
+          <div class="formula-card" style="border-left-color:var(--orange);">
+            <h4>🎒 1月8日晚 · 考前必带物品核对</h4>
+            <p>• 身份证原件 + 纸质准考证（建议多打印 1 份备用）\n• 2B 涂卡铅笔（2支削好）+ 0.5mm 黑色签字笔（3支）+ 橡皮擦 + 直尺三角板圆规 + 透明文具袋\n• 1月8日 22:30 前准时睡觉，考前早餐清淡不吃生冷！</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. TAB 4：战报、真题套卷台账、分科450分制实时估分与一键复制
+    // =========================================================================
+    function addPaperScore() {
+      const nameEl = document.getElementById("paperNameInput");
+      const cnEl = document.getElementById("paperCnInput");
+      const mathEl = document.getElementById("paperMathInput");
+      const enEl = document.getElementById("paperEnInput");
+      const name = (nameEl.value || "").trim() || `全真套卷 #${(state.paperScores || []).length + 1}`;
+      const cn = Number(cnEl.value);
+      const math = Number(mathEl.value);
+      const en = Number(enEl.value);
+      if (isNaN(cn) || isNaN(math) || isNaN(en) || cnEl.value === "" || mathEl.value === "" || enEl.value === "") {
+        showToast("请把语文、数学、英语三科分数都填上哦");
+        return;
+      }
+      if (cn < 0 || cn > 150 || math < 0 || math > 150 || en < 0 || en > 150) {
+        showToast("单科分数应在 0—150 分之间");
+        return;
+      }
+      const total = Math.round(cn + math + en);
+      if (!Array.isArray(state.paperScores)) state.paperScores = [];
+      state.paperScores.push({
+        id: "ps_" + Date.now(),
+        name, cn, math, en, total,
+        date: new Date().toLocaleDateString("zh-CN")
+      });
+      state.xp += 30;
+      state.coins = (state.coins || 0) + 25;
+      saveState();
+      nameEl.value = "";
+      cnEl.value = "";
+      mathEl.value = "";
+      enEl.value = "";
+      renderTopBar();
+      renderReport();
+      showToast(total >= 300 ? `🎉 实考 ${total} 分！已冲破 300+ 公办线！` : `✅ 已记录 ${total} 分！再追 ${300 - total} 分就破 300！`);
+    }
+
+    function deletePaperScore(id) {
+      if (!Array.isArray(state.paperScores)) return;
+      state.paperScores = state.paperScores.filter(p => p.id !== id);
+      saveState();
+      renderReport();
+      showToast("已删除该条套卷记录");
+    }
+
     function getSubjectForecast() {
       const st = state.subjStats || { math: { a: 0, c: 0 }, en: { a: 0, c: 0 }, cn: { a: 0, c: 0 } };
-      // 结合广东“3+证书”真实分值结构（含作文保底）动态估算实时提分进度
+      // 务实估分：基于初始摸底 220 分（语90/数72/英58），随有效刷题量（每科满40题权重全释放）与正确率动态浮动
       const calc = (base, maxAdd, s) => {
         if (!s || s.a === 0) return base;
         const rate = s.c / s.a;
-        const volumeFactor = Math.min(1, s.a / 20);
-        return Math.min(142, Math.round(base + maxAdd * rate * (0.45 + 0.55 * volumeFactor)));
+        const volumeFactor = Math.min(1, s.a / 40);
+        const effRate = Math.max(0, (rate - 0.35) / 0.65);
+        return Math.min(138, Math.round(base + maxAdd * effRate * (0.25 + 0.75 * volumeFactor)));
       };
-      const cn = calc(92, 32, st.cn);
-      const math = calc(76, 48, st.math);
-      const en = calc(48, 56, st.en);
+      const cn = calc(90, 34, st.cn);
+      const math = calc(72, 48, st.math);
+      const en = calc(58, 48, st.en);
       return { cn, math, en, total: cn + math + en };
     }
 
     function renderReport() {
-      const clearedCount = Object.keys(state.completedLevels).length;
+      const coreLevels = LEVELS.filter(l => l.day >= 1);
+      const clearedCount = coreLevels.filter(l => state.completedLevels[l.id]).length;
       const acc = state.totalAnswered ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 0;
       const totalSec = state.totalStudySeconds || 0;
       const mins = Math.max(totalSec > 0 ? 1 : 0, Math.round(totalSec / 60));
       const avgSec = state.totalAnswered ? Math.round(totalSec / state.totalAnswered) : 0;
       const fc = getSubjectForecast();
 
-      document.getElementById("repCleared").textContent = `${clearedCount}/${LEVELS.length}`;
+      document.getElementById("repCleared").textContent = `${clearedCount}/${coreLevels.length}`;
       document.getElementById("repAcc").textContent = `${acc}%`;
       document.getElementById("repSlain").textContent = getSlainCount();
       document.getElementById("repTime").textContent = `${mins} 分钟`;
       document.getElementById("repAvgTime").textContent = `${avgSec} 秒/题`;
 
+      const papers = Array.isArray(state.paperScores) ? state.paperScores : [];
+      const latestPaper = papers.length ? papers[papers.length - 1] : null;
+      const displayTotal = latestPaper ? latestPaper.total : fc.total;
+      const displayCn = latestPaper ? latestPaper.cn : fc.cn;
+      const displayMath = latestPaper ? latestPaper.math : fc.math;
+      const displayEn = latestPaper ? latestPaper.en : fc.en;
+      const bannerTitle = latestPaper
+        ? `📄 最新实考真题卷：${latestPaper.name}`
+        : `🎯 刷题动态估分（录入纸质真题卷更精准）`;
+
       const subjs = [
-        { key: "math", name: `📐 数学（目标105+ ｜ 实时估分 ~${fc.math}）`, color: "#2563EB" },
-        { key: "en", name: `🗣️ 英语（目标85+ ｜ 实时估分 ~${fc.en}）`, color: "#F97316" },
-        { key: "cn", name: `📖 语文（目标105+ ｜ 实时估分 ~${fc.cn}）`, color: "#7C3AED" }
+        { key: "math", name: `📐 数学（目标100+ ｜ ${latestPaper ? '实考 ' : '估分 ~'}${displayMath}）`, color: "#2563EB" },
+        { key: "en", name: `🗣️ 英语（目标90+ ｜ ${latestPaper ? '实考 ' : '估分 ~'}${displayEn}）`, color: "#F97316" },
+        { key: "cn", name: `📖 语文（目标110+ ｜ ${latestPaper ? '实考 ' : '估分 ~'}${displayCn}）`, color: "#7C3AED" }
       ];
       const forecastBanner = `
-        <div style="background:${fc.total >= 300 ? 'var(--green-bg)' : 'var(--primary-bg)'}; border:1.5px solid ${fc.total >= 300 ? '#6EE7B7' : '#BFDBFE'}; border-radius:14px; padding:12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="background:${displayTotal >= 300 ? 'var(--green-bg)' : 'var(--primary-bg)'}; border:1.5px solid ${displayTotal >= 300 ? '#6EE7B7' : '#BFDBFE'}; border-radius:14px; padding:12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <div>
-            <div style="font-size:12px; font-weight:700; color:var(--muted);">🎯 450分制实时估分（公办大专目标 300+）</div>
-            <div style="font-size:12px; color:var(--text); margin-top:2px;">语 ~${fc.cn} ｜ 数 ~${fc.math} ｜ 英 ~${fc.en}</div>
+            <div style="font-size:12px; font-weight:700; color:var(--muted);">${bannerTitle}</div>
+            <div style="font-size:12px; color:var(--text); margin-top:2px;">语 ${displayCn} ｜ 数 ${displayMath} ｜ 英 ${displayEn} ${displayTotal >= 325 ? '🎉 稳录线' : (displayTotal >= 300 ? '✅ 达公办线' : `（距300差 ${300 - displayTotal} 分）`)}</div>
           </div>
-          <div style="font-size:24px; font-weight:900; color:${fc.total >= 300 ? 'var(--green-dark)' : 'var(--primary)'};">~${fc.total}分</div>
+          <div style="font-size:24px; font-weight:900; color:${displayTotal >= 300 ? 'var(--green-dark)' : 'var(--primary)'}; white-space:nowrap;">${latestPaper ? '' : '~'}${displayTotal}分</div>
         </div>
       `;
       document.getElementById("subjectBars").innerHTML = forecastBanner + subjs.map(s => {
-        const all = LEVELS.filter(l => l.subj === s.key);
+        const all = coreLevels.filter(l => l.subj === s.key);
         const done = all.filter(l => state.completedLevels[l.id]).length;
-        const pct = Math.round((done / all.length) * 100);
+        const pct = all.length ? Math.round((done / all.length) * 100) : 0;
         return `
           <div class="bar-row">
             <div class="bar-head">
@@ -4694,6 +6324,33 @@
           </div>
         `;
       }).join("");
+
+      const paperBox = document.getElementById("paperHistoryBox");
+      if (paperBox) {
+        if (!papers.length) {
+          paperBox.innerHTML = `<div style="font-size:12.5px; color:var(--muted);">暂无纸质真题记录。Day 8 起做完 2024/2025/2026 真题卷，立刻录入追踪提分曲线！</div>`;
+        } else {
+          paperBox.innerHTML = papers.slice().reverse().map((p, idx, arr) => {
+            const prev = arr[idx + 1];
+            const delta = prev ? p.total - prev.total : null;
+            const deltaTag = delta !== null
+              ? `<span class="tag ${delta >= 0 ? 'tag-green' : 'tag-orange'}" style="margin-left:4px;">${delta >= 0 ? '+' + delta : delta}分</span>`
+              : '';
+            return `
+              <div class="paper-row">
+                <div>
+                  <div style="font-size:13.5px; font-weight:800; color:var(--text);">${p.name} ${deltaTag}</div>
+                  <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">${p.date} ｜ 语 ${p.cn} / 数 ${p.math} / 英 ${p.en}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <strong style="font-size:16px; color:${p.total >= 300 ? 'var(--green-dark)' : 'var(--primary)'};">${p.total}分</strong>
+                  <button class="btn btn-outline btn-sm" style="padding:3px 7px; font-size:11px; color:var(--muted);" onclick="deletePaperScore('${p.id}')">删</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
 
       const examBox = document.getElementById("examHistoryBox");
       if (examBox) {
@@ -4715,13 +6372,25 @@
           `).join("");
         }
       }
+
+      const bTag = document.getElementById("backupStatusTag");
+      if (bTag) {
+        if (state.lastBackupDate) {
+          bTag.textContent = `上次备份：${state.lastBackupDate}`;
+          bTag.className = "tag tag-green";
+        } else if (state.totalAnswered >= 15) {
+          bTag.textContent = "⚠️ 建议立即备份一次";
+          bTag.className = "tag tag-orange";
+        }
+      }
     }
 
     function copyWechatReport() {
       const todayStr = new Date().toLocaleDateString("zh-CN");
       const todayKey = getTodayDateKey();
       const todayMins = Math.round(((state.dailyStudySeconds && state.dailyStudySeconds[todayKey]) || 0) / 60);
-      const clearedCount = Object.keys(state.completedLevels).length;
+      const coreLevels = LEVELS.filter(l => l.day >= 1);
+      const clearedCount = coreLevels.filter(l => state.completedLevels[l.id]).length;
       const acc = state.totalAnswered ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 0;
       const activeM = getActiveMistakes("all").length;
       const slainM = getSlainCount();
@@ -4730,20 +6399,24 @@
       const avgSec = state.totalAnswered ? Math.round(totalSec / state.totalAnswered) : 0;
       const recs = Object.values(state.examRecords || {});
       const lastExam = recs.length ? `🏆 最近大测：${recs[recs.length - 1].score}分（折合 ~${recs[recs.length - 1].est450}/450）` : "";
+      const papers = Array.isArray(state.paperScores) ? state.paperScores : [];
+      const lastPaper = papers.length
+        ? `📄 最新实考真题（${papers[papers.length - 1].name}）：${papers[papers.length - 1].total}/450（语${papers[papers.length - 1].cn} / 数${papers[papers.length - 1].math} / 英${papers[papers.length - 1].en}）`
+        : "";
       const fc = getSubjectForecast();
 
       const report = [
         `【2027 广东3+证书 · 3小时冲刺每日战报】`,
         `📅 日期：${todayStr}（当前进度 ${state.selectedDay === 0 ? '12/23破冰日' : 'Day ' + state.selectedDay}）`,
         `⏱️ 今日专注：${todayMins} / 180 分钟 ｜ 累计：${mins} 分钟（均 ${avgSec} 秒/题）`,
-        `📈 450分制实时估分：约 ${fc.total} 分（语~${fc.cn} / 数~${fc.math} / 英~${fc.en}）`,
+        lastPaper || `📈 450分制动态估分：约 ${fc.total} 分（语~${fc.cn} / 数~${fc.math} / 英~${fc.en}）`,
         `🤖 战神机甲：${getMechaRankName(getMechaTotalPower())}（战力 ${getMechaTotalPower()} ｜ 已装 ${getMechaUnlockedCount()}/6 部件）`,
-        `🎯 核心微课通关：${clearedCount} / 22 关`,
+        `🎯 核心微课通关：${clearedCount} / ${coreLevels.length} 关`,
         `📝 累计刷题：${state.totalAnswered} 题（正确率 ${acc}%）`,
         `🪙 能量币：${state.coins || 0} ｜ ⚡ XP：${state.xp} ｜ 最高连击：${state.maxStreak} 题`,
         `🔥 错题本：已彻底斩杀 ${slainM} 题，待消灭 ${activeM} 题`,
         lastExam,
-        `💪 目标公办大专 300+，今天也在稳步提分！`
+        `💪 目标公办大专 300–325+，今天也在稳步提分！`
       ].filter(Boolean).join("\n");
 
       copyText(report, "战报已复制，快去微信发给家长吧！");
@@ -4751,8 +6424,11 @@
 
     function exportBackupCode() {
       try {
+        state.lastBackupDate = getTodayDateKey();
+        saveState();
         const jsonStr = JSON.stringify(state);
         const code = btoa(unescape(encodeURIComponent(jsonStr)));
+        renderReport();
         copyText(code, "存档码已复制！快发到微信保存防丢失");
       } catch (e) {
         showToast("生成存档码失败，请重试");
@@ -4770,11 +6446,12 @@
         const jsonStr = decodeURIComponent(escape(atob(raw)));
         const parsed = JSON.parse(jsonStr);
         if (typeof parsed !== "object" || parsed === null) throw new Error("invalid");
-        state = { ...defaultState(), ...parsed };
+        state = mergeState(parsed);
         saveState();
         input.value = "";
         renderHome();
         renderMistakes();
+        renderMechaTab();
         renderReport();
         showToast("✅ 进度与错题本已 100% 恢复！");
       } catch (e) {
