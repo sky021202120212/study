@@ -1164,6 +1164,16 @@
       .brand-title svg{display:none}.top-bar{padding:9px}
       .heroCopy p{max-width:52%}.landscape svg{right:-17%}
     }
+
+    .studio{color:#214c48}
+    .studio .tray{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:7px;margin:10px 0}
+    .studio .tray>*{display:grid;justify-items:center;align-content:center;gap:4px;background:#f1f7f5;color:#325d58;padding:9px 2px;border:1px solid transparent;border-radius:15px;font-weight:600;font-size:13px}
+    .studio .tray .on{background:#fff5da;color:#794616;border-color:#f7d492}
+    .studio small{font-size:11px;line-height:1.6}
+    .studio svg{width:62px;height:58px}
+    .studio summary{padding:10px 0;font-weight:700;cursor:pointer}
+    .studio details{border-top:1px solid #dcece9}
+    .studio .tray button{min-height:66px;cursor:pointer}
   </style>
 </head>
 <body>
@@ -1594,7 +1604,7 @@
       return ["幼崽","探险家",moon?"月影灵":"曙光灵",moon?"星夜守护者":"朝阳守护者"][stage];
     }
     let spiritSerial=0;
-    function drawPet(id,stage=0,moon=false){
+    function drawPet(id,stage=0,moon=false,wear=false){
       const night=stage>=2&&moon;
       const {name,color,dark,light,ink,mark}=night?{...PETS[id],color:["#9096ff","#71cfce","#ec96cf"][id],dark:"#6548ab",ink:"#38316b",light:"#ececff",mark:"#ffe790"}:PETS[id];
       const key="coat"+(++spiritSerial),coat="url(#"+key+")",cream="#fff9e7";
@@ -1615,7 +1625,8 @@
         '<path d="M119 159Q203 173 188 81Q171 103 154 106Q127 114 119 159Z"/><path fill="'+cream+'" stroke="none" d="M186 88Q170 105 151 110L168 113 166 122 176 118 183 130Q190 109 186 88Z"/>'
       ][id];
       return `<svg role="img" aria-label="${name}" viewBox="0 0 200 190">
-        <defs><linearGradient id="${key}" x1=".2" y1="0" x2=".4" y2="1"><stop stop-color="${light}"/><stop offset=".45" stop-color="${color}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>
+        <defs><linearGradient id="${key}" x1=".2" y1="0" x2=".4" y2="1"><stop stop-color="${wear&&worn(6)?"#fff5be":light}"/><stop offset=".45" stop-color="${wear&&worn(6)?"#c19bff":color}"/><stop offset="1" stop-color="${wear&&worn(6)?"#7451d7":dark}"/></linearGradient></defs>
+${wear?petBackdrop():""}
         <ellipse cx="101" cy="173" rx="62" ry="9" fill="#19524c" opacity=".14"/>
         <g class="bob" stroke="${ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="${coat}">
           ${tail}
@@ -1632,7 +1643,7 @@
           <path fill="${ink}" d="M96 95h8l-4 4Z"/><path fill="none" d="M90 102Q95 110 100 101Q105 110 110 102"/>
           ${stage===3?mirror('<path d="M47 71Q14 62 14 21Q24 42 63 47Z" fill="'+(night?'#b7ebff':'#ffe386')+'"/>'):""}
           ${stage>2&&night?'<path fill="#ffef9c" stroke="#634a85" d="M108 4a17 17 0 1 0 11 25Q94 31 108 4Z"/><path fill="white" stroke="none" d="m116 5 3 8 8 3-8 3-3 7-3-7-8-3 8-3Z"/>':stage>2?'<path fill="#ffcd4b" stroke="#9b570e" d="M80 29 72 9l17 10 11-16 11 16 17-10-8 20Z"/><circle cx="100" cy="19" r="4" fill="#fff" stroke="none"/>':""}
-        </g></svg>`;
+${wear?petAccessories():""}        </g></svg>`;
     }
 
     const REWARD_SHOP = [
@@ -4250,10 +4261,12 @@
     function mergeState(parsed) {
       const def = defaultState();
       if (!parsed || typeof parsed !== "object") return def;
+      const prior=Math.max(0,(Number(parsed.totalCorrect)||0)-Object.values(parsed.journals||{}).reduce((n,j)=>n+(j?.all||0),0));
+      const gift=parsed.legacyGift??Math.min(12,Math.max(0,12-(parsed.growth||0)),prior);
       return {
         ...def,
         ...parsed,
-
+        legacyGift:gift, growth:(parsed.growth||0)+(parsed.legacyGift==null?gift:0),
         subjStats: {
           math: { ...def.subjStats.math, ...((parsed.subjStats && parsed.subjStats.math) || {}) },
           en: { ...def.subjStats.en, ...((parsed.subjStats && parsed.subjStats.en) || {}) },
@@ -5010,10 +5023,11 @@
         showToast("当前没有待消灭的错题，太棒了！");
         return;
       }
-      const picked = shuffle(list).map(m => getQuestionById(m.qId)).filter(Boolean);
+      const due=list.filter(reviewDue);
+      const picked=shuffle(due.length?due:list).map(m=>getQuestionById(m.qId)).filter(Boolean);
       session = createBaseSession({
         mode: "mistake",
-        title: "错题回炉打乱重做",
+        early:!due.length,title:due.length?"到期复习":"提前巩固",
         phase: "quiz",
         queue: picked,
         totalFirstTry: picked.length
@@ -5047,7 +5061,8 @@
       }
       const q = session.queue[session.idx];
       if (!q) return;
-      const text=q.q.replace(/【.*?】/g,"").replace(/_+/g," blank ").replace(/（.*?）/g,"");
+      const text=englishOnly(q.q);
+      if(!text)return showToast("这道题没有可朗读的英文。");
       speakEnglish(text);
     }
 
@@ -5293,9 +5308,9 @@
 
       const badgeTxt = session.phase === "retry"
         ? `⚡ 回马枪重做 (${session.idx + 1}/${total})`
-        : (session.mode === "mistake" ? `🔥 错题斩杀 (${session.idx + 1}/${total})` : `📝 ${session.title || "实战做题"} (${session.idx + 1}/${total})`);
+        : `📝 ${session.title||"实战做题"} (${session.idx+1}/${total})`;
       const parentLvl = LEVELS.find(l => l.id === q.levelId);
-        const mnemonicHint = q.subj==="math" ? "把所求量圈出来，写出已知数。算完后用代入法检查符号和范围。" : q.subj==="en" ? "先看问的是人、时间还是地点。填空时找主语、时间词和固定搭配。" : "圈出题干里的否定词，再把备选词换成白话，检查语境。";
+      const hints=studyHints(q);
 
       let answerAreaHtml = "";
       if (q.type === "fill") {
@@ -5332,12 +5347,15 @@
 
         <div class="q-card">
           <div class="q-text">${q.q}</div>
+            ${session.early?'<small>提前巩固不改变进度。请在 '+state.mistakes[q.id].reviewDate+' 再独立作答。</small>':""}
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-            <button ${session.mode==="focus"?"hidden":""} id="giveHint" class="btn btn-outline btn-sm" style="color:#C2410C; border-color:#FDBA74; background:var(--orange-bg);" onclick="toggleHintBox()">💡 偷看口诀提示</button>
-            ${q.subj === "en" ? `<button class="btn btn-outline btn-sm" style="color:var(--primary); border-color:#93C5FD; background:var(--primary-bg);" onclick="speakSessionAudio('q')">🔊 朗读英文</button>` : ''}
+            <button  id="giveHint" class="btn btn-outline btn-sm" style="color:#C2410C; border-color:#FDBA74; background:var(--orange-bg);" onclick="toggleHintBox()">💡 第一步提示</button>
+            ${q.subj === "en" && englishOnly(q.q) ? `<button class="btn btn-outline btn-sm" style="color:var(--primary); border-color:#93C5FD; background:var(--primary-bg);" onclick="speakSessionAudio('q')">🔊 朗读英文</button>` : ''}
           </div>
           <div class="hint-box" id="qHintBox">
-            <strong>思路提示</strong><br/>${mnemonicHint}
+              <strong>先试一步</strong><br/>${escapeText(hints[0])}
+              <details><summary>再给一点提示</summary>${escapeText(hints[1])}</details>
+              <button class="btn btn-outline btn-sm" onclick="teachMe()">查看完整解析 · 记为不会</button>
           </div>
         </div>
           <div class="confidence"><button aria-pressed="false" onclick="markUnsure(this)">我不确定</button><button onclick="teachMe()">这题不会，看看讲解</button></div>
@@ -5378,9 +5396,10 @@
       }
       let triggerClinic = false;
       const solo = isRight && !session.unsure && !session.hinted && !session.unknown;
-      document.querySelectorAll(".confidence button,#giveHint").forEach(btn=>btn.disabled=true);
+      document.querySelectorAll(".confidence button,#giveHint,#qHintBox button").forEach(btn=>btn.disabled=true);
       const log = logAttempt(q,isRight,solo);
       if(session.mode==="focus") recordFocus(q,solo,log);
+      else if(session.early){ /* 提前练习不改变原排期 */ }
       else if(isRight && !solo){
         ensureQuestionStored(q);
         state.mistakes[q.id]={qId:q.id,wrongCount:state.mistakes[q.id]?.wrongCount||0,streakCorrect:0,reviewDate:getTodayDateKey(1)};
@@ -5400,8 +5419,9 @@
         if (solo && session.phase === "quiz") session.firstTryCorrect++;
 
         // 错题回炉或每日热身答对，斩杀进度 +1
-        if (solo && ["mistake","warmup","daily_test"].includes(session.mode) && state.mistakes[q.id] && reviewDue(state.mistakes[q.id])) {
+        if (solo && !session.early && ["mistake","warmup","daily_test"].includes(session.mode) && state.mistakes[q.id] && reviewDue(state.mistakes[q.id])) {
           state.mistakes[q.id].streakCorrect = Math.min(2, state.mistakes[q.id].streakCorrect + 1);
+          if(state.mistakes[q.id].streakCorrect===2)rememberWin("review");
           if (state.mistakes[q.id].streakCorrect === 1) {
             state.mistakes[q.id].reviewDate = getTodayDateKey(2);
           } else if (state.mistakes[q.id].streakCorrect >= 2 && q.id.startsWith("dyn_") && state.customQuestions && state.customQuestions[q.id]) {
@@ -5414,7 +5434,7 @@
         SFX.wrong();
         ensureQuestionStored(q);
         session.wrongCounts[q.id] = (session.wrongCounts[q.id] || 0) + 1;
-        if(session.mode!=="focus"){
+        if(session.mode!=="focus"&&!session.early){
         if (!state.mistakes[q.id]) {
           state.mistakes[q.id] = { qId: q.id, wrongCount: 1, streakCorrect: 0, nextReviewDay: state.selectedDay + 1 };
         } else {
@@ -5451,6 +5471,7 @@
       let titleMsg = session.unknown ? "先看第一步，再试一次。" : solo ? "独立答对了" : isRight ? "答对了，再独立试一次" : "看看哪一步可以改进";
       if(solo && mRecord && ["mistake","warmup"].includes(session.mode))
         titleMsg=mRecord.streakCorrect>=2?"两次到期复习都答对了":"答对了 · 下次复习 "+(mRecord.reviewDate||"待安排");
+      if(session.early)titleMsg=(solo?"提前答对了":"提前巩固")+" · "+mRecord.reviewDate+" 再练，进度不变";
       const correctStr = "答案是 " + (q.type==="fill"?q.answer:q.opts[q.ans]) + "。 ";
 
       document.getElementById("fbTitle").textContent = titleMsg + (session.petGain ? " · 成长 +"+session.petGain : "");
@@ -5656,7 +5677,7 @@
     }
 
     function toggleHintBox() {
-      if(session.answered || session.mode==="focus")return;
+      if(session.answered)return;
       session.hinted=true;
       const box = document.getElementById("qHintBox");
       if (box) box.classList.toggle("show");
@@ -5679,6 +5700,8 @@
       const list = getActiveMistakes(mistakeFilter);
       const startBtn = document.getElementById("btnStartMistakeLoop");
       if (startBtn) {
+        const count=list.filter(reviewDue).length;
+        startBtn.textContent=count?"到期复习 · "+count+" 题":list.length?"提前巩固 · 不改变进度":"暂无待练错题";
         startBtn.disabled = list.length === 0;
         startBtn.style.opacity = list.length === 0 ? "0.5" : "1";
       }
@@ -5695,7 +5718,7 @@
       }
 
       const subjName = { math: "📐 数学", en: "🗣️ 英语", cn: "📖 语文" };
-      wrap.innerHTML = list.map(m => {
+      wrap.innerHTML = list.sort((a,b)=>Number(reviewDue(b))-Number(reviewDue(a))).map(m => {
         const q = getQuestionById(m.qId);
         if (!q) return "";
         const ansText = q.type === "fill" ? q.answer : q.opts[q.ans];
@@ -5709,7 +5732,7 @@
                 <span class="slay-dot ${m.streakCorrect >= 2 ? 'filled' : ''}"></span>
               </span>
             </div>
-<small>${m.reviewDate||"今天"} 复习</small>            <div style="font-size:14px; font-weight:700; color:var(--text); white-space:pre-wrap; margin-bottom:8px;">${q.q}</div>
+<small>${reviewDue(m)?"今天到期 · 独立答对记一次":m.reviewDate+" 到期 · 提前练不改变进度"}</small>            <div style="font-size:14px; font-weight:700; color:var(--text); white-space:pre-wrap; margin-bottom:8px;">${q.q}</div>
             <div style="font-size:12.5px; color:var(--green-dark); font-weight:700;">✅ 正确答案：${ansText}</div>
             <div style="font-size:12.5px; color:var(--muted); margin-top:4px; line-height:1.55;">【解析】${q.exp}</div>
             <div style="font-size:12px; color:#C2410C; font-weight:700; margin-top:6px;">💡 ${q.tip}</div>
@@ -5808,14 +5831,21 @@
       const from=state.growth||0;
       state.growth=from+n;
       const evolved=LIMITS.some(t=>from<t&&state.growth>=t);
+      if(state.growth>=160&&state.path)rememberWin("final");
       if(evolved)state.evolutionPending=true;
     }
     function creditStudy(q,solo,log){
       const day=garden(log),key=q.subj+"|"+q.q.trim();
+      if(!solo||session.phase==='retry')state.cleanRun=0;
       day.attempted ||= [];
       if(session.phase==="retry"||day.attempted.includes(key)||day.keys.includes(key))return 0;
       day.attempted.push(key);
       if(!solo)return 0;
+      const powers=state.powers||={};
+      powers[q.subj]=Math.min(5,(powers[q.subj]||0)+1);
+      state.cleanRun=(state.cleanRun||0)+1;
+      if(state.cleanRun>=10)rememberWin("ten");
+      if(q.subj==="en"&&/阅读/.test(q.tag+" "+q.q))rememberWin("read");
       const m=state.mistakes[q.id];
       const review=(session.review&&state.focus?.[q.k]?.due<=getTodayDateKey())||
         (m&&m.streakCorrect<2&&reviewDue(m));
@@ -5827,7 +5857,7 @@
       }
       if(!day.subjects.includes(q.subj)&&["math","cn","en"].includes(q.subj)){
         day.subjects.push(q.subj);
-        if(day.subjects.length===3)gain+=3;
+        if(day.subjects.length===3){gain+=3;rememberWin("mix");}
       }
       if(!day.review&&review){day.review=true;gain+=5;}
       addGrowth(gain);
@@ -5839,7 +5869,7 @@
       const pet=state.pet,earned=result&&session.petEarned?"本组 +"+session.petEarned+" · ":"";
       const sub=!pet?"挑一只精灵，陪你一起冲刺":choose?"选一条进化路线":ready?"星果熟了，喂食 +3":day.keys.length<3?"再独立答对 "+(3-day.keys.length)+" 道新题就能喂食":next?"再攒 "+(next-xp)+" 点成长就能进化":"今天已陪你独立答对 "+journal().solo+" 题";
       return `<button class="petStrip" onclick="${result?'closeEngine();':''}switchTab('pet')">
-        <span class="petAv">${pet?drawPet(pet.id,stage,moon):PETS.map((_,i)=>drawPet(i)).join("")}</span>
+        <span class="petAv">${pet?drawPet(pet.id,stage,moon,true):PETS.map((_,i)=>drawPet(i)).join("")}</span>
         <span><strong>${pet?escapeText(petName())+" · "+form:"领养学习伙伴"}</strong>
         <small>${earned}${sub}</small></span><b>›</b></button>`;
     }
@@ -5875,12 +5905,14 @@
     function choosePath(path){
       if(state.growth<60||!["sun","moon"].includes(path))return;
       state.path=path;
+      if(state.growth>=160)rememberWin("final");
       state.evolutionPending=true;
       petUpdate("进化成功！"+petName()+" · "+petInfo().form);
     }
     function petTalk(){
       const {day,ready}=petInfo();
       const speech=[
+        encourage(),
         "皓哥，今天我们一起拿到了 "+day.keys.length+" 颗答题星！",
         ready?"闻到星果的香味啦！":"卡住了就看看第一步，明天再独立试一次。",
         ["听！雷声是我起飞的信号。","你看，我又长出一片小叶子！","今天的晚霞，分你一半。"][state.pet.id],
@@ -5908,12 +5940,13 @@
       const {day,xp,moon,choose,stage,ready,form,next}=petInfo();
       const id=state.pet.id,p=PETS[id];
       const first=state.evolutionPending&&!choose;
-      const caption=choose?"曙光或月影，皓哥来选吧！":first?"进化啦！我现在是"+form+"！":ready?"皓哥，星果熟啦！":day.fed?"今天的星果真甜！":"皓哥，点点我，和我说说话。";
+      const caption=choose?"曙光或月影，皓哥来选吧！":first?"进化啦！我现在是"+form+"！":ready?"皓哥，星果熟啦！":day.fed?"今天的星果真甜！":encourage();
       const pct=next?Math.min(100,100*(xp-LIMITS[stage])/(next-LIMITS[stage])):100;
       const hint=choose?"已解锁双路线":next?"距"+(stage===1&&!state.path?"分支进化":formName(stage+1,moon))+"还差 "+(next-xp)+" 点":"最终形态已解锁";
       return `<div class="petScene ${moon?'lunar':''}" style="--pastel:${p.bg}">
         <div class="petRow"><b>${p.kind}　·　${form}</b><button onclick="renamePet()">改名</button></div>
-        <button class="petHero" onclick="petTalk()"><span id="bubble" aria-live="polite">${caption}</span>${drawPet(id,stage,moon)}</button>
+        ${worn(5)?'<svg aria-hidden="true" viewBox="0 0 80 90" style="position:absolute;left:4%;top:45%;width:min(16vw,70px);z-index:-1"><ellipse cx="40" cy="81" rx="40" ry="7" fill="#337956" opacity=".35"/><path fill="#ffe9ab" d="M10 81V36L40 9l30 27v45Z"/><path stroke="#a75538" stroke-width="9" stroke-linecap="round" fill="none" d="M5 39 40 8 75 39"/><rect x="18" y="50" width="22" height="31" rx="10" fill="#985432"/><circle cx="54" cy="57" r="9" stroke="#fff" stroke-width="4" fill="#80c9e8"/><circle cx="40" cy="33" r="7" fill="#ffe482" stroke="#c57946" stroke-width="3"/></svg>':""}
+        <button class="petHero" onclick="petTalk()"><span id="bubble" aria-live="polite">${caption}</span>${drawPet(id,stage,moon,true)}</button>
         <div class="petBase">
         <div class="petRow"><strong>${escapeText(petName())}</strong><b>成长 ${xp}${next&&!choose?" / "+next:""}</b></div>
         <div class="petTrack"><div style="width:${pct}%"></div></div>
@@ -5934,7 +5967,7 @@
         ${goal(day.review?"到期复习答对了":due||openMistakes?"独立答对一道到期复习题":"到期复习 · 等下次有题时","+5",day.review)}
         ${goal(day.fed?"今天已喂星果":ready?"星果已成熟":"独立答对 3 题后喂星果","+3",day.fed)}
         <p>每天每题只算首次独立答对，看提示、标不确定和重做不加成长。答错或休息都不会掉级。</p>
-        <button class="btn btn-primary btn-full" onclick="${due?"startFocus(true)":openMistakes?"switchTab('mistakes')":warm?"startLevel('d0_intro')":dueNew().length?"startFocus()":"switchTab('home')"}">${due?"换题复习":openMistakes?"去复习错题":warm?"一起热身 · 3 题":dueNew().length?"去做二次摸底":"回到今日计划"} →</button></div>`;
+        <button class="btn btn-primary btn-full" onclick="${due?"startFocus(true)":openMistakes?"switchTab('mistakes')":warm?"startLevel('d0_intro')":dueNew().length?"startFocus()":"switchTab('home')"}">${due?"换题复习":openMistakes?"去复习错题":warm?"一起热身 · 3 题":dueNew().length?(dueNew()[0]>=15?"去做进阶冲刺":"去做二次摸底"):"回到今日计划"} →</button></div>`;
     }
     function evolutionBook(){
       const {stage,moon,choose}=petInfo(),id=state.pet.id;
@@ -5946,7 +5979,7 @@
     }
     function renderPetTab(){
       document.getElementById("petRoom").innerHTML=state.pet?
-        petScene()+'<div class="petColumns">'+studyGoals()+evolutionBook()+'</div>':
+        petScene()+studio()+'<div class="petColumns">'+studyGoals()+evolutionBook()+'</div>':
         `<div class="petWelcome"><small>皓哥的精灵谷</small><h2>选一只陪你上山吧</h2>
           <p>独立做题，喂星果，解锁四种形态。领养前的成长也会保留。</p></div>${adoptionList()}${studyGoals()}`;
       if(state.evolutionPending&&state.pet&&!petInfo().choose&&document.getElementById("view-pet").classList.contains("active")){
@@ -6289,6 +6322,7 @@
       }
       const total = Math.round(cn + math + en);
       if (!Array.isArray(state.paperScores)) state.paperScores = [];
+      if(state.paperScores.length&&math>Math.max(...state.paperScores.map(s=>s.math)))rememberWin("paper");
       state.paperScores.push({
         id: "ps_" + Date.now(),
         name, cn, math, en, total,
@@ -6501,10 +6535,14 @@
     // 9. 初始化启动
     function renderDashboard(){
       const todo=dueNew().length,due=focusDue().length, next=focusNext(),log=journal();
-      const headline=todo?"二次摸底":due?"换题复习":"自主练习";
-      const detail=todo?"数学 6 题　英语 6 题　语文 3 题":due?"换个问法，试试能否独立做对":next?"下次换题复习　"+next:"选一科，练一组新题";
-      const action=todo?"startFocus()":due?"startFocus(true)":"switchTab('random')";
-      const cta=todo?(todo===15?"开始复测":"继续复测")+" · "+todo+" 题":due?"再练 "+due+" 题":"选择科目";
+      const advanced=dueNew()[0]>=15;
+      const headline=due?"换题复习":advanced?"进阶冲刺":todo?"二次摸底":"自主练习";
+      const detail=due?"换个问法，试试能否独立做对":advanced?"数学 6 题　英语 3 题　语文 3 题":todo?"数学 6 题　英语 6 题　语文 3 题":next?"下次换题复习　"+next:"选一科，练一组新题";
+      const action=due?"startFocus(true)":todo?"startFocus()":"switchTab('random')";
+      const cta=due?"再练 "+due+" 题":todo?(advanced?"进阶练习":todo===15?"开始复测":"继续复测")+" · "+todo+" 题":"选择科目";
+
+
+
       const minutes=Math.round((state.dailyStudySeconds?.[getTodayDateKey()]||0)/60);
       document.getElementById("dashboard").innerHTML=`
         <article class="landscape">
@@ -6528,10 +6566,11 @@
             <g fill="#104747"><use href="#fir" transform="translate(509 89) scale(1.45)"/><use href="#fir" x="479" y="112"/><use href="#fir" x="269" y="168"/><use href="#fir" transform="translate(295 175) scale(.7)"/><path d="M390 276q80-17 150-84v84Z"/><use href="#fir" transform="translate(518 157) scale(1.9)"/><use href="#fir" x="481" y="200"/></g>
             <path fill="url(#mist)" d="M0 0h252v276H0z"/><path filter="url(#grain)" opacity=".095" d="M0 0h540v276H0z"/>
           </svg>
-          <div class="heroCopy"><div class="eyebrow">${todo?"入门自测　/　约 20 分钟":"今日推荐　/　专项练习"}</div>
+          <div class="heroCopy"><div class="eyebrow">${due?"今日到期":advanced?"第二阶段　/　12 考点":todo?"入门自测　/　约 20 分钟":"今日推荐　/　专项练习"}</div>
           <h1>${headline}</h1><p>${detail}</p>
           <button class="mainAction" onclick="${action}">${cta}　→</button></div>
         </article>
+      ${due&&todo?'<button class="btn btn-outline btn-full" onclick="startFocus()">'+(advanced?"进入进阶冲刺":"继续二次摸底")+' · '+todo+' 题 →</button>':""}
         ${petStrip()}
         <div class="todayStats">
           <button onclick="switchTab('report')">今日学习<b>${minutes}<small> / 180 分钟</small></b></button>
@@ -6558,14 +6597,20 @@
       handleAnswerResult(q,false);
     }
     function reviewDue(m){return !m.reviewDate || m.reviewDate<=getTodayDateKey();}
-    function dueNew(){return focusNames.map((_,k)=>k).filter(k=>!state.focus?.[k]);}
+    function subjectOf(k){return k<6||k>=15&&k<21?"math":k<12||k>=21&&k<24?"en":"cn";}
+    function dueNew(){
+      const todo=focusNames.map((_,k)=>k).filter(k=>!state.focus?.[k]);
+      if(todo[0]<15)return todo.filter(k=>k<15);
+      const weakness=k=>Object.entries(state.focus||{}).filter(([i,f])=>subjectOf(+i)===subjectOf(k)&&f.step===0).length;
+      return todo.sort((a,b)=>weakness(b)-weakness(a));
+    }
     function focusDue(){return focusNames.map((_,k)=>k).filter(k=>state.focus?.[k]?.due && state.focus[k].due<=getTodayDateKey());}
     function focusNext(){return Object.values(state.focus||{}).map(f=>f.due).filter(Boolean).sort()[0];}
     function startFocus(review=false){
       const keys=review?focusDue():dueNew();
       if(!keys.length){renderHome();renderMistakes();return;}
       const queue=keys.map(k=>focusQuestion(k,state.focus?.[k]?.tries||0));
-      session=createBaseSession({mode:"focus",review,title:review?"换题复习":"二次摸底",queue,totalFirstTry:queue.length,results:[]});
+      session=createBaseSession({mode:"focus",review,advanced:keys[0]>=15,title:review?"换题复习":keys[0]>=15?"进阶冲刺":"二次摸底",queue,totalFirstTry:queue.length,results:[]});
       openEngine();
     }
     function journal(){
@@ -6588,7 +6633,7 @@
     function recordFocus(q,solo,log){
       state.focus ||= {};
       const prev=state.focus[q.k];
-      const status=session.unknown?"不会":session.unsure?"不确定":solo?"独立答对":"答错";
+      const status=session.unknown?"不会":session.hinted?"用提示":session.unsure?"不确定":solo?"独立答对":"答错";
       // 初次未通过先当天换题，再隔 1、2、4 天；同一天不重复晋级。
       const step=solo?(prev?.step||0)+1:0;
       const due=step>=4?null:getTodayDateKey(step?[0,1,2,4][step]:(prev?1:0));
@@ -6597,16 +6642,17 @@
       session.results.push({k:q.k,status});
     }
     function resultList(items){
-      return items.map(({k,status})=>`<div class="scoreRow"><small>${subjectLabel[k<6?"math":k<12?"en":"cn"]}</small>${focusNames[k]}<span class="${status==="独立答对"?"good":"later"}">${status}</span></div>`).join("");
+      return items.map(({k,status})=>`<div class="scoreRow"><small>${subjectLabel[subjectOf(k)]}</small>${focusNames[k]}<span class="${status==="独立答对"?"good":"later"}">${status}</span></div>`).join("");
     }
     function renderFocusResult(body){
       document.getElementById("engProgFill").style.width="100%";
       const due=focusDue().length;
-      const results=session.review?session.results:focusNames.map((_,k)=>({k,status:state.focus[k].first}));
+      const results=session.review?session.results:focusNames.flatMap((_,k)=>((k>=15)===session.advanced&&state.focus[k])?[{k,status:state.focus[k].first}]:[]);
       body.innerHTML=`<div class="card"><div class="eyebrow">${session.title} · 本轮完成</div>
         <h2>独立答对 ${results.filter(t=>t.status==="独立答对").length} / ${results.length} 题</h2>
         <p>${due?"先歇一会儿，再换题试试。":"下次复习 "+(focusNext()||"已全部完成")}　复习安排见错题本。</p>
         ${due?'<button class="mainAction" onclick="startFocus(true)">换题再练 · '+due+' 题 →</button>':""}
+        ${dueNew()[0]>=15?'<button class="btn btn-outline btn-full" onclick="startFocus()">进阶冲刺已解锁 · 剩 '+dueNew().length+' 题 →</button>':""}
         ${petStrip(true)}
         ${resultList(results)}
         <button class="btn btn-full btn-primary" onclick="closeEngine()">返回学习页</button></div>`;
@@ -6630,11 +6676,11 @@
       return `<div class="card"><div class="eyebrow">${getTodayDateKey()}　/　今日学习</div>
         <div class="logtext">${journalText()}</div>
         <p>先按不会、提示、不确定的顺序归类，其余算独立作答。新掌握指完成全部间隔复习的复测考点。</p>
-        ${initial.length?`<details><summary>二次摸底 · 首次独立答对 ${initial.filter(x=>x.status==="独立答对").length} / ${initial.length}</summary>${resultList(initial)}</details>`:""}</div>`;
+        ${initial.length?`<details><summary>两阶段诊断 · 首次独立答对 ${initial.filter(x=>x.status==="独立答对").length} / ${initial.length}</summary>${resultList(initial)}</details>`:""}</div>`;
     }
 
     // 复测题按知识点出变式。首次结果单独保留，复习只更新最近表现。
-    const focusNames=["不等式区间","零次幂","对数","等差数列求和","集合交集","向量坐标","地点问句","时间问句","道歉应答","since 时态","归还地点","阅读证据","成语褒贬","作品与作者","反向审题"];
+    const focusNames=["不等式区间","零次幂","对数","等差数列求和","集合交集","向量坐标","地点问句","时间问句","道歉应答","since 时态","归还地点","阅读证据","成语褒贬","作品与作者","反向审题","充要条件","二次函数最值","三角函数周期","象限与符号","直线斜率","点到直线距离","被动语态","定语从句","完成句子","病句辨析","标点运用","文言实词"];
     const subjectLabel={math:"数学",en:"英语",cn:"语文"};
     const oralChecks=[
       "两个根是 2 和 5，代入 3 后乘积是什么符号？（负）",
@@ -6645,13 +6691,86 @@
       "别人说 Sorry，可以怎样回应？（如 That's OK.）","从过去持续至今通常用什么时态？（现在完成时）",
       "在门外还书，outside 是里面还是外面？（外面）","读通知时，怎样证明选对了？（指出题干和原文对应的词句）",
       "处心积虑适合用来表扬人吗？（不适合）","《背影》的作者是谁？（朱自清）","题目问不符合时，先圈出哪个词？（不）"
+      ,"x>3 能推出 x>1 吗？反过来呢？（能，不能）","开口向上时顶点给出什么值？（最小值）","sin 2x 的最小正周期？（π）","第二象限正弦是什么符号？（正）","斜率分子算哪个坐标的差？（纵坐标）","距离公式分子为什么取绝对值？（距离非负）",
+      "被动语态的基本结构？（be 加过去分词）","先行词指人且作从句主语，可以用什么？（who 或 that）","太……而不能用什么结构？（too … to …）","通过……使……可能缺什么？（主语）","完整独立的直接引语句末标点写在哪里？（引号内）","温故而知新的故是什么？（旧知识）"
     ];
     function focusQuestion(k,v){
-      const subj=k<6?"math":k<12?"en":"cn";
+      const subj=subjectOf(k);
       const base={id:"focus_"+k+"_"+v,k,v,subj,tag:subjectLabel[subj]+" · "+focusNames[k]};
       const fill=(q,a,exp,tip,traps={})=>({...base,type:"fill",q,answer:String(a),exp,tip,traps});
       const pick=(q,opts,exp,tip)=>({...base,q,opts,ans:0,exp,tip});
       const n=v%5, a=n+1, b=a+4, j=(n+2)%5;
+      if(k===15){
+        const strong="x > "+b,weak="x > "+a;
+        const p=[strong,weak,strong,strong,weak][n],t=[weak,strong,strong,"x < 0","x < 0"][n];
+        const labels=["充分不必要条件","必要不充分条件","充要条件","既不充分也不必要条件"];
+        const i=Math.min(3,n);
+        return pick(`实数 x 满足的条件“${p}”是“${t}”的什么条件？`,[labels[i],...labels.filter((_,h)=>h!==i)],["前者范围更小，前推后成立，反向不成立。","后者范围更小，后推前成立，反向不成立。","两个条件相同，可以互推。","两个非空范围不相交，两个方向都推不出。"][i],"先在数轴上画出两个范围。");
+      }
+      if(k===16)return fill(`实数 x 取任意值，求 y = ${n%2?"−":""}(x − ${a})² + ${b} 的${n%2?"最大":"最小"}值。`,b,`平方项非负，x = ${a} 时平方项为零，极值为 ${b}。`,"先看平方项前的正负号。");
+      if(k===17)return fill(`函数 y = sin(${b}x) 的最小正周期为 2π/m，m > 0，求 m。`,b,`T = 2π/|ω|，这里 ω = ${b}，故 m = ${b}。`,"找出 x 的系数。");
+      if(k===18){
+        const signs=["sin α > 0，cos α > 0","sin α > 0，cos α < 0","sin α < 0，cos α < 0","sin α < 0，cos α > 0","tan α < 0，cos α > 0"];
+        const names=["第一","第二","第三","第四"],i=Math.min(n,3);
+        return pick(`若 ${signs[n]}，α 的终边在第几象限？`,[names[i],...names.filter((_,h)=>h!==i)],(n===4?"tan α = sin α / cos α，所以 sin α < 0。":"")+"横坐标看 cos，纵坐标看 sin，故在"+names[i]+"象限。","画出坐标轴，标出横、纵坐标的符号。");
+      }
+      if(k===19)return fill(`过点 (${a}, 1) 与 (${a+2}, ${1+2*a}) 的直线斜率是多少？`,a,`纵坐标差 ${2*a} 除以横坐标差 2，得 ${a}。`,"两个坐标作差时顺序要一致。");
+      if(k===20)return fill(`原点到直线 3x + 4y − ${5*a} = 0 的距离是多少？`,a,`代入距离公式，|−${5*a}| / √(3²+4²) = ${a}。`,"分子要取绝对值，分母看两个系数。");
+      if(k===21){
+        const [sentence,verb,why]=[
+          ["The new bridge ___ by local workers in 2011.","was built","单数，过去"],
+          ["Two schools ___ here in 2012.","were built","复数，过去"],
+          ["A new library ___ in this town every year.","is built","单数，经常发生"],
+          ["New parks ___ here every year.","are built","复数，经常发生"],
+          ["A museum ___ here next year.","will be built","将来"]
+        ][n];
+        return pick(sentence,[verb,...["was built","were built","is built","are built","will be built"].filter(x=>x!==verb).slice(0,3)],"主语承受动作，"+why+"，用 "+verb+"。","先看主语和时间标志。");
+      }
+      if(k===22){
+        const [sentence,word,why]=[
+          ["The girl ___ helped me yesterday lives next door.","who","指人，作主语"],
+          ["The book ___ is on the desk is mine.","which","指物，作主语"],
+          ["This is the boy ___ father is a doctor.","whose","表示男孩的父亲，作定语"],
+          ["This is the town ___ I was born.","where","表示出生地点，作状语"],
+          ["I remember the day ___ we first met.","when","表示见面的时间，作状语"]
+        ][n];
+        return pick(sentence,[word,...["who","which","whose","where","when"].filter(x=>x!==word).slice(0,3)],why+"，用 "+word+"。","看看从句缺什么成分。");
+      }
+      if(k===23){
+        const [zh,en,word,why]=[
+          ["太累了，跑不动","___ tired to run","too","too … to do"],
+          ["太小了，不能开车","too young ___ drive","to","too … to do"],
+          ["这么忙，没法加入我们","___ busy that she can't join us","so","so … that 加从句"],
+          ["足够强壮，可以提起箱子","strong ___ to lift the box","enough","形容词 + enough to do"],
+          ["如此紧张，以至于说不出话","so nervous ___ she can't speak","that","so … that 加从句"]
+        ][n];
+        return pick(`根据中文完成句子。她${zh}。\nShe is ${en}.`,[word,...["too","to","that","enough","so"].filter(x=>x!==word).slice(0,3)],"这里用 "+why+"。","看空格后接形容词、动词原形还是句子。");
+      }
+      if(k===24){
+        if(n){
+          const [bad,why]=[null,["我们要提高学习方法。","方法应当改进，水平才可以提高。"],["全班同学都到了，只有小李没来。","都到了与有人没来矛盾。"],["我大约读了整整一个小时。","大约和整整表达的精确程度矛盾。"],["他首先第一个上台发言。","首先与第一个重复。"]][n];
+          return pick("选出有语病的一句。",[bad,"我们要养成阅读的习惯。","同学们准时到了教室。","他读了一小时的书。"],why,"检查搭配、重复和前后矛盾。");
+        }
+        const item="劳动";
+        return pick(`选出有语病的一句。（围绕“${item}”）`,[`通过这次${item}，使我懂得了合作的重要性。`,`这次${item}让我收获很多。`,`我们认真准备了这次${item}。`,`参加这次${item}后，我更加自信了。`],"“通过”和“使”连用使主语缺失，去掉其中一个即可。","缩句，检查谁做了什么。");
+      }
+      if(k===25){
+        if(n){
+          const [prompt,good,bad,why]=[null,
+            ["表达强烈赞叹，句末应用哪种标点？","这里的风景真美啊！",["这里的风景真美啊？","这里的风景真美啊，","这里的风景真美啊："],"强烈赞叹用感叹号。"],
+            ["哪一句正确使用了书名号？","我读过《背影》。",["我读过“背影”。","我读过（背影）。","我读过〈背影〉。"],"单独标示文章篇名用双书名号。"],
+            ["哪一句的选择问句标点正确？","你喝茶，还是喝水？",["你喝茶？还是喝水，","你喝茶、还是喝水。","你喝茶，还是喝水："],"一个选择问句在两项间用逗号，末尾用问号。"],
+            ["哪一句是标点正确的陈述句？","我不知道他去了哪里。",["我不知道他去了哪里？","我不知道他去了哪里，","我不知道他去了哪里："],"整句陈述一件事，含有疑问词也用句号。"]
+          ][n];
+          return pick(prompt,[good,...bad],why,"先判断句子用途，再检查符号。");
+        }
+        const role="老师";
+        return pick(`${role}直接提出一个完整问题，哪一句标点正确？`,[`${role}问：“你准备好了吗？”`,`${role}问：“你准备好了吗”？`,`${role}问：“你准备好了吗。”`,`${role}问；“你准备好了吗？”`],"提示语后用冒号，独立问句的问号放在后引号内。","判断引号内是否是完整问句。");
+      }
+      if(k===26){
+        const [line,word,meaning]=[["温故而知新","故","旧知识"],["走送之","走","跑"],["会天大雨","会","适逢"],["顾野有麦场","顾","看，环视"],["芳草鲜美","鲜美","鲜艳美丽"]][n];
+        return pick(`“${line}”中“${word}”的意思是？`,[meaning,...[["缘故","故意","朋友"],["慢慢走","离开","行走"],["聚会","能够","理解"],["照顾","拜访","但是"],["味道好","新鲜可口","香气浓"]][n]],`在“${line}”中，“${word}”意为“${meaning}”。`,"把各个意思放回原句，留意古今异义。");
+      }
       if(k===0){
         const inside=v%2===0;
         return pick(`(x − ${a})(x − ${b}) ${inside?"<":">"} 0 的解集是（ ）`,
@@ -6704,6 +6823,119 @@
       }
       const site=["图书馆","体育馆","实验室","美术馆","科技馆"][n],day="一二三四五"[n];
       return pick(`${site}每周${day}闭馆，其他日子上午九点开馆，下午五点闭馆。学生凭学生证免费入馆。\n下列哪一项不符合通知内容？`,[`每周${day}正常开馆。`,"开馆时间为上午九点。","学生凭学生证可免费入馆。","开放日下午五点闭馆。"],`题目问“不符合”。每周${day}闭馆，与正常开馆矛盾。`,"先圈出“不”，再逐句找对应。");
+    }
+
+    function englishOnly(value){
+      const text=value.replace(/【[^】]*】/g," ").replace(/_+|＿+/g," blank ")
+        .replace(/[^\x20-\x7e’\n]+/g," ").replace(/\s+/g," ").trim();
+      return /[a-z]{2}/i.test(text.replace(/\bblank\b/gi,""))?text:"";
+    }
+    function studyHints(q){
+      const desc=(q.tag||"")+" "+q.q;
+      const rules={
+        math:[
+          [/充要|充分|必要条件/,"把两个条件分别画在数轴上。","分别检查前推后、后推前，留意端点。"],
+          [/定义域/,"标出分母、根号和对数。","分母非零，偶次根号内非负，对数真数为正，最后取交集。"],
+          [/最值|最大值|最小值|顶点/,"判断抛物线的开口方向。","看顶点是否在取值区间内，再比较端点。"],
+          [/数列|公差|公比|首项/,"先分清求某一项还是前几项的和。","相邻两项相减或相除，确定是等差还是等比。"],
+          [/距离/,"分清是两点之间还是点到直线。","点到直线先化为一般式，两点间先求横纵坐标差。"],
+          [/斜率/,"标出两个点或整理成斜截式。","纵坐标差除以横坐标差，两次相减要同序。"],
+          [/周期/,"先认函数类型，再看自变量系数。","正弦和余弦的基本周期为 2π，再除以系数绝对值。"],
+          [/象限|sin|cos|tan/,"在单位圆上标出角的终边。","用横纵坐标判断符号，再看参考角。"],
+          [/向量/,"先写出每个向量的坐标。","加减按分量做，数量积则将对应分量相乘再相加。"],
+          [/集合|∩|∪/,"看清是交、并还是补。","按元素逐个检查属于哪些集合，再决定保留哪些。"],
+          [/对数|log/,"分清底数、真数。","改写成指数形式，想底数的多少次方能得到真数。"],
+          [/零次幂|⁰/,"圈出指数和完整的底数。","先确认底数非零，留意负号是否在括号内。"],
+          [/不等式|区间|[<>≤≥]/,"找临界点并画数轴。","分段代入检验符号，再看端点能不能取。"],
+          [/概率|随机/,"先列出所有等可能的基本结果。","数出符合要求的结果，注意有无放回。"],
+          [/圆心|半径/,"把含 x、y 的项分别归组。","配方化成圆的标准方程，注意半径的平方。"]
+        ],
+        en:[
+          [/被动| by /i,"先判断主语是施动者还是承受者。","检查时间词和主语单复数，再定动词形式。"],
+          [/定语从句/,"先找被修饰的名词。","从句缺主语、宾语还是状语？再看先行词指人还是物。"],
+          [/时态|since|yesterday|last week|ago/i,"标出时间词。","事情已经结束，还是从过去持续到现在？"],
+          [/对话|应答|电话|购物|sorry|thank/i,"想想此刻是谁在说话。","判断对方是在请求、道歉还是致谢，再选符合身份的回答。"],
+          [/阅读|地点|时间问句|通知|where|when/i,"先圈问句里的疑问词。","回到原文找同义表达，区分地点、日期与时刻。"],
+          [/完成句子|固定搭配/,"对照中文，找出缺失的意思。","检查空格两侧能否构成固定搭配。"]
+        ],
+        cn:[
+          [/标点/,"分清直接引用和转述。","看引文能否独立成句，再定句末标点位置。"],
+          [/病句|语病/,"删掉修饰语，留下主干。","检查主语是否缺失、动词与宾语是否搭配。"],
+          [/成语/,"先判断语境在赞扬还是批评。","再看成语常用来形容谁、什么事。"],
+          [/文言/,"先按句意判断词性。","将各个义项代回原句，不要只凭现代意思。"],
+          [/作品|文学|作者/,"先把作品按时代和体裁分类。","用熟悉的代表作排除不匹配的组合。"],
+          [/字形|字音|错字/,"把词放进完整句子里读。","分清形近字的偏旁和多音字在这里的意思。"],
+          [/修辞/,"找出句中被描写的对象。","检查是否作比较、赋予人的动作或重复结构。"]
+        ]
+      };
+      const clues=rules[q.subj]?.find(([re])=>re.test(q.tag||""))?.slice(1)||rules[q.subj]?.find(([re])=>re.test(desc))?.slice(1)||
+        ({math:["写出已知量和目标量。","试着用代入法验证结果。"],en:["找出主语和谓语。","根据上下文检查时态和词性。"],cn:["圈出题目里的限制词。","逐项找依据，注意是否要求选错误项。"]})[q.subj];
+      if(q.k!=null&&q.tip){
+        const extra={3:"先用公差算末项，再用首末两项的平均数乘项数。",8:"排除答非所问或继续责备的回应。",20:"代入点的坐标，分母用两个系数的平方和开根号。",25:"检查句末语气，篇名和引语用不同符号。",26:"联系句中其他词，判断它表示动作、事物还是性质。"};
+        return [q.tip,extra[q.k]||clues[1]];
+      }
+      return clues;
+    }
+
+    const items=[["海风围巾",3],["樱桃结",3],["探险帽",5],["墨镜",5],["流星",8],["林间小屋",12],["星云毛色",20]];
+    const skills=[["math","数学","星环"],["en","英语","羽翼"],["cn","语文","飞花"]];
+    const wins={read:"英语阅读首胜",review:"首题过关",ten:"独立十连对",paper:"数学新高",mix:"单日三科",final:"最终进化"};
+    function rememberWin(k){
+      const album=state.album||={};
+      if(album[k])return;
+      const {stage,moon}=petInfo();
+      album[k]={day:getTodayDateKey(),id:state.pet?.id??null,stage,moon};
+    }
+    function encourage(){
+      const next=skills.find(([k])=>!(state.powers?.[k]>=5));
+      return next?"再独立答对 "+(5-(state.powers?.[next[0]]||0))+" 道"+next[1]+"题，解锁"+next[2]+"！":"三科集齐，彩虹为你亮起啦！";
+    }
+    function worn(i){return state.outfit?.[i]===true}
+    function dress(i){
+      const closet=state.outfit||={},cost=items[i][1];
+      const buying=closet[i]==null;
+      if(buying){
+        if((state.tickets||0)<cost)return showToast("还差 "+(cost-(state.tickets||0))+" 颗星果");
+        if(petInfo().ready&&state.tickets===cost)return showToast("先留一颗喂伙伴，喂完再来吧");
+        state.tickets-=cost;
+      }
+      if(i<4)for(const j of [0,1,2,3])if(j!==i&&Math.floor(i/2)===Math.floor(j/2)&&worn(j))closet[j]=false;
+      closet[i]=!closet[i];
+      petUpdate((closet[i]?"已装备":"已收起")+items[i][0],buying);
+      document.getElementById("closet").open=true;
+    }
+    function petBackdrop(){
+      const [star,wings,flowers]=skills.map(([k])=>state.powers?.[k]>=5);
+      return `<g stroke-linecap="round" fill="none">
+
+        ${star&&wings&&flowers?["#ff9587","#ffdc75","#7ee5c2","#aba6ff"].map((c,j)=>`<circle cx="100" cy="97" r="${94-j*5}" stroke="${c}" stroke-width="5"/>`).join(""):""}
+        ${star?'<ellipse cx="100" cy="98" rx="99" ry="39" transform="rotate(-25 100 98)" stroke="#ffcd51" stroke-width="4"/><path fill="#ffe493" d="m15 109 4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/>':""}
+        ${[0,1].map(i=>`<g transform="translate(${200*i} 0) scale(${1-2*i} 1)">
+        ${wings?'<path d="M57 144Q4 145 9 114l12 4Q1 100 5 82Q43 95 57 144Z" fill="#fffef9" stroke="#82c8ee" stroke-width="3"/>':""}
+        ${flowers?'<g fill="#ff9eba" stroke="#fff2f2" stroke-width="1.5"><ellipse cx="17" cy="64" rx="6" ry="12" transform="rotate(-38 17 64)"/><ellipse cx="37" cy="161" rx="10" ry="5"/></g>':""}
+        ${worn(4)?'<path stroke="#fffbea" stroke-width="3" d="M7 41 29 19"/><path fill="#ffbd3e" d="m14 17 4 11 11 4-11 4-4 11-4-11L0 32l10-4Z"/>':""}</g>`).join("")}</g>`;
+    }
+    function petAccessories(){
+      return [
+        '<path fill="#11b7c9" d="M64 118q37 12 73 0l-5 17-51 6-19 15-7-14 13-12Z"/>',
+        '<path fill="#ff688d" d="M100 130q-35-26-26 13l26-7 26 7q9-39-26-13Z"/><circle fill="#ffda81" cx="100" cy="132" r="7"/>',
+        '<path fill="#ffc459" d="M62 50q3-57 67-28l10 26Z"/><ellipse cx="101" cy="48" rx="53" ry="9" fill="#f19946"/>',
+        '<path fill="#293b58" d="M49 79h45q0 35-32 22Z M106 79h45l-13 22q-32 13-32-22Z"/><path d="M94 83h12"/><path stroke="white" d="m65 91 6-6m49 6 6-6"/>'
+      ].filter((_,i)=>worn(i)).join("");
+    }
+    function studio(){
+      return `<div class="card studio"><div class="section-title">伙伴技能<span class="tag tag-green">三科集齐点亮彩虹</span></div>
+        <small>每科累计独立答对 5 题解锁，同题每天只算首次作答。</small>
+        <div class="tray">${skills.map(([k,s,n])=>`<span class="${state.powers?.[k]>=5?"on":""}">${s} · ${n}<small>${state.powers?.[k]||0} / 5</small></span>`).join("")}</div>
+        ${state.legacyGift?`<p>以前的练习已折算为 ${state.legacyGift} 点成长。</p>`:""}
+        <details id="closet"><summary>星果小铺　·　剩余 ${state.tickets||0} 颗</summary>
+        <small>点选即兑换并穿戴，永久保留。装扮不会增加成长。</small>
+        <div class="tray">${items.map(([n,c],i)=>`<button class="${worn(i)?"on":""}" onclick="dress(${i})">${n}<small>${state.outfit?.[i]==null?c+" 星果":worn(i)?"已穿戴 · 收起":"穿戴"}</small></button>`).join("")}</div></details>
+        <details><summary>成长纪念册　·　${Object.keys(state.album||{}).length} / 6</summary>
+        <div class="tray">${Object.entries(wins).map(([k,n])=>{
+          const a=state.album?.[k];
+          return `<span class="${a?"on":""}">${a?drawPet(a.id??state.pet.id,a.stage,a.moon):""}${n}<small>${a?escapeText(a.day):"待解锁"}</small></span>`;
+        }).join("")}</div></details></div>`;
     }
 
     window.addEventListener("DOMContentLoaded", () => {
