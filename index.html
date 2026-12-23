@@ -528,8 +528,8 @@
       background: #fff;
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 2px calc(6px + env(safe-area-inset-bottom));
       box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.04);
     }
     .nav-item {
@@ -621,6 +621,294 @@
     .check-row:last-child { border-bottom: none; }
     .check-row input { width: 20px; height: 20px; accent-color: var(--green); margin-top: 2px; flex-shrink: 0; }
     .check-row.done-txt span { text-decoration: line-through; color: var(--muted); }
+
+    /* ==================== 半透明手指草稿板 ==================== */
+    .scratch-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 160;
+      background: rgba(255, 255, 255, 0.42);
+      display: none;
+      flex-direction: column;
+      touch-action: none;
+    }
+    .scratch-overlay.open { display: flex; }
+    #scratchCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .scratch-toolbar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 170;
+      background: rgba(15, 23, 42, 0.92);
+      padding: 8px 14px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .pen-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 255, 255, 0.4);
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .pen-dot.active {
+      transform: scale(1.18);
+      border-color: #fff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+    }
+
+    /* ==================== 偷看口诀提示框 & 存档码输入框 ==================== */
+    .hint-box {
+      margin-top: 10px;
+      background: var(--orange-bg);
+      border: 1.5px dashed #FDBA74;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #9A3412;
+      display: none;
+      line-height: 1.55;
+    }
+    .hint-box.show { display: block; animation: fadeUp 0.18s ease; }
+    .backup-textarea {
+      width: 100%;
+      min-height: 68px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-family: monospace;
+      color: var(--text);
+      background: #F8FAFC;
+      resize: vertical;
+      margin-top: 10px;
+    }
+
+    /* ==================== 3小时闭环步骤卡片、填空题、急诊归纳卡与考试模式 ==================== */
+    .step-block {
+      background: #fff;
+      border-radius: 18px;
+      border: 1.5px solid var(--border);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .step-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .step-time {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      background: #F1F5F9;
+      padding: 3px 9px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .sub-action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #F8FAFC;
+      border: 1px dashed #CBD5E1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+    .sub-action-row.done-row {
+      background: var(--green-bg);
+      border-color: #6EE7B7;
+    }
+    .fill-input {
+      width: 100%;
+      padding: 13px 14px;
+      font-size: 16px;
+      font-weight: 700;
+      border: 2px solid #CBD5E1;
+      border-radius: 14px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .fill-input:focus { border-color: var(--primary-light); }
+    .fill-input.correct { border-color: var(--green); background: var(--green-bg); color: #065F46; }
+    .fill-input.wrong { border-color: var(--red); background: var(--red-bg); color: #991B1B; }
+    .clinic-card {
+      background: linear-gradient(180deg, #FFF7ED 0%, #FFFFFF 100%);
+      border: 2px solid #FB923C;
+      border-radius: 20px;
+      padding: 20px 18px;
+      box-shadow: 0 10px 26px rgba(249, 115, 22, 0.12);
+    }
+    .exam-q-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .exam-q-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #F1F5F9;
+      color: var(--muted);
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .exam-q-dot.current { border-color: var(--primary); color: var(--primary); background: var(--primary-bg); }
+    .exam-q-dot.answered { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .exam-timer-pill {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--red);
+      background: var(--red-bg);
+      padding: 4px 10px;
+      border-radius: 99px;
+      border: 1px solid #FCA5A5;
+      white-space: nowrap;
+    }
+    .today-clock-card {
+      background: linear-gradient(135deg, #1E3A8A, #1D4ED8);
+      color: #fff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 16px rgba(30, 58, 138, 0.18);
+    }
+
+    /* ==================== 游戏化：战神机甲库、盲盒抽奖、兑换所与彩带特效 ==================== */
+    .mecha-stage {
+      background: radial-gradient(circle at 50% 35%, #1E3A8A 0%, #0F172A 78%);
+      border-radius: 20px;
+      padding: 18px 14px 16px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
+      border: 1.5px solid rgba(96, 165, 250, 0.35);
+    }
+    .mecha-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(96,165,250,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(96,165,250,0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+    }
+    .mecha-svg-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 8px 0;
+      position: relative;
+      z-index: 2;
+      animation: mechaFloat 3s ease-in-out infinite;
+    }
+    @keyframes mechaFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .part-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .part-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .part-card.unlocked {
+      border-color: #93C5FD;
+      background: linear-gradient(180deg, #FFFFFF, #EFF6FF);
+    }
+    .part-card.maxed {
+      border-color: #F59E0B;
+      background: linear-gradient(180deg, #FFFBEB, #FEF3C7);
+    }
+    .gacha-card {
+      background: linear-gradient(135deg, #4C1D95 0%, #7C3AED 50%, #EA580C 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 22px rgba(124, 58, 237, 0.25);
+    }
+    .rarity-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .rar-R { background: #DBEAFE; color: #1D4ED8; }
+    .rar-SR { background: #F3E8FF; color: #7C3AED; }
+    .rar-SSR { background: #FEF3C7; color: #B45309; }
+    .shop-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 300;
+      overflow: hidden;
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      opacity: 0.95;
+      animation: confettiFall 1.35s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.7); opacity: 0; }
+    }
   </style>
 </head>
 <body>
@@ -630,12 +918,13 @@
     <div class="top-inner">
       <div class="top-row">
         <div class="brand">
-          <span class="brand-title">🎯 3+证书 脑科学闯关</span>
+          <span class="brand-title">🎯 3+证书 战神冲刺</span>
           <span class="countdown-pill" id="countdownPill">距春考 17 天</span>
         </div>
         <div class="stats-pills">
-          <span class="stat-pill" title="经验值">⚡ <span id="topXp">0</span> XP</span>
-          <span class="stat-pill" title="当前连击">🔥 <span id="topStreak">0</span></span>
+          <button class="stat-pill" onclick="toggleSound()" id="soundToggleBtn" title="开关游戏音效">🔊</button>
+          <button class="stat-pill" onclick="switchTab('mecha')" title="能量币，可抽盲盒/换奖励">🪙 <span id="topCoins">0</span></button>
+          <span class="stat-pill" title="经验值">⚡ <span id="topXp">0</span></span>
           <button class="stat-pill mistake-btn" onclick="switchTab('mistakes')" title="待消灭错题">
             错题 <span id="topMistakeCount">0</span>
           </button>
@@ -650,8 +939,16 @@
     </div>
   </header>
 
+  <!-- 彩带特效层 -->
+  <div class="confetti-layer" id="confettiLayer"></div>
+
   <!-- 轻提示 Toast -->
   <div class="toast" id="toast">已复制</div>
+
+  <!-- 盲盒开箱炫酷弹窗 -->
+  <div class="modal-mask" id="gachaModal">
+    <div class="modal-box" style="text-align:center; padding:24px 20px;" id="gachaModalContent"></div>
+  </div>
 
   <!-- 自定义确认弹窗 -->
   <div class="modal-mask" id="resetModal">
@@ -706,90 +1003,208 @@
       <div id="mistakeList"></div>
     </section>
 
-    <!-- TAB 3: 随机实战 -->
-    <section id="view-random" class="tab-view">
-      <div class="card" style="background: var(--primary-bg); border-color: #BFDBFE;">
-        <h2 style="font-size:16px; font-weight:800; color:var(--primary);">⚡ 跨学科随机实战（间隔提取训练）</h2>
-        <p style="font-size:13px; color:#1E40AF; margin-top:4px;">打破章节顺序，模拟考场真实切换思维！每次随机抽取 5 题，选项自动打乱，做错自动收入错题本。</p>
+    <!-- TAB 2.5: 机甲拼装、盲盒抽奖与奖励兑换所 -->
+    <section id="view-mecha" class="tab-view">
+      <div class="mecha-stage">
+        <div style="display:flex; justify-content:space-between; align-items:center; position:relative; z-index:2;">
+          <div>
+            <div style="font-size:12px; color:#93C5FD; font-weight:700;">🤖 你的专属冲刺伙伴</div>
+            <div style="font-size:18px; font-weight:800;" id="mechaRankTitle">春考战神机甲 · 新兵型</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:11px; color:#CBD5E1;">当前总战力</div>
+            <div style="font-size:22px; font-weight:900; color:#FBBF24;" id="mechaPowerVal">100</div>
+          </div>
+        </div>
+
+        <div class="mecha-svg-wrap" id="mechaSvgBox"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#E2E8F0; position:relative; z-index:2; background:rgba(15,23,42,0.5); padding:8px 12px; border-radius:12px;">
+          <span>已拼装部件：<strong id="mechaUnlockedText" style="color:#34D399;">0/6</strong></span>
+          <span>目标战力：<strong>3000（公办大专稳过）</strong></span>
+        </div>
       </div>
 
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:12px;">
-        <div class="card" style="text-align:center; cursor:pointer; margin-bottom:0;" onclick="startRandomQuiz('all')">
-          <div style="font-size:32px; margin-bottom:6px;">🎯</div>
-          <div style="font-size:15px; font-weight:800;">语数英综合 5 题</div>
-          <div style="font-size:12px; color:var(--muted); margin-top:4px;">全真思维切换</div>
+      <!-- 盲盒抽奖机 -->
+      <div class="gacha-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div>
+            <h3 style="font-size:17px; font-weight:800;">🎁 机甲能量盲盒（100% 必出好物）</h3>
+            <p style="font-size:12px; opacity:0.92; margin-top:4px;">每通关 1 次微课/变式/测验就送 <strong>1 张盲盒券</strong>！可开出全新机甲部件、升级芯片或暴击能量币！</p>
+          </div>
+          <div style="background:rgba(0,0,0,0.28); padding:6px 12px; border-radius:12px; font-size:13px; font-weight:800;">
+            🎟️ 盲盒券：<span id="ticketCountVal">0</span> 张
+          </div>
         </div>
-        <div class="card" style="text-align:center; cursor:pointer; margin-bottom:0;" onclick="startRandomQuiz('math')">
-          <div style="font-size:32px; margin-bottom:6px;">📐</div>
-          <div style="font-size:15px; font-weight:800;">数学专项 5 题</div>
-          <div style="font-size:12px; color:var(--muted); margin-top:4px;">不等式/数列/函数</div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:14px;">
+          <button class="btn btn-green" style="box-shadow:0 3px 0 #047857;" onclick="openBlindBox('ticket')">
+            🎟️ 用 1 张券免费开箱
+          </button>
+          <button class="btn btn-orange" style="box-shadow:0 3px 0 #9A3412;" onclick="openBlindBox('coin')">
+            🪙 花 60 币抽一次
+          </button>
         </div>
-        <div class="card" style="text-align:center; cursor:pointer; margin-bottom:0;" onclick="startRandomQuiz('en')">
-          <div style="font-size:32px; margin-bottom:6px;">🗣️</div>
-          <div style="font-size:15px; font-weight:800;">英语专项 5 题</div>
-          <div style="font-size:12px; color:var(--muted); margin-top:4px;">对话/阅读/语法/模板</div>
+      </div>
+
+      <!-- 6 大机甲部件装配与升级 -->
+      <div class="section-title">
+        <span>🔧 机甲 6 大核心部件（抽盲盒或用币升级）</span>
+        <span class="tag tag-orange">🪙 <span id="mechaCoinsBadge">0</span> 币</span>
+      </div>
+      <div class="part-grid" id="mechaPartsGrid"></div>
+
+      <!-- 现实奖励兑换所 -->
+      <div class="card">
+        <div class="section-title">
+          <span>🏪 能量币现实奖励兑换所</span>
+          <span class="tag tag-green">兑换后发微信找家长兑现</span>
         </div>
-        <div class="card" style="text-align:center; cursor:pointer; margin-bottom:0;" onclick="startRandomQuiz('cn')">
-          <div style="font-size:32px; margin-bottom:6px;">📖</div>
-          <div style="font-size:15px; font-weight:800;">语文专项 5 题</div>
-          <div style="font-size:12px; color:var(--muted); margin-top:4px;">字形成语/病句/文言</div>
+        <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">学习赚到的能量币不仅能升级机甲，还能直接兑换现实奖励券！点击兑换自动生成防伪凭证发微信。</p>
+        <div id="rewardShopList"></div>
+        <div id="voucherHistoryBox" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 随机实战 -->
+    <section id="view-random" class="tab-view">
+      <div class="card" style="background: linear-gradient(135deg, #EFF6FF, #F5F3FF); border-color: #BFDBFE;">
+        <h2 style="font-size:17px; font-weight:800; color:var(--primary);">⚡ 5 题闪电随机实战</h2>
+        <p style="font-size:13px; color:var(--muted); margin-top:4px;">打破章节顺序，随机打乱考点与选项（数学每次动态生成全新数字），专门训练真实考场上的快速切换能力！</p>
+      </div>
+
+      <div class="level-card" onclick="startRandomQuiz('all')">
+        <div class="level-left">
+          <div class="subj-icon" style="background:#EEF2FF; color:#4338CA;">🎯</div>
+          <div class="level-info">
+            <h3>语数英全科综合实战（5题）</h3>
+            <div class="level-meta"><span class="tag tag-blue">最推荐</span><span>随机跨学科抽题 + 能量币掉落</span></div>
+          </div>
         </div>
+        <button class="btn btn-primary btn-sm">开练</button>
+      </div>
+
+      <div class="level-card" onclick="startRandomQuiz('math')">
+        <div class="level-left">
+          <div class="subj-icon subj-math">📐</div>
+          <div class="level-info">
+            <h3>数学无限变式闪电战（5题）</h3>
+            <div class="level-meta"><span class="tag tag-blue">全新数字</span><span>不等式 / 指对数 / 数列 / 向量</span></div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm">开练</button>
+      </div>
+
+      <div class="level-card" onclick="startRandomQuiz('en')">
+        <div class="level-left">
+          <div class="subj-icon subj-en">🗣️</div>
+          <div class="level-info">
+            <h3>英语高频抢分专项（5题）</h3>
+            <div class="level-meta"><span class="tag tag-orange">带语音朗读</span><span>补全对话 / 阅读定位 / 语法</span></div>
+          </div>
+        </div>
+        <button class="btn btn-orange btn-sm">开练</button>
+      </div>
+
+      <div class="level-card" onclick="startRandomQuiz('cn')">
+        <div class="level-left">
+          <div class="subj-icon subj-cn">📖</div>
+          <div class="level-info">
+            <h3>语文基础保分专项（5题）</h3>
+            <div class="level-meta"><span class="tag tag-blue">稳拿105+</span><span>错别字 / 成语 / 病句 / 古诗文</span></div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm">开练</button>
       </div>
     </section>
 
     <!-- TAB 4: 战报与计划 -->
     <section id="view-report" class="tab-view">
-      <div class="card" style="background: linear-gradient(135deg, #1E3A8A, #1D4ED8); color:#fff; border:none;">
-        <h2 style="font-size:17px; font-weight:800;">📊 我的冲刺学习战报</h2>
-        <p style="font-size:12.5px; opacity:0.9; margin-top:4px;">目标：2027 广东“3+证书”公办大专 300 分+</p>
-        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-top:14px; text-align:center;">
-          <div style="background:rgba(255,255,255,0.14); padding:10px 6px; border-radius:12px;">
-            <div style="font-size:20px; font-weight:800;" id="repCleared">0/21</div>
-            <div style="font-size:11px; opacity:0.85;">核心关卡通关</div>
+      <div class="card">
+        <div class="section-title">
+          <span>📊 我的 16 天冲刺总战报</span>
+          <button class="btn btn-green btn-sm" onclick="copyWechatReport()">📋 复制战报发微信</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin-bottom:10px;">
+          <div style="background:var(--primary-bg); padding:12px 6px; border-radius:14px; text-align:center;">
+            <div style="font-size:19px; font-weight:800; color:var(--primary);" id="repCleared">0/22</div>
+            <div style="font-size:11px; color:var(--muted);">已通微课</div>
           </div>
-          <div style="background:rgba(255,255,255,0.14); padding:10px 6px; border-radius:12px;">
-            <div style="font-size:20px; font-weight:800;" id="repAcc">0%</div>
-            <div style="font-size:11px; opacity:0.85;">累计正确率</div>
+          <div style="background:var(--green-bg); padding:12px 6px; border-radius:14px; text-align:center;">
+            <div style="font-size:19px; font-weight:800; color:var(--green-dark);" id="repAcc">0%</div>
+            <div style="font-size:11px; color:var(--muted);">总正确率</div>
           </div>
-          <div style="background:rgba(255,255,255,0.14); padding:10px 6px; border-radius:12px;">
-            <div style="font-size:20px; font-weight:800;" id="repSlain">0</div>
-            <div style="font-size:11px; opacity:0.85;">已斩杀错题</div>
+          <div style="background:var(--orange-bg); padding:12px 6px; border-radius:14px; text-align:center;">
+            <div style="font-size:19px; font-weight:800; color:var(--orange);" id="repSlain">0</div>
+            <div style="font-size:11px; color:var(--muted);">已斩杀错题</div>
           </div>
         </div>
-        <button class="btn btn-green btn-full" style="margin-top:16px;" onclick="copyWechatReport()">
-          📋 一键复制今日学习战报（发微信给家长）
-        </button>
-      </div>
 
-      <div class="card">
-        <div class="section-title">各科知识点掌握度</div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:14px;">
+          <div style="background:#F8FAFC; border:1px solid var(--border); padding:10px; border-radius:12px; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:12px; color:var(--muted);">⏱️ 累计专注</span>
+            <strong style="font-size:14px; color:var(--text);" id="repTime">0 分钟</strong>
+          </div>
+          <div style="background:#F8FAFC; border:1px solid var(--border); padding:10px; border-radius:12px; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:12px; color:var(--muted);">⚡ 平均思考</span>
+            <strong style="font-size:14px; color:var(--text);" id="repAvgTime">0 秒/题</strong>
+          </div>
+        </div>
+
         <div id="subjectBars"></div>
       </div>
 
       <div class="card">
+        <div class="section-title"><span>🏆 阶段限时大测成绩单</span></div>
+        <div id="examHistoryBox"></div>
+      </div>
+
+      <div class="card">
         <div class="section-title">
-          <span>数据管理</span>
-          <button class="btn btn-outline btn-sm" style="color:var(--red); border-color:#FCA5A5;" onclick="openResetModal()">重置所有进度</button>
+          <span>🔐 进度防丢失存档码</span>
+          <span class="tag tag-blue">换手机/清缓存也能恢复</span>
         </div>
-        <p style="font-size:12.5px; color:var(--muted);">所有打卡、XP、连击和错题本记录均自动保存在当前设备的浏览器本地存储（localStorage）中，离线也能随时学习。</p>
+        <p style="font-size:12.5px; color:var(--muted);">点击导出后直接发到自己微信保存；若需恢复进度，粘贴存档码到下方点击恢复即可。</p>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button class="btn btn-primary btn-sm" style="flex:1;" onclick="exportBackupCode()">📤 一键复制存档码</button>
+          <button class="btn btn-outline btn-sm" style="flex:1;" onclick="importBackupCode()">📥 粘贴并恢复进度</button>
+        </div>
+        <textarea id="restoreCodeInput" class="backup-textarea" placeholder="如需恢复进度，请将存档码粘贴到这里，然后点击上方「粘贴并恢复进度」..."></textarea>
+      </div>
+
+      <div style="text-align:center; margin-top:8px;">
+        <button class="btn btn-outline btn-sm" style="color:var(--red); border-color:#FECACA;" onclick="openResetModal()">🗑️ 重置全部学习记录</button>
       </div>
     </section>
 
   </main>
 
-  <!-- ==================== 全屏专注闯关引擎 ==================== -->
+  <!-- ==================== 专注闯关全屏引擎 ==================== -->
   <div class="engine-overlay" id="engineOverlay">
     <div class="engine-header">
-      <button class="close-btn" onclick="closeEngine()" title="退出">✕</button>
+      <button class="close-btn" onclick="closeEngine()" title="退出本关">✕</button>
       <div class="engine-prog-track">
-        <div class="engine-prog-fill" id="engProgFill" style="width: 10%;"></div>
+        <div class="engine-prog-fill" id="engProgFill" style="width: 0%;"></div>
       </div>
+      <button class="btn btn-outline btn-sm" id="btnScratchpad" style="display:none; padding:5px 10px;" onclick="openScratchpad()">✏️ 草稿板</button>
       <span class="tag tag-orange" id="engStreakPill">🔥 0 连击</span>
     </div>
     <div class="engine-body" id="engineBody"></div>
   </div>
 
-  <!-- ==================== 底部 4 导航栏 ==================== -->
+  <!-- ==================== 半透明手指草稿板 ==================== -->
+  <div class="scratch-overlay" id="scratchOverlay">
+    <canvas id="scratchCanvas"></canvas>
+    <div class="scratch-toolbar">
+      <button class="pen-dot active" style="background:#0F172A;" onclick="setPenColor('#0F172A', this)" title="黑笔"></button>
+      <button class="pen-dot" style="background:#2563EB;" onclick="setPenColor('#2563EB', this)" title="蓝笔"></button>
+      <button class="pen-dot" style="background:#EF4444;" onclick="setPenColor('#EF4444', this)" title="红笔"></button>
+      <button class="btn btn-outline btn-sm" style="background:#fff;" onclick="clearScratchpad()">清空</button>
+      <button class="btn btn-green btn-sm" onclick="closeScratchpad()">收起继续答题</button>
+    </div>
+  </div>
+
+  <!-- ==================== 底部 5 导航栏 ==================== -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="nav-home" onclick="switchTab('home')">
       <span class="nav-ico">🎯</span>
@@ -799,6 +1214,11 @@
       <span class="nav-ico">🔥</span>
       <span>错题回炉</span>
       <span class="nav-badge" id="navMistakeBadge" style="display:none;">0</span>
+    </button>
+    <button class="nav-item" id="nav-mecha" onclick="switchTab('mecha')">
+      <span class="nav-ico">🤖</span>
+      <span>机甲盲盒</span>
+      <span class="nav-badge" id="navTicketBadge" style="display:none; background:var(--orange);">0</span>
     </button>
     <button class="nav-item" id="nav-random" onclick="switchTab('random')">
       <span class="nav-ico">⚡</span>
@@ -812,9 +1232,139 @@
 
   <script>
     // =========================================================================
-    // 1. 真实题库与微课数据（Day 1 - Day 7 共 21 关，63 道广东3+证书精选题）
+    // 0. 游戏化即时反馈引擎：零依赖 Web Audio 合成音效 + 彩带粒子爆发
+    // =========================================================================
+    const SFX = {
+      ctx: null,
+      getCtx() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+        return this.ctx;
+      },
+      tone(freq, dur, type = "sine", vol = 0.14, delay = 0) {
+        if (!state || state.soundOn === false) return;
+        try {
+          const ctx = this.getCtx();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+          gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + delay);
+          osc.stop(ctx.currentTime + delay + dur);
+        } catch (e) {}
+      },
+      correct(streak = 1) {
+        const pitch = Math.min(880, 520 + streak * 35);
+        this.tone(pitch, 0.12, "triangle", 0.16, 0);
+        this.tone(pitch * 1.25, 0.18, "triangle", 0.16, 0.08);
+      },
+      wrong() {
+        this.tone(220, 0.15, "sawtooth", 0.09, 0);
+        this.tone(175, 0.22, "sawtooth", 0.09, 0.1);
+      },
+      clear() {
+        [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.22, "triangle", 0.16, i * 0.09));
+      },
+      gacha() {
+        [392, 494, 587, 784, 988, 1175].forEach((f, i) => this.tone(f, 0.18, "sine", 0.15, i * 0.065));
+      },
+      upgrade() {
+        this.tone(440, 0.1, "square", 0.08, 0);
+        this.tone(660, 0.12, "square", 0.08, 0.08);
+        this.tone(880, 0.22, "triangle", 0.14, 0.16);
+      }
+    };
+
+    function launchConfetti(count = 36) {
+      const layer = document.getElementById("confettiLayer");
+      if (!layer) return;
+      const colors = ["#F97316", "#10B981", "#3B82F6", "#FBBF24", "#EC4899", "#8B5CF6"];
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight * 0.36;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "confetti-piece";
+        el.style.left = cx + "px";
+        el.style.top = cy + "px";
+        el.style.background = colors[i % colors.length];
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 90 + Math.random() * 190;
+        el.style.setProperty("--dx", Math.round(Math.cos(angle) * dist) + "px");
+        el.style.setProperty("--dy", Math.round(Math.sin(angle) * dist + 140) + "px");
+        el.style.setProperty("--rot", Math.round((Math.random() - 0.5) * 720) + "deg");
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 1450);
+      }
+    }
+
+    // 6 大机甲部件定义 & 现实奖励商店
+    const MECHA_PARTS = [
+      { id: "head", name: "超频算力头盔", icon: "🪖", desc: "数学公式秒杀加成", powerBase: 160 },
+      { id: "core", name: "聚变能量核心", icon: "⚛️", desc: "3小时专注续航力", powerBase: 220 },
+      { id: "wings", name: "语数英推进翼", icon: "🪽", desc: "冲刺公办大专提速", powerBase: 200 },
+      { id: "armor", name: "避坑护盾装甲", icon: "🛡️", desc: "免疫粗心与陷阱题", powerBase: 180 },
+      { id: "weapon", name: "错题激光斩剑", icon: "⚔️", desc: "错题回炉斩杀神器", powerBase: 210 },
+      { id: "legs", name: "金榜疾风战靴", icon: "🥾", desc: "稳步踏进大学校门", powerBase: 170 }
+    ];
+
+    const REWARD_SHOP = [
+      { id: "rew_drink", name: "🧋 奶茶 / 零食能量补给券", cost: 120, desc: "凭此券找家长报销一杯奶茶或喜欢的零食！" },
+      { id: "rew_game", name: "🎮 30分钟无压力自由娱乐券", cost: 180, desc: "完成今日任务后，理直气壮放松 30 分钟！" },
+      { id: "rew_meal", name: "🍗 周末加餐 / 心仪夜宵券", cost: 350, desc: "冲刺辛苦啦，点一顿自己最想吃的加餐！" },
+      { id: "rew_wish", name: "🏆 春考通关终极心愿基金券", cost: 800, desc: "1月10日考完试，找家长兑现一份神秘心愿大奖！" }
+    ];
+
+    // =========================================================================
+    // 1. 真实题库与微课数据（Day 0 破冰激活 + Day 1 - Day 7 共 22 关）
     // =========================================================================
     const LEVELS = [
+      // ==================== DAY 0 (12/23 今日轻松破冰) ====================
+      {
+        id: "d0_intro", day: 0, subj: "math", title: "破冰试玩：激活春考战神机甲", tag: "轻松3题", mins: 5, xp: 80,
+        lesson: {
+          summary: "欢迎来到 12月23日 破冰启航日！今天不用高强度刷题，只要 5 分钟搞懂 3 个最简单的必拿送分点，立刻领能量币 + 盲盒券，亲手拼装你的第一块战神机甲！",
+          mnemonic: "今日 3 个秒杀送分秘籍：① 数学交集 ∩ 取共同元素；② 英语别人说 Sorry 回 Never mind；③ 语文“迫不及待”是来不及的“及”！",
+          exampleQ: "【试玩热身】只要记住上面这 3 句话，下面 3 道春考真题级送分题 1 分钟全对！",
+          exampleSteps: "① 明天（12月24日）起正式开启每天 3 小时冲刺闭环。\n② 每答对一题赚能量币，每过一关掉盲盒券，攒币还能换现实奶茶/娱乐券！",
+          pitfall: "🎁 破冰彩蛋：完成这 3 题，立刻送 1 张免费盲盒券 + 50 能量币！",
+          audioText: "Never mind. You can do it!"
+        },
+        questions: [
+          {
+            id: "q_d0_1",
+            q: "【数学·送分热身】已知集合 A = {1, 2, 3}，集合 B = {2, 3, 5}，则交集 A ∩ B = （ ）",
+            opts: ["{2, 3}", "{1, 2, 3, 5}", "{1}", "{5}"],
+            ans: 0,
+            exp: "交集 ∩ 取两个集合共同拥有的元素，A 和 B 都有的元素是 2 和 3，直接拿 5 分！",
+            tip: "口诀：∩ 像门框，只留公共的。"
+          },
+          {
+            id: "q_d0_2",
+            q: "【英语·送分热身】— I'm sorry I'm late.\n— ______. Come in, please.",
+            opts: ["Never mind", "You're welcome", "Good luck", "I'd love to"],
+            ans: 0,
+            exp: "听到对方用 I'm sorry 道歉，礼貌回应“没关系”就是 Never mind！",
+            tip: "口诀：Sorry 配 Never mind。",
+            audio: "I'm sorry I'm late. Never mind."
+          },
+          {
+            id: "q_d0_3",
+            q: "【语文·送分热身】下列词语书写完全正确的一项是（ ）",
+            opts: ["迫不及待", "迫不急待", "谈笑风声", "不可思意"],
+            ans: 0,
+            exp: "“迫不及待”指急迫得来不及等待，是“及”不是“急”。",
+            tip: "口诀：来不及 = 迫不及待。"
+          }
+        ]
+      },
       // ==================== DAY 1 ====================
       {
         id: "d1_math", day: 1, subj: "math", title: "一元二次不等式与集合", tag: "高频送分", mins: 10, xp: 60,
@@ -1149,10 +1699,10 @@
           {
             id: "q_d3c_3",
             q: "下列诗句书写完全正确的一项是（ ）",
-            opts: ["海内存知己，天涯若比邻。", "长风破浪会有时，直挂云帆济仓海。", "但愿人长久，千里共婵娟（注：正确）。", "落红不是无情物，化作春泥更护化。"],
+            opts: ["海内存知己，天涯若比邻。", "长风破浪会有时，直挂云帆济仓海。", "但愿人长久，千里共禅娟。", "落红不是无情物，化作春泥更护化。"],
             ans: 0,
-            exp: "A项完全正确。B项应为“沧海”（三点水）；D项应为“护花”。（C项带了括号注释，A为最标准原句）",
-            tip: "口诀：沧海有水是三点水“沧”。"
+            exp: "A项完全正确。B项应为“沧海”（三点水）；C项应为“婵娟”（女字旁，指明月）；D项应为“护花”。",
+            tip: "口诀：沧海有水三点水，婵娟指月女字旁。"
           }
         ]
       },
@@ -1636,20 +2186,717 @@
     });
 
     // =========================================================================
-    // 2. 本地状态持久化（localStorage）
+    // 1.2 历年真题级「独立扩展实战题库」（专供每日验收/随机实战/大测，彻底杜绝背答案）
+    // 覆盖：英语完形填空(30分)+语法填空(15分)+阅读+对话；语文标点+衔接+文言+现代文+病句成语
+    // =========================================================================
+    const EXTENDED_BANK = [
+      // --- 英语：完形填空高频语境 (6题) ---
+      {
+        id: "ext_en_1", subj: "en", tag: "真题·完形填空", levelId: "d4_en",
+        q: "【完形填空】Tom was very tired after the long run, ______ he didn't stop until he crossed the finish line.",
+        opts: ["but", "so", "because", "or"], ans: 0,
+        exp: "前句“长跑后非常累”，后句“没有停下直到冲线”，前后语义转折，用连词 but。",
+        tip: "完形秒杀：先看前后句逻辑（转折 but / 因果 so / 并列 and）。",
+        audio: "Tom was very tired after the long run, but he didn't stop until he crossed the finish line."
+      },
+      {
+        id: "ext_en_2", subj: "en", tag: "真题·完形填空", levelId: "d3_en",
+        q: "【完形填空】When you meet difficulties in your study, never ______ up easily. Keep trying!",
+        opts: ["give", "put", "take", "look"], ans: 0,
+        exp: "固定短语 give up 表示“放弃”；put up 张贴/搭建；take up 占据；look up 查阅。",
+        tip: "高频动词短语：give up（放弃）、look up（查字典）、put off（推迟）。",
+        audio: "Never give up easily. Keep trying!"
+      },
+      {
+        id: "ext_en_3", subj: "en", tag: "真题·完形填空", levelId: "d3_en",
+        q: "【完形填空】It was raining outside, so my mother told me to ______ an umbrella with me.",
+        opts: ["take", "bring", "borrow", "lend"], ans: 0,
+        exp: "take sth. with sb. 表示“随身带走某物”（离开说话地）；bring 是“带来”。",
+        tip: "口诀：随身带走用 take ... with you。",
+        audio: "My mother told me to take an umbrella with me."
+      },
+      {
+        id: "ext_en_4", subj: "en", tag: "真题·完形填空", levelId: "d4_en",
+        q: "【完形填空】The math problem was so ______ that almost every student in our class worked it out in one minute.",
+        opts: ["easy", "difficult", "expensive", "heavy"], ans: 0,
+        exp: "后半句提示“几乎全班一分钟就做出来了”，根据上下文线索选 easy（简单的）。",
+        tip: "完形铁律：形容词必看后半句的因果线索！",
+        audio: "The math problem was so easy that almost every student worked it out in one minute."
+      },
+      {
+        id: "ext_en_5", subj: "en", tag: "真题·完形填空", levelId: "d3_en",
+        q: "【完形填空】Lucy is always ready to help others, so she gets ______ well with all her classmates.",
+        opts: ["along", "away", "off", "down"], ans: 0,
+        exp: "固定搭配 get along well with sb. 表示“与某人相处融洽”。",
+        tip: "背熟：相处融洽 = get along well with。",
+        audio: "She gets along well with all her classmates."
+      },
+      {
+        id: "ext_en_6", subj: "en", tag: "真题·完形填空", levelId: "d4_en",
+        q: "【完形填空】We should ______ more attention to our health and do exercise every day.",
+        opts: ["pay", "make", "have", "spend"], ans: 0,
+        exp: "固定搭配 pay attention to 表示“注意、关注”。",
+        tip: "高频搭配：pay attention to（注意）。",
+        audio: "We should pay more attention to our health."
+      },
+      // --- 英语：语法填空核心考点 (6题) ---
+      {
+        id: "ext_en_7", subj: "en", tag: "真题·语法填空", levelId: "d4_en",
+        q: "【语法填空】There ______ a basketball match in our school gym tomorrow afternoon.",
+        opts: ["will be", "is going to have", "will have", "are"], ans: 0,
+        exp: "There be 句型的将来时是 There will be 或 There is going to be，绝不能与 have 连用！",
+        tip: "避坑铁律：There be 句型里永远不能出现 have！",
+        audio: "There will be a basketball match in our school gym tomorrow afternoon."
+      },
+      {
+        id: "ext_en_8", subj: "en", tag: "真题·语法填空", levelId: "d4_en",
+        q: "【语法填空】The mobile phone ______ in China is very popular around the world.",
+        opts: ["made", "making", "make", "to make"], ans: 0,
+        exp: "手机是“被制造”的，表被动用过去分词 made（made in China）。",
+        tip: "口诀：被动用过去分词（made in China）。",
+        audio: "The mobile phone made in China is very popular around the world."
+      },
+      {
+        id: "ext_en_9", subj: "en", tag: "真题·语法填空", levelId: "d4_en",
+        q: "【语法填空】Guangzhou is one of the ______ cities in China.",
+        opts: ["biggest", "big", "bigger", "most big"], ans: 0,
+        exp: "固定结构 one of the + 形容词最高级 + 复数名词，表示“最……之一”，big 的最高级是 biggest。",
+        tip: "口诀：看见 one of the，后面秒选最高级 -est！",
+        audio: "Guangzhou is one of the biggest cities in China."
+      },
+      {
+        id: "ext_en_10", subj: "en", tag: "真题·语法填空", levelId: "d4_en",
+        q: "【语法填空】If it ______ tomorrow, we will stay at home and review our lessons.",
+        opts: ["rains", "will rain", "rained", "raining"], ans: 0,
+        exp: "If 引导条件状语从句遵循“主将从现”原则：主句用 will，从句用一般现在时，it 是三单，选 rains。",
+        tip: "口诀：if 从句“主将从现”，看见 will 后面从句绝不再选 will！",
+        audio: "If it rains tomorrow, we will stay at home."
+      },
+      {
+        id: "ext_en_11", subj: "en", tag: "真题·语法填空", levelId: "d3_en",
+        q: "【语法填空】The teacher asked us ______ loudly in the library.",
+        opts: ["not to talk", "to not talk", "don't talk", "not talking"], ans: 0,
+        exp: "固定句型 ask sb. not to do sth. 表示“要求某人不要做某事”，not 放 to 前面。",
+        tip: "口诀：tell / ask sb. not to do（not 紧挨着 to 前面）。",
+        audio: "The teacher asked us not to talk loudly in the library."
+      },
+      {
+        id: "ext_en_12", subj: "en", tag: "真题·语法填空", levelId: "d4_en",
+        q: "【语法填空】— ______ do you go to the school library?\n— Twice a week.",
+        opts: ["How often", "How long", "How soon", "How far"], ans: 0,
+        exp: "答语 Twice a week（一周两次）表示频率，提问频率用 How often。",
+        tip: "口诀：回答几次/每天用 How often；回答几天用 How long。",
+        audio: "How often do you go to the school library? Twice a week."
+      },
+      // --- 英语：阅读定位 + 补全对话拓展 (6题) ---
+      {
+        id: "ext_en_13", subj: "en", tag: "真题·阅读定位", levelId: "d2_en",
+        q: "【阅读广告】\"Part-time Job: Sunny Cafe needs a waiter on weekends (10:00 AM - 4:00 PM). Pay: 25 yuan per hour. Call Miss Lin at 8856-2310.\"\n\nHow much can a waiter earn in one hour?",
+        opts: ["25 yuan", "10 yuan", "40 yuan", "150 yuan"], ans: 0,
+        exp: "用 one hour 定位原文“Pay: 25 yuan per hour”（每小时25元），直接选 A。",
+        tip: "定位词：per hour = in one hour → 25 yuan。",
+        audio: "Pay is twenty five yuan per hour."
+      },
+      {
+        id: "ext_en_14", subj: "en", tag: "真题·阅读定位", levelId: "d2_en",
+        q: "【阅读通知】\"School Sports Day will be held on Friday, November 15th. All players must wear sports shoes and arrive at the playground before 8:15 AM.\"\n\nWhat must all players wear?",
+        opts: ["Sports shoes", "School uniforms", "Red hats", "White shirts"], ans: 0,
+        exp: "用 wear 定位第二句“must wear sports shoes”（必须穿运动鞋）。",
+        tip: "定位词：wear → sports shoes，3秒秒杀！",
+        audio: "All players must wear sports shoes."
+      },
+      {
+        id: "ext_en_15", subj: "en", tag: "真题·补全对话", levelId: "d1_en",
+        q: "— Excuse me, how can I get to the nearest subway station?\n— ______ and turn right at the second crossing.",
+        opts: ["Go straight", "Never mind", "I'll take it", "Good luck"], ans: 0,
+        exp: "对方在问路（how can I get to...），指路固定句型 Go straight and turn left/right。",
+        tip: "问路高频：Go straight（直走）、turn left/right（左/右转）。",
+        audio: "Go straight and turn right at the second crossing."
+      },
+      {
+        id: "ext_en_16", subj: "en", tag: "真题·补全对话", levelId: "d5_en",
+        q: "— I passed my driving test yesterday!\n— ______!",
+        opts: ["Congratulations", "What a pity", "Never mind", "Take it easy"], ans: 0,
+        exp: "听到别人通过考试、获奖等好消息，必回 Congratulations!（恭喜你！）",
+        tip: "口诀：好消息回 Congratulations，坏消息回 I'm sorry to hear that / What a pity。",
+        audio: "I passed my driving test yesterday! Congratulations!"
+      },
+      {
+        id: "ext_en_17", subj: "en", tag: "真题·补全对话", levelId: "d5_en",
+        q: "— Have a nice weekend!\n— ______.",
+        opts: ["The same to you", "That's all right", "My pleasure", "Here you are"], ans: 0,
+        exp: "别人祝你周末/节日愉快，回应“你也一样”用 The same to you。",
+        tip: "口诀：节日/周末祝福，统一回 The same to you。",
+        audio: "Have a nice weekend! The same to you."
+      },
+      {
+        id: "ext_en_18", subj: "en", tag: "真题·补全对话", levelId: "d5_en",
+        q: "— Can I help you, sir?\n— ______. I'll call you if I need help.",
+        opts: ["Just looking, thanks", "Yes, I'd love to", "You're welcome", "Hold on, please"], ans: 0,
+        exp: "在商店里店员问 Can I help you?，后句说“需要再叫你”，对应“我随便看看”Just looking, thanks。",
+        tip: "口诀：商店先不买 = Just looking, thanks。",
+        audio: "Can I help you, sir? Just looking, thanks."
+      },
+
+      // --- 语文：标点符号 + 句子衔接 + 字音字形 + 病句成语 + 文言虚实词 + 现代文阅读 (18题) ---
+      {
+        id: "ext_cn_1", subj: "cn", tag: "真题·标点符号", levelId: "d2_cn",
+        q: "下列句子中，标点符号使用完全正确的一项是（ ）",
+        opts: ["我不知道明天会不会下雨。", "我不知道明天会不会下雨？", "他买了苹果、香蕉、和橘子。", "“快点走，”他说：“车要开了！”"], ans: 0,
+        exp: "A项虽然有“会不会”，但整句是陈述语气（“我不知道……”），句尾必须用句号！C项顿号与“和”不能并用；D项“他说”在中间，后面用逗号不用冒号。",
+        tip: "标点 3 大必考坑：① 陈述句含疑问词用句号；② “和”前不用顿号；③ 某某说在中间用逗号。"
+      },
+      {
+        id: "ext_cn_2", subj: "cn", tag: "真题·标点符号", levelId: "d2_cn",
+        q: "下列句子中，标点符号使用正确的一项是（ ）",
+        opts: ["他大概十七八岁，长得非常精神。", "他大概十七、八岁，长得非常精神。", "你今天是复习数学？还是复习英语？", "我最喜欢读《平凡的世界》这本书！请问你读过吗。"], ans: 0,
+        exp: "相邻两个数字表约数（十七八岁、三五天）中间绝不能加顿号！C项选择疑问句只在句尾用问号，中间用逗号；D项问句末尾用问号。",
+        tip: "口诀：表约数不加顿号（十七八岁）；选择问句中间逗号、句尾问号。"
+      },
+      {
+        id: "ext_cn_3", subj: "cn", tag: "真题·句子衔接", levelId: "d5_cn",
+        q: "填入下面横线处最恰当的一句话是（ ）\n读书就像吃饭一样，不能只挑自己喜欢的口味。______，才能让我们的精神世界营养均衡。",
+        opts: ["只有广泛涉猎各类好书", "所以我们只要读小说就行", "因为吃饭比读书更重要", "哪怕一辈子不读书"], ans: 0,
+        exp: "前句强调“不能只挑喜欢的”，后句是“才能……营养均衡”，与“才”搭配且呼应前文的是“只有广泛涉猎各类好书”。",
+        tip: "衔接秒杀：看关联词呼应（只有……才……）和前后文话题一致。"
+      },
+      {
+        id: "ext_cn_4", subj: "cn", tag: "真题·句子衔接", levelId: "d5_cn",
+        q: "把下列句子组成语意连贯的一段话，排序最恰当的一项是（ ）\n① 唯有把每一件小事做到极致  ② 所谓工匠精神  ③ 才能在平凡岗位上成就不凡  ④ 绝不是一句空洞的口号",
+        opts: ["②④①③", "①③②④", "②①③④", "④②①③"], ans: 0,
+        exp: "②句引出话题“所谓工匠精神”，④句紧接否定“绝不是空洞口号”，①③用“唯有……才能……”收尾。",
+        tip: "排序口诀：先找领起句（②），再捆绑关联词（①唯有…③才能…）。"
+      },
+      {
+        id: "ext_cn_5", subj: "cn", tag: "真题·高频字音", levelId: "d1_cn",
+        q: "下列词语中，加点字读音完全正确的一项是（ ）",
+        opts: ["模（mó）型   处理（chǔ）", "模（mú）范   提供（gòng）", "角（jiǎo）色  强（qiáng）迫", "档（dǎng）案  给（gěi）予"], ans: 0,
+        exp: "A全对。B应为模(mó)范、提供(gōng)；C应为角(jué)色、强(qiǎng)迫；D应为档(dàng)案、给(jǐ)予。",
+        tip: "高频多音字：提供(gōng)、角色(jué)、强迫(qiǎng)、给予(jǐ)、档案(dàng)。"
+      },
+      {
+        id: "ext_cn_6", subj: "cn", tag: "真题·高频字形", levelId: "d1_cn",
+        q: "下列各组词语中，没有错别字的一项是（ ）",
+        opts: ["再接再厉  走投无路  金榜题名", "再接再励  走头无路  金榜提名", "默守成规  川流不息  眼花瞭乱", "一愁莫展  世外桃园  按步就班"], ans: 0,
+        exp: "A全对。注意：再接再厉（磨砺的厉）、金榜题名（题写的题）、墨守成规（墨子的墨）、一筹莫展（竹字头筹）、按部就班（部）。",
+        tip: "春考最爱考：金榜题名（不是提）、再接再厉（不是励）、墨守成规（不是默）。"
+      },
+      {
+        id: "ext_cn_7", subj: "cn", tag: "真题·成语辨析", levelId: "d1_cn",
+        q: "下列句子中，成语使用恰当的一项是（ ）",
+        opts: ["离春考还有半个月，同学们都在教室里“专心致志”地刷题。", "毕业十年后老同学重逢，大家“相敬如宾”，聊得非常开心。", "这道题太简单了，他“首当其冲”地第一个算出了答案。", "小张平时不爱学习，成绩在班里总是“名列前茅”。"], ans: 0,
+        exp: "“相敬如宾”专指夫妻之间；“首当其冲”指最先受到攻击或遭遇灾难（不是第一个冲上去）；“名列前茅”与不爱学习矛盾。",
+        tip: "必背错用成语：相敬如宾（只用于夫妻）、首当其冲（最先倒霉）。"
+      },
+      {
+        id: "ext_cn_8", subj: "cn", tag: "真题·病句辨析", levelId: "d2_cn",
+        q: "下列各句中，没有语病的一项是（ ）",
+        opts: ["深圳是一座充满创新活力的现代化城市。", "深圳的夏天是一个美丽的城市。", "全校大约有两千名左右的学生参加了运动会。", "他不但成绩优异，而且经常迟到早退。"], ans: 0,
+        exp: "B项搭配不当（夏天不是城市）；C项语意重复（“大约”与“左右”重复）；D项逻辑不当（递进词“不但…而且…”不能连一好一坏）。",
+        tip: "病句高频坑：看见“大约…左右”“超过…以上”立刻判重复语病！"
+      },
+      {
+        id: "ext_cn_9", subj: "cn", tag: "真题·文言实词", levelId: "d4_cn",
+        q: "《师说》中“古之学者必有师”里的“学者”一词，意思是（ ）",
+        opts: ["求学的人", "学问渊博的专家", "学校里的老师", "写书的作家"], ans: 0,
+        exp: "古今异义词：“学者”在古代泛指“求学的人、读书人”，不是现代的专家学者。",
+        tip: "必背古今异义：学者 = 求学的人；妻子 = 妻子和儿女；走 = 跑。"
+      },
+      {
+        id: "ext_cn_10", subj: "cn", tag: "真题·文言虚词", levelId: "d4_cn",
+        q: "《劝学》“青，取之于蓝，而青于蓝”中，连词“而”字表示的关系是（ ）",
+        opts: ["转折关系（却、但是）", "因果关系（因为）", "假设关系（如果）", "修饰关系"], ans: 0,
+        exp: "句意：靛青从蓝草中提取出来，却比蓝草颜色更深。“而”表转折，译为“却”。",
+        tip: "口诀：青于蓝（比蓝更青）前后对比，“而”表转折！"
+      },
+      {
+        id: "ext_cn_11", subj: "cn", tag: "真题·文言实词", levelId: "d4_cn",
+        q: "《陋室铭》“斯是陋室，惟吾德馨”中，“斯”和“惟”的意思分别是（ ）",
+        opts: ["这；只", "这里；思考", "因此；唯一", "于是；虽然"], ans: 0,
+        exp: "句意：这是一间简陋的屋子，只是我（住屋的人）品德高尚罢了。斯=这，惟=只。",
+        tip: "口诀：斯是陋室 = 这是简陋的屋子。"
+      },
+      {
+        id: "ext_cn_12", subj: "cn", tag: "真题·文学常识", levelId: "d3_cn",
+        q: "下列作家、作品与朝代对应完全正确的一项是（ ）",
+        opts: ["苏轼——《念奴娇·赤壁怀古》——北宋", "李白——《登高》——唐代", "鲁迅——《背影》——现代", "老舍——《雷雨》——现代"], ans: 0,
+        exp: "A全对。《登高》作者是杜甫；《背影》作者是朱自清；《雷雨》作者是曹禺（老舍写《茶馆》《骆驼祥子》）。",
+        tip: "必背现代名家：鲁迅《呐喊》、朱自清《背影》、老舍《茶馆》、曹禺《雷雨》。"
+      },
+      {
+        id: "ext_cn_13", subj: "cn", tag: "真题·现代文阅读", levelId: "d5_cn",
+        q: "【现代文阅读】短文：“真正拉开差距的，往往不是天赋，而是你在无人督促时依然愿意多做一道题的自律。每天进步 1%，16 天后的复利足以改变命运。”\n这段话最核心的观点是（ ）",
+        opts: ["日常自律与持续积累是拉开差距的关键", "天赋决定了一个人最终的成就", "只要临时抱佛脚就能改变命运", "有人督促才能取得进步"], ans: 0,
+        exp: "抓关键词“不是天赋，而是……自律”“每天进步 1%”，中心论点即自律与持续积累。",
+        tip: "现代文主旨题：盯紧“不是……而是……”后面的强调内容！"
+      },
+      {
+        id: "ext_cn_14", subj: "cn", tag: "真题·现代文阅读", levelId: "d5_cn",
+        q: "在说明文阅读中，句子“港珠澳大桥全长 55 公里，是世界上最长的跨海大桥”主要运用了什么说明方法？",
+        opts: ["列数字", "打比方", "举例子", "分类别"], ans: 0,
+        exp: "句中给出具体准确的数据“55 公里”，属于典型的“列数字”说明方法（作用：准确具体地说明了大桥的长度）。",
+        tip: "说明方法秒认：有具体数字→列数字；有“例如/比如”→举例子；有“像/仿佛”→打比方。"
+      },
+      {
+        id: "ext_cn_15", subj: "cn", tag: "真题·应用文格式", levelId: "d6_cn",
+        q: "写一张“请假条”或“借条”时，最规范的落款位置和顺序应该是（ ）",
+        opts: ["正文右下方，上一行写署名，下一行写日期", "正文左上方，先写日期再写署名", "正文正中间，只写日期不写名字", "写在标题的同一行"], ans: 0,
+        exp: "广东3+证书应用文常考格式：署名和日期必须居右下方，且“先署名、后日期”。",
+        tip: "应用文格式口诀：标题居中，称呼顶格，落款右下先名后日！"
+      },
+      {
+        id: "ext_cn_16", subj: "cn", tag: "真题·修辞辨析", levelId: "d5_cn",
+        q: "句子“飞流直下三千尺，疑是银河落九天”同时运用的修辞手法是（ ）",
+        opts: ["夸张和比喻", "拟人和排比", "反问和对偶", "借代和设问"], ans: 0,
+        exp: "“三千尺”极言瀑布之高是夸张；把瀑布比作“银河”是比喻。",
+        tip: "口诀：三千尺/白发三千丈 = 夸张；疑似银河 = 比喻。"
+      }
+    ];
+
+    EXTENDED_BANK.forEach(q => {
+      QUESTION_MAP[q.id] = { ...q, type: "choice" };
+    });
+
+    // =========================================================================
+    // 1.6 数学算法级「无限变式题生成器」（12类真题全覆盖 + 严格防撞车去重选项）
+    // =========================================================================
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // 严格确保 4 个选项互不重复，杜绝动态出题撞车 Bug
+    function makeUniqueOptions(correct, candidates) {
+      const seen = new Set([String(correct)]);
+      const opts = [String(correct)];
+      for (let i = 0; i < candidates.length && opts.length < 4; i++) {
+        const s = String(candidates[i]);
+        if (!seen.has(s)) {
+          seen.add(s);
+          opts.push(s);
+        }
+      }
+      let pad = 1;
+      while (opts.length < 4) {
+        const fallback = isNaN(Number(correct)) ? `${correct} (干扰${pad})` : String(Number(correct) + pad * 2 + 1);
+        if (!seen.has(fallback)) {
+          seen.add(fallback);
+          opts.push(fallback);
+        }
+        pad++;
+      }
+      return opts;
+    }
+
+    function genMathQuestionByTopic(topic) {
+      const uid = "dyn_m_" + topic + "_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+      // Topic 1: 集合交/并/补 + 充要条件 + 一元二次不等式 + 绝对值不等式
+      if (topic === 1) {
+        const r = Math.random();
+        if (r < 0.28) {
+          const base = randInt(1, 3);
+          const A = [base, base + 1, base + 2, base + 3];
+          const B = [base + 2, base + 3, base + 4];
+          return {
+            id: uid, type: "choice", subj: "math", tag: "变式·集合交集", levelId: "d1_math",
+            q: `已知集合 A = {${A.join(", ")}}，集合 B = {${B.join(", ")}}，则 A ∩ B = （ ）`,
+            opts: makeUniqueOptions(`{${base + 2}, ${base + 3}}`, [`{${A.join(", ")}, ${base + 4}}`, `{${base}, ${base + 1}}`, `{${base + 4}}`]),
+            ans: 0,
+            exp: `交集 ∩ 取两个集合共同拥有的元素，A 和 B 都包含 ${base + 2} 和 ${base + 3}。`,
+            tip: "口诀：∩ 取公共元素，∪ 全部合并。"
+          };
+        }
+        if (r < 0.55) {
+          const k = randInt(2, 6);
+          const isLess = Math.random() < 0.55;
+          const ansStr = isLess ? `{x | -${k} < x < ${k}}` : `{x | x < -${k} 或 x > ${k}}`;
+          const w1 = isLess ? `{x | x < -${k} 或 x > ${k}}` : `{x | -${k} < x < ${k}}`;
+          return {
+            id: uid, type: "choice", subj: "math", tag: "变式·绝对值不等式", levelId: "d1_math",
+            q: `绝对值不等式 |x| ${isLess ? "<" : ">"} ${k} 的解集是（ ）`,
+            opts: makeUniqueOptions(ansStr, [w1, `{x | x < ${k}}`, `{x | 0 < x < ${k}}`]),
+            ans: 0,
+            exp: `绝对值不等式口诀：|x| < a 取中间（-a < x < a）；|x| > a 取两边（x < -a 或 x > a）。`,
+            tip: "口诀：小于取中间，大于取两边！"
+          };
+        }
+        const r1 = randInt(-3, 2);
+        const r2 = r1 + randInt(2, 4);
+        const isLess = Math.random() < 0.55;
+        const b = -(r1 + r2);
+        const c = r1 * r2;
+        const bStr = b === 0 ? "" : (b > 0 ? ` + ${b === 1 ? "" : b}x` : ` - ${b === -1 ? "" : -b}x`);
+        const cStr = c === 0 ? "" : (c > 0 ? ` + ${c}` : ` - ${-c}`);
+        const sign = isLess ? "<" : ">";
+        const ansStr = isLess ? `{x | ${r1} < x < ${r2}}` : `{x | x < ${r1} 或 x > ${r2}}`;
+        const wrong1 = isLess ? `{x | x < ${r1} 或 x > ${r2}}` : `{x | ${r1} < x < ${r2}}`;
+        return {
+          id: uid, type: "choice", subj: "math", tag: "变式·一元二次不等式", levelId: "d1_math",
+          q: `不等式 x²${bStr}${cStr} ${sign} 0 的解集是（ ）`,
+          opts: makeUniqueOptions(ansStr, [wrong1, `{x | ${-r2} < x < ${-r1}}`, `{x | ${r1} ≤ x ≤ ${r2}}`]),
+          ans: 0,
+          exp: `因式分解得 (x ${r1 >= 0 ? "- " + r1 : "+ " + (-r1)})(x ${r2 >= 0 ? "- " + r2 : "+ " + (-r2)}) ${sign} 0，两根为 ${r1} 和 ${r2}。开口向上，${isLess ? "小于 0 取中间" : "大于 0 取两边"}，故解集为 ${ansStr}。`,
+          tip: "口诀：a>0 时，大于取两边，小于取中间！"
+        };
+      }
+      // Topic 2: 指数与对数运算（含同底对数相加）
+      if (topic === 2) {
+        if (Math.random() < 0.42) {
+          const pairs = [[6, 2, 3], [10, 2, 5], [12, 3, 4], [15, 3, 5]];
+          const [base, m, n] = pairs[randInt(0, pairs.length - 1)];
+          return {
+            id: uid, type: "choice", subj: "math", tag: "变式·对数运算法则", levelId: "d2_math",
+            q: `计算 log_${base}(${m}) + log_${base}(${n}) 的值等于（ ）`,
+            opts: makeUniqueOptions("1", ["0", `${m + n}`, `${base}`]),
+            ans: 0,
+            exp: `同底对数相加等于真数相乘：log_${base}(${m}) + log_${base}(${n}) = log_${base}(${m}×${n}) = log_${base}(${base}) = 1。`,
+            tip: "口诀：同底对数加变乘，logₐa = 1！"
+          };
+        }
+        const bases = [2, 3, 5];
+        const a = bases[randInt(0, 2)];
+        const n = randInt(2, 3);
+        const val = Math.pow(a, n);
+        const zeroBase = randInt(3, 9);
+        const addZero = Math.random() < 0.6;
+        const ansVal = addZero ? n + 1 : n - 1;
+        return {
+          id: uid, type: "choice", subj: "math", tag: "变式·指对数运算", levelId: "d2_math",
+          q: `计算 log_${a}(${val}) ${addZero ? "+" : "-"} ${zeroBase}⁰ 的值等于（ ）`,
+          opts: makeUniqueOptions(ansVal, [ansVal + 1, ansVal - 1, ansVal + 3, 0]),
+          ans: 0,
+          exp: `因为 ${a}^${n} = ${val}，所以 log_${a}(${val}) = ${n}；任何非零数的 0 次方等于 1，即 ${zeroBase}⁰ = 1，故 ${n} ${addZero ? "+" : "-"} 1 = ${ansVal}。`,
+          tip: "口诀：logₐ(aⁿ)=n，任何非零数的 0 次方都等于 1。"
+        };
+      }
+      // Topic 3: 等差数列(an / Sn / 等差中项) + 等比数列
+      if (topic === 3) {
+        const r = Math.random();
+        if (r < 0.55) {
+          const a1 = randInt(1, 5);
+          const d = randInt(2, 4);
+          const n = randInt(4, 5);
+          const an = a1 + (n - 1) * d;
+          const sn = (n * (a1 + an)) / 2;
+          const askSum = Math.random() < 0.6;
+          const ansVal = askSum ? sn : an;
+          return {
+            id: uid, type: "choice", subj: "math", tag: "变式·等差数列", levelId: "d3_math",
+            q: `在等差数列中，已知首项 a₁ = ${a1}，公差 d = ${d}，则${askSum ? `前 ${n} 项和 S_${n}` : `第 ${n} 项 a_${n}`} = （ ）`,
+            opts: makeUniqueOptions(ansVal, [askSum ? an : sn, ansVal + d, ansVal - d, ansVal + 2]),
+            ans: 0,
+            exp: `前 ${n} 项依次为：${Array.from({ length: n }, (_, i) => a1 + i * d).join(", ")}。${askSum ? `全部相加得 S_${n} = ${sn}（千万别错选成第 ${n} 项 ${an}！）` : `第 ${n} 项 a_${n} = ${a1} + ${n - 1}×${d} = ${an}。`}`,
+            tip: "做数列题第一件事：圈出问的是第 n 项 aₙ 还是前 n 项和 Sₙ！"
+          };
+        }
+        if (r < 0.78) {
+          const a = randInt(2, 10);
+          const diff = randInt(2, 6) * 2;
+          const b = a + diff;
+          const mid = (a + b) / 2;
+          return {
+            id: uid, type: "choice", subj: "math", tag: "变式·等差中项", levelId: "d3_math",
+            q: `已知 ${a}，x，${b} 三个数成等差数列，则 x = （ ）`,
+            opts: makeUniqueOptions(mid, [mid + 1, mid - 1, a + b, mid + 2]),
+            ans: 0,
+            exp: `由等差中项公式 2x = a + b，得 2x = ${a} + ${b} = ${a + b}，所以 x = ${mid}。`,
+            tip: "口诀：等差中项就是两边相加除以 2。"
+          };
+        }
+        const a1 = randInt(1, 3);
+        const q = randInt(2, 3);
+        const a3 = a1 * q * q;
+        return {
+          id: uid, type: "choice", subj: "math", tag: "变式·等比数列", levelId: "d3_math",
+          q: `在等比数列中，已知首项 a₁ = ${a1}，公比 q = ${q}，则第 3 项 a₃ = （ ）`,
+          opts: makeUniqueOptions(a3, [a1 * q, a3 * q, a1 + 2 * q, a3 + 3]),
+          ans: 0,
+          exp: `等比数列后一项是前一项乘公比 q：a₁ = ${a1}，a₂ = ${a1 * q}，a₃ = ${a3}。`,
+          tip: "口诀：等比就是连着乘 q，a₃ = a₁ · q²。"
+        };
+      }
+      // Topic 4: 函数定义域 + 分段函数求值
+      if (topic === 4) {
+        if (Math.random() < 0.45) {
+          const a = randInt(2, 4), b = randInt(1, 5);
+          const xVal = randInt(1, 3);
+          const askNeg = Math.random() < 0.5;
+          const inputX = askNeg ? -xVal : xVal;
+          const ansVal = askNeg ? inputX * inputX + 1 : a * inputX + b;
+          return {
+            id: uid, type: "choice", subj: "math", tag: "变式·分段函数求值", levelId: "d4_math",
+            q: `已知分段函数 f(x) = { ${a}x + ${b} (x ≥ 0)； x² + 1 (x < 0) }，则 f(${inputX}) = （ ）`,
+            opts: makeUniqueOptions(ansVal, [askNeg ? a * inputX + b : inputX * inputX + 1, ansVal + 2, ansVal - 1, 0]),
+            ans: 0,
+            exp: `因为 x = ${inputX} ${askNeg ? "< 0，代入下段 x² + 1" : "≥ 0，代入上段 " + a + "x + " + b}，算得 f(${inputX}) = ${ansVal}。`,
+            tip: "口诀：分段函数先看 x 的范围，再选对应表达式代入！"
+          };
+        }
+        const k = randInt(1, 6);
+        const inDenom = Math.random() < 0.5;
+        return {
+          id: uid, type: "choice", subj: "math", tag: "变式·函数定义域", levelId: "d4_math",
+          q: `函数 f(x) = ${inDenom ? `1 / √(x - ${k})` : `√(x - ${k})`} 的定义域是（ ）`,
+          opts: makeUniqueOptions(
+            inDenom ? `(${k}, +∞)` : `[${k}, +∞)`,
+            inDenom ? [`[${k}, +∞)`, `(-∞, ${k})`, `{x | x ≠ ${k}}`] : [`(${k}, +∞)`, `(-∞, ${k}]`, `{x | x ≠ ${k}}`]
+          ),
+          ans: 0,
+          exp: inDenom
+            ? `根号内需 ≥ 0 且分母 ≠ 0，合并得 x - ${k} > 0，即 (${k}, +∞)。`
+            : `根号在分子上，只需 x - ${k} ≥ 0，即 [${k}, +∞)。`,
+          tip: "口诀：根号在分母用小括号 ( )，在分子用中括号 [ ]。"
+        };
+      }
+      // Topic 5: 三角函数象限 + 特殊角计算
+      if (topic === 5) {
+        if (Math.random() < 0.38) {
+          const items = [
+            { q: "计算 2sin30° + tan45° 的值等于（ ）", ans: "2", wr: ["1", "√3", "3/2"], exp: "sin30° = 1/2，tan45° = 1，故 2×(1/2) + 1 = 2。" },
+            { q: "计算 cos60° + sin²30° + cos²30° 的值等于（ ）", ans: "3/2", wr: ["1", "2", "1/2"], exp: "cos60° = 1/2，且 sin²30° + cos²30° = 1，故 1/2 + 1 = 3/2。" }
+          ];
+          const pick = items[randInt(0, items.length - 1)];
+          return {
+            id: uid, type: "choice", subj: "math", tag: "变式·特殊角三角函数", levelId: "d5_math",
+            q: pick.q, opts: makeUniqueOptions(pick.ans, pick.wr), ans: 0, exp: pick.exp,
+            tip: "必背：sin30° = cos60° = 1/2，tan45° = 1，sin²α + cos²α = 1。"
+          };
+        }
+        const quad = randInt(2, 4);
+        if (quad === 2) {
+          return {
+            id: uid, type: "choice", subj: "math", tag: "变式·三角函数", levelId: "d5_math",
+            q: `已知 α 是第二象限角，且 sinα = 4/5，则 cosα = （ ）`,
+            opts: ["-3/5", "3/5", "-4/3", "4/3"], ans: 0,
+            exp: "由 sin²α + cos²α = 1 得 |cosα| = 3/5；第二象限只有 sin 为正，故 cosα = -3/5。",
+            tip: "口诀：一全正，二正弦，三正切，四余弦。"
+          };
+        }
+        if (quad === 4) {
+          return {
+            id: uid, type: "choice", subj: "math", tag: "变式·三角函数", levelId: "d5_math",
+            q: `已知 α 是第四象限角，且 cosα = 3/5，则 sinα = （ ）`,
+            opts: ["-4/5", "4/5", "-3/4", "3/4"], ans: 0,
+            exp: "由 sin²α + cos²α = 1 得 |sinα| = 4/5；第四象限只有 cos 为正，故 sinα = -4/5。",
+            tip: "口诀：四余弦（第四象限只有 cos 正，sin 为负）。"
+          };
+        }
+        return {
+          id: uid, type: "choice", subj: "math", tag: "变式·三角函数", levelId: "d5_math",
+          q: `已知 α 是第三象限角，且 sinα = -3/5，则 cosα = （ ）`,
+          opts: ["-4/5", "4/5", "-3/4", "3/4"], ans: 0,
+          exp: "第三象限只有 tan 为正，sin 和 cos 都是负的，故 cosα = -4/5。",
+          tip: "口诀：三正切（第三象限 sin、cos 全负）。"
+        };
+      }
+      // Topic 6: 平面向量(数量积/平行) + 点到直线距离 + 圆方程
+      if (topic === 6) {
+        const r = Math.random();
+        if (r < 0.35) {
+          const x1 = randInt(1, 4), y1 = randInt(-3, 3);
+          const x2 = randInt(-2, 4), y2 = randInt(1, 4);
+          const dot = x1 * x2 + y1 * y2;
+          return {
+            id: uid, type: "choice", subj: "math", tag: "变式·平面向量", levelId: "d6_math",
+            q: `已知向量 a = (${x1}, ${y1})，向量 b = (${x2}, ${y2})，则数量积 a · b = （ ）`,
+            opts: makeUniqueOptions(dot, [dot + 2, dot - 3, x1 * y2 + x2 * y1, `(${x1 * x2}, ${y1 * y2})`]),
+            ans: 0,
+            exp: `数量积公式：x₁x₂ + y₁y₂ = ${x1}×(${x2}) + (${y1})×${y2} = ${dot}。`,
+            tip: "口诀：横乘横 + 纵乘纵，结果是一个数字。"
+          };
+        }
+        if (r < 0.68) {
+          // 经典 3x + 4y + C = 0 点到直线距离（分母 √(3²+4²) = 5，绝佳考场送分）
+          const x0 = randInt(1, 3), y0 = randInt(0, 2);
+          const targetNum = randInt(1, 3) * 5;
+          const C = targetNum - (3 * x0 + 4 * y0);
+          const cStr = C === 0 ? "" : (C > 0 ? ` + ${C}` : ` - ${-C}`);
+          const dist = targetNum / 5;
+          return {
+            id: uid, type: "choice", subj: "math", tag: "变式·点到直线距离", levelId: "d6_math",
+            q: `点 P(${x0}, ${y0}) 到直线 3x + 4y${cStr} = 0 的距离 d = （ ）`,
+            opts: makeUniqueOptions(dist, [dist + 1, dist * 2, targetNum, dist + 2]),
+            ans: 0,
+            exp: `套公式 d = |Ax₀+By₀+C| / √(A²+B²) = |3×${x0} + 4×${y0}${cStr}| / √(3²+4²) = ${targetNum} / 5 = ${dist}。`,
+            tip: "口诀：看到 3x+4y，分母直接写 5，把点坐标代进分子取绝对值！"
+          };
+        }
+        const a = randInt(1, 5), b = randInt(1, 5), rad = randInt(2, 6);
+        return {
+          id: uid, type: "choice", subj: "math", tag: "变式·圆的方程", levelId: "d6_math",
+          q: `圆 (x - ${a})² + (y + ${b})² = ${rad * rad} 的圆心坐标和半径分别是（ ）`,
+          opts: makeUniqueOptions(`(${a}, -${b})，半径 ${rad}`, [`(-${a}, ${b})，半径 ${rad}`, `(${a}, -${b})，半径 ${rad * rad}`, `(-${a}, -${b})，半径 ${rad}`]),
+          ans: 0,
+          exp: `圆心符号与括号内相反为 (${a}, -${b})；半径 r = √${rad * rad} = ${rad}。`,
+          tip: "口诀：圆心看反号，半径要开方！"
+        };
+      }
+      // Topic 7: 概率古典概型 + 平均数与方差
+      if (Math.random() < 0.4) {
+        const m = randInt(4, 10);
+        const step = randInt(1, 3);
+        const arr = [m - step, m, m + step];
+        const variance = Number(((2 * step * step) / 3).toFixed(2));
+        const varStr = step === 3 ? "6" : (step === 1 ? "2/3" : "8/3");
+        return {
+          id: uid, type: "choice", subj: "math", tag: "变式·统计平均数", levelId: "d7_math",
+          q: `已知一组数据为 ${arr[0]}, ${arr[1]}, ${arr[2]}，则这组数据的平均数 x̄ = （ ）`,
+          opts: makeUniqueOptions(m, [m + 1, m - 1, m + step, arr[0] + arr[2]]),
+          ans: 0,
+          exp: `平均数 x̄ = (${arr.join(" + ")}) / 3 = ${m * 3} / 3 = ${m}（对称数列的平均数就是中间数，方差为 ${varStr}）。`,
+          tip: "口诀：平均数 = 总和 ÷ 个数。"
+        };
+      }
+      const red = randInt(2, 5);
+      const black = randInt(3, 6);
+      const total = red + black;
+      const gcd = (x, y) => (y === 0 ? x : gcd(y, x % y));
+      const g = gcd(red, total);
+      const ansFrac = `${red / g}/${total / g}`;
+      return {
+        id: uid, type: "choice", subj: "math", tag: "变式·古典概型", levelId: "d7_math",
+        q: `一个袋子里有 ${red} 个红球和 ${black} 个黑球，随机摸出 1 个球，摸到红球的概率是（ ）`,
+        opts: makeUniqueOptions(ansFrac, [`${red}/${black}`, `${black / gcd(black, total)}/${total / gcd(black, total)}`, `1/${total}`, `1/2`]),
+        ans: 0,
+        exp: `总球数 = ${red} + ${black} = ${total}，红球 ${red} 个，概率 P = ${red}/${total} = ${ansFrac}。`,
+        tip: "口诀：符合条件的个数 ÷ 总个数，记得约分。"
+      };
+    }
+
+    function generateMathDrill(day, count) {
+      const list = [];
+      for (let i = 0; i < count; i++) {
+        const topic = day <= 7 ? day : ((i % 7) + 1);
+        list.push(genMathQuestionByTopic(topic));
+      }
+      return list;
+    }
+
+    // 智能防重抽题引擎：永远优先抽取孩子从未做过的新题，彻底杜绝背答案！
+    function pickFreshQuestions(pool, count) {
+      const seen = (state && state.seenQuestions) || {};
+      const unseen = shuffle(pool.filter(q => !seen[q.id]));
+      const seenList = shuffle(pool.filter(q => seen[q.id]));
+      return unseen.concat(seenList).slice(0, count);
+    }
+
+    // =========================================================================
+    // 1.65 语英高频交互式填空题库（Day 1 - Day 7 听写/默写特训）
+    // =========================================================================
+    const FILL_DRILLS = [
+      // Day 1
+      { id: "fill_d1_e1", day: 1, subj: "en", type: "fill", tag: "英语·对话填空", levelId: "d1_en", q: "— I'm sorry I'm late.\n— ______ mind.（没关系，填入1个英文词）", answer: "Never", accept: ["never", "never mind"], exp: "回应道歉固定用 Never mind（没关系）。", tip: "口诀：Sorry 配 Never mind。", audio: "Never mind." },
+      { id: "fill_d1_e2", day: 1, subj: "en", type: "fill", tag: "英语·对话填空", levelId: "d1_en", q: "— Thank you very much!\n— You're ______.（不客气，填入1个英文词）", answer: "welcome", accept: ["welcome"], exp: "回应感谢最常用 You're welcome。", tip: "拼写注意：w-e-l-c-o-m-e。", audio: "You're welcome." },
+      { id: "fill_d1_c1", day: 1, subj: "cn", type: "fill", tag: "语文·易错字填空", levelId: "d1_cn", q: "写出正确汉字：迫不______待（急迫得来不及等待）", answer: "及", accept: ["及", "迫不及待"], exp: "“迫不及待”是“来不及”的“及”，不是“急”。", tip: "口诀：来不及 = 迫不及待。" },
+      { id: "fill_d1_c2", day: 1, subj: "cn", type: "fill", tag: "语文·易错字填空", levelId: "d1_cn", q: "写出正确汉字：谈笑风______（谈话有说有笑，兴致很高）", answer: "生", accept: ["生", "谈笑风生"], exp: "“谈笑风生”指风趣横生，是“生”不是“声”。", tip: "口诀：风趣横生 = 谈笑风生。" },
+      // Day 2
+      { id: "fill_d2_e1", day: 2, subj: "en", type: "fill", tag: "英语·阅读高频词", levelId: "d2_en", q: "博物馆通知：“free for students under 18”，其中表示“免费”的英文词是 ______。", answer: "free", accept: ["free"], exp: "free 在广告和通知阅读中常考“免费的”，看到直接对应 0 yuan。", tip: "定位高频词：free = 免费。", audio: "free for students under eighteen." },
+      { id: "fill_d2_e2", day: 2, subj: "en", type: "fill", tag: "英语·阅读高频词", levelId: "d2_en", q: "通知：“It is ______ on Mondays.”（每周一闭馆，填入表示关闭的英文词）", answer: "closed", accept: ["closed"], exp: "be closed 表示“关门、闭馆”，是通知类阅读最高频定位词。", tip: "拼写：c-l-o-s-e-d。", audio: "It is closed on Mondays." },
+      { id: "fill_d2_c1", day: 2, subj: "cn", type: "fill", tag: "语文·易错字填空", levelId: "d2_cn", q: "写出正确汉字：再接再______（比喻继续努力，再加一把劲）", answer: "厉", accept: ["厉", "再接再厉"], exp: "“厉”通“砺”（磨砺），不是鼓励的“励”。", tip: "春考高频：再接再厉（厂字头厉）。" },
+      { id: "fill_d2_c2", day: 2, subj: "cn", type: "fill", tag: "语文·易错字填空", levelId: "d2_cn", q: "写出正确汉字：金榜______名（科举得中或考试考上理想院校）", answer: "题", accept: ["题", "金榜题名"], exp: "“题名”指把名字题写在金榜上，不是“提”。", tip: "口诀：题写名字 = 金榜题名。" },
+      // Day 3
+      { id: "fill_d3_e1", day: 3, subj: "en", type: "fill", tag: "英语·固定搭配", levelId: "d3_en", q: "She is very good ______ playing the piano.（擅长弹钢琴，填1个介词）", answer: "at", accept: ["at"], exp: "be good at doing sth. 表示“擅长做某事”。", tip: "口诀：擅长配 at。", audio: "She is very good at playing the piano." },
+      { id: "fill_d3_e2", day: 3, subj: "en", type: "fill", tag: "英语·固定搭配", levelId: "d3_en", q: "My brother is interested ______ science.（对科学感兴趣，填1个介词）", answer: "in", accept: ["in"], exp: "be interested in 表示“对……感兴趣”。", tip: "口诀：感兴趣配 in。", audio: "My brother is interested in science." },
+      { id: "fill_d3_c1", day: 3, subj: "cn", type: "fill", tag: "语文·名句默写", levelId: "d3_cn", q: "名句默写：天生我______必有用，千金散尽还复来。（填1个字）", answer: "材", accept: ["材"], exp: "李白《将进酒》中“天生我材必有用”是木字旁的“材”。", tip: "口诀：栋梁之材，木字旁。" },
+      { id: "fill_d3_c2", day: 3, subj: "cn", type: "fill", tag: "语文·名句默写", levelId: "d3_cn", q: "名句默写：采菊东______下，悠然见南山。（填1个字）", answer: "篱", accept: ["篱"], exp: "陶渊明《饮酒》中“东篱”指东边竹篱笆，是竹字头的“篱”。", tip: "口诀：竹子编的篱笆，竹字头。" },
+      // Day 4
+      { id: "fill_d4_e1", day: 4, subj: "en", type: "fill", tag: "英语·时态填空", levelId: "d4_en", q: "He ______ lived in Guangzhou since 2020.（填 has 或 have）", answer: "has", accept: ["has"], exp: "since 2020 配现在完成时，主语 He 是第三人称单数，用 has。", tip: "口诀：看见 since，三单用 has。", audio: "He has lived in Guangzhou since twenty twenty." },
+      { id: "fill_d4_e2", day: 4, subj: "en", type: "fill", tag: "英语·连词填空", levelId: "d4_en", q: "______ it was raining, they arrived on time.（尽管下雨，填1个英文连词）", answer: "Although", accept: ["although", "though"], exp: "表转折让步“尽管”用 Although（绝不和 but 连用）。", tip: "拼写：A-l-t-h-o-u-g-h。", audio: "Although it was raining, they arrived on time." },
+      { id: "fill_d4_c1", day: 4, subj: "cn", type: "fill", tag: "语文·文言实词", levelId: "d4_cn", q: "《劝学》中“学不可以已”的“已”字，意思是______。（填2个字）", answer: "停止", accept: ["停止"], exp: "“学不可以已”意为学习是不可以停止的。", tip: "口诀：死而后已 = 停止。" },
+      { id: "fill_d4_c2", day: 4, subj: "cn", type: "fill", tag: "语文·文言实词", levelId: "d4_cn", q: "《劝学》中“善假于物也”的“假”字，意思是______。（填2个字）", answer: "借助", accept: ["借助", "利用"], exp: "“善假于物”意为善于借助外物。", tip: "口诀：狐假虎威 = 借助。" },
+      // Day 5
+      { id: "fill_d5_e1", day: 5, subj: "en", type: "fill", tag: "英语·电话用语", levelId: "d5_en", q: "— May I speak to Tom?\n— ______ is Tom speaking.（我就是，填1个英文词）", answer: "This", accept: ["this"], exp: "英语电话用语介绍自己必须用 This is ... speaking，不用 I am。", tip: "口诀：打电话不说 I am，用 This is。", audio: "This is Tom speaking." },
+      { id: "fill_d5_e2", day: 5, subj: "en", type: "fill", tag: "英语·购物用语", levelId: "d5_en", q: "— OK, I'll ______ it.（我买了，填1个英文动词）", answer: "take", accept: ["take"], exp: "购物决定买下固定说 I'll take it。", tip: "口诀：买单说 take，不说 buy。", audio: "OK, I'll take it." },
+      { id: "fill_d5_c1", day: 5, subj: "cn", type: "fill", tag: "语文·阅读套路", levelId: "d5_cn", q: "现代文阅读中，位于文章中间、连接上文与下文的段落作用必写4个字：承上______。", answer: "启下", accept: ["启下", "承上启下"], exp: "过渡段的核心结构作用就是“承上启下”。", tip: "踩分金句：承上启下。" },
+      { id: "fill_d5_c2", day: 5, subj: "cn", type: "fill", tag: "语文·修辞辨析", levelId: "d5_cn", q: "“油蛉在这里低唱，蟋蟀们在这里弹琴”运用的修辞手法是______。（填2个字）", answer: "拟人", accept: ["拟人"], exp: "把昆虫赋予人的“低唱”“弹琴”动作，是拟人。", tip: "口诀：把物当人写 = 拟人。" },
+      // Day 6
+      { id: "fill_d6_e1", day: 6, subj: "en", type: "fill", tag: "英语·书信模板", levelId: "d6_en", q: "书信结尾万能句：I am looking forward to your early ______.（回复，填1个词）", answer: "reply", accept: ["reply"], exp: "I am looking forward to your early reply.（期待您的早日回复）。", tip: "拼写：r-e-p-l-y。", audio: "I am looking forward to your early reply." },
+      { id: "fill_d6_e2", day: 6, subj: "en", type: "fill", tag: "英语·书信模板", levelId: "d6_en", q: "书信开头万能句：I am ______ to tell you something about...（正在写信，填1个词）", answer: "writing", accept: ["writing"], exp: "write 去掉 e 加 ing 变成 writing。", tip: "注意：writing 只有一个 t！", audio: "I am writing to tell you something about it." },
+      { id: "fill_d6_c1", day: 6, subj: "cn", type: "fill", tag: "语文·作文结构", levelId: "d6_cn", q: "考场最稳拿 45+ 的议论文黄金结构叫：五段______式。（填2个字）", answer: "三分", accept: ["三分", "五段三分", "五段三分式"], exp: "五段三分式：开头亮观点 + 3个分论点段 + 结尾升华。", tip: "口诀：五段三分字够数。" },
+      { id: "fill_d6_c2", day: 6, subj: "cn", type: "fill", tag: "语文·易错字填空", levelId: "d6_cn", q: "写出正确汉字：不可思______（原有神秘奥妙的意思，现指无法想象）", answer: "议", accept: ["议", "不可思议"], exp: "“不可思议”是议论的“议”，不是意思的“意”。", tip: "口诀：思索议论 = 不可思议。" },
+      // Day 7
+      { id: "fill_d7_e1", day: 7, subj: "en", type: "fill", tag: "英语·通知模板", levelId: "d7_en", q: "通知万能句：All students are welcome to take ______ in it.（参加，填1个词）", answer: "part", accept: ["part"], exp: "固定搭配 take part in 表示“参加活动”。", tip: "背熟：take part in。", audio: "All students are welcome to take part in it." },
+      { id: "fill_d7_e2", day: 7, subj: "en", type: "fill", tag: "英语·通知模板", levelId: "d7_en", q: "通知万能句：Please remember to arrive ______ time.（准时，填1个介词）", answer: "on", accept: ["on"], exp: "固定搭配 on time 表示“准时”。", tip: "口诀：准时 on time。", audio: "Please remember to arrive on time." },
+      { id: "fill_d7_c1", day: 7, subj: "cn", type: "fill", tag: "语文·名句默写", levelId: "d7_cn", q: "名句默写：但愿人长久，千里共______娟。（填1个字）", answer: "婵", accept: ["婵", "婵娟"], exp: "苏轼《水调歌头》“千里共婵娟”是女字旁的“婵”，指明月。", tip: "口诀：婵娟指月女字旁。" },
+      { id: "fill_d7_c2", day: 7, subj: "cn", type: "fill", tag: "语文·易错字填空", levelId: "d7_cn", q: "写出正确汉字：一______莫展（一点计策也施展不出）", answer: "筹", accept: ["筹", "一筹莫展"], exp: "“筹”指计策、办法，是竹字头的“筹”，不是发愁的“愁”。", tip: "口诀：竹筹算计 = 一筹莫展。" }
+    ];
+
+    FILL_DRILLS.forEach(q => {
+      QUESTION_MAP[q.id] = q;
+    });
+
+    // =========================================================================
+    // 1.7 内置限时阶段测验配置（Day 3 / Day 7 / Day 10 / Day 12 / Day 15）
+    // =========================================================================
+    const SCHEDULED_EXAMS = {
+      3: {
+        id: "exam_d3", day: 3, title: "🏆 阶段验收小测①（前3天综合）", mins: 20, count: 10,
+        desc: "严格验收 Day 1—Day 3 核心考点（不等式/指对数/数列/英语对话阅读/语文字形成语病句），限时 20 分钟，交卷自动判分与估分！"
+      },
+      7: {
+        id: "exam_d7", day: 7, title: "🏆 第一阶段结业大测（全科 15 题）", mins: 30, count: 15,
+        desc: "覆盖第一阶段全部 7 天核心提分点，检验是否具备冲刺 300+ 的基础实力，所有错题自动收入回炉本！"
+      },
+      10: {
+        id: "exam_d10", day: 10, title: "🏆 全真冲刺模拟测验①（15题）", mins: 30, count: 15,
+        desc: "跨学科混合出题 + 动态数学变式，模拟真实考场节奏，检测套卷刷题阶段提分效果。"
+      },
+      12: {
+        id: "exam_d12", day: 12, title: "🏆 全真冲刺模拟测验②（15题）", mins: 30, count: 15,
+        desc: "考前倒数第 5 天核心验收，重点筛查顽固盲区与审题粗心失分。"
+      },
+      15: {
+        id: "exam_d15", day: 15, title: "🏆 考前定心保温测验（12题）", mins: 20, count: 12,
+        desc: "考前稳心态专用！精选高频必拿送分题，帮你把做题手感调整到巅峰状态。"
+      }
+    };
+
+    function buildExamQuestions(examCfg) {
+      const qs = [];
+      if (examCfg.day === 3) {
+        // 4道全新动态数学（覆盖D1-D3） + 3道英语（优先扩展新题） + 3道语文（优先扩展新题）
+        qs.push(genMathQuestionByTopic(1), genMathQuestionByTopic(2), genMathQuestionByTopic(3), genMathQuestionByTopic(3));
+        const enPool = EXTENDED_BANK.filter(q => q.subj === "en").concat(LEVELS.filter(l => l.day >= 1 && l.day <= 3 && l.subj === "en").flatMap(l => l.questions.map(q => QUESTION_MAP[q.id])));
+        const cnPool = EXTENDED_BANK.filter(q => q.subj === "cn").concat(LEVELS.filter(l => l.day >= 1 && l.day <= 3 && l.subj === "cn").flatMap(l => l.questions.map(q => QUESTION_MAP[q.id])));
+        qs.push(...pickFreshQuestions(enPool, 3), ...pickFreshQuestions(cnPool, 3));
+        return qs;
+      }
+      const mathCnt = Math.round(examCfg.count * 0.4);
+      const enCnt = Math.round(examCfg.count * 0.3);
+      const cnCnt = examCfg.count - mathCnt - enCnt;
+      for (let i = 0; i < mathCnt; i++) qs.push(genMathQuestionByTopic((i % 7) + 1));
+      const enAll = EXTENDED_BANK.filter(q => q.subj === "en").concat(LEVELS.filter(l => l.day >= 1 && l.subj === "en").flatMap(l => l.questions.map(q => QUESTION_MAP[q.id])));
+      const cnAll = EXTENDED_BANK.filter(q => q.subj === "cn").concat(LEVELS.filter(l => l.day >= 1 && l.subj === "cn").flatMap(l => l.questions.map(q => QUESTION_MAP[q.id])));
+      qs.push(...pickFreshQuestions(enAll, enCnt), ...pickFreshQuestions(cnAll, cnCnt));
+      return qs;
+    }
+
+    // =========================================================================
+    // 2. 本地状态持久化（100% 兼容旧版 STORAGE_KEY）
     // =========================================================================
     const STORAGE_KEY = "gd3_brain_sprint_v2";
     function defaultState() {
       return {
-        selectedDay: 1,
+        selectedDay: 0,
         xp: 0,
+        coins: 20,
+        tickets: 1,
+        soundOn: true,
+        mecha: { head: 0, core: 0, wings: 0, armor: 0, weapon: 0, legs: 0 },
+        vouchers: [],
         streak: 0,
         maxStreak: 0,
         totalAnswered: 0,
         totalCorrect: 0,
-        completedLevels: {}, // { d1_math: { accuracy: 100 } }
-        mistakes: {},        // { q_id: { qId, wrongCount, streakCorrect: 0|1|2 } }
-        dayChecks: {}        // { d8_0: true }
+        totalStudySeconds: 0,
+        dailyStudySeconds: {}, // { "2026-12-24": 1200 }
+        completedLevels: {},   // { d1_math: { accuracy: 100 } }
+        drillsCompleted: {},   // { "d1_warmup": true, "d1_math_drill": 1, "d1_en_fill": true, "d1_cn_fill": true, "d1_daily_test": 90 }
+        examRecords: {},       // { exam_d3: { score: 80, est450: 320, date: "...", wrongCount: 2 } }
+        mistakes: {},          // { q_id: { qId, wrongCount, streakCorrect: 0|1|2, nextReviewDay: 2 } }
+        seenQuestions: {},     // 已做过的题目 ID 集合（用于智能防重优先推新题）
+        subjStats: { math: { a: 0, c: 0 }, en: { a: 0, c: 0 }, cn: { a: 0, c: 0 } },
+        customQuestions: {},   // 动态生成的错题快照，确保错题本可离线回炉
+        dayChecks: {}          // { d8_0: true }
       };
     }
 
@@ -1657,11 +2904,27 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultState();
-        return { ...defaultState(), ...JSON.parse(raw) };
+        const parsed = JSON.parse(raw);
+        const def = defaultState();
+        return {
+          ...def,
+          ...parsed,
+          mecha: { ...def.mecha, ...(parsed.mecha || {}) },
+          subjStats: {
+            math: { ...def.subjStats.math, ...((parsed.subjStats && parsed.subjStats.math) || {}) },
+            en: { ...def.subjStats.en, ...((parsed.subjStats && parsed.subjStats.en) || {}) },
+            cn: { ...def.subjStats.cn, ...((parsed.subjStats && parsed.subjStats.cn) || {}) }
+          },
+          seenQuestions: parsed.seenQuestions || {},
+          vouchers: Array.isArray(parsed.vouchers) ? parsed.vouchers : []
+        };
       } catch (e) {
         return defaultState();
       }
     }
+
+    let state = loadState();
+    let mistakeFilter = "all";
 
     function saveState() {
       try {
@@ -1669,26 +2932,42 @@
       } catch (e) {}
     }
 
-    let state = loadState();
-    let mistakeFilter = "all";
+    function getTodayDateKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function getQuestionById(qId) {
+      return QUESTION_MAP[qId] || (state.customQuestions && state.customQuestions[qId]) || null;
+    }
+
+    function ensureQuestionStored(q) {
+      if (!QUESTION_MAP[q.id]) {
+        if (!state.customQuestions) state.customQuestions = {};
+        state.customQuestions[q.id] = q;
+      }
+    }
 
     // =========================================================================
-    // 3. 通用工具：倒计时、Toast、剪贴板、语音朗读、数组打乱
+    // 3. 通用工具函数
     // =========================================================================
-    function updateCountdown() {
-      const examDate = new Date("2027-01-09T09:00:00");
-      const now = new Date();
-      const diffDays = Math.max(0, Math.ceil((examDate - now) / (1000 * 60 * 60 * 24)));
-      document.getElementById("countdownPill").textContent = diffDays > 0 ? `距春考 ${diffDays} 天` : "春考加油！";
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
     }
 
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById("toast");
+      if (!el) return;
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
     }
 
     function copyText(text, successMsg) {
@@ -1696,19 +2975,24 @@
         const ta = document.createElement("textarea");
         ta.value = text;
         ta.style.position = "fixed";
-        ta.style.opacity = "0";
+        ta.style.top = "-9999px";
+        ta.style.left = "-9999px";
         document.body.appendChild(ta);
         ta.focus();
         ta.select();
         const ok = document.execCommand("copy");
         document.body.removeChild(ta);
         if (ok) {
-          showToast(successMsg || "已复制！");
+          showToast(successMsg || "已复制到剪贴板！");
           return;
         }
       } catch (e) {}
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(successMsg || "已复制！")).catch(() => showToast("请长按手动复制"));
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg || "已复制到剪贴板！"))
+          .catch(() => showToast("复制失败，请手动长按复制"));
+      } else {
+        showToast("当前浏览器不支持一键复制");
       }
     }
 
@@ -1719,223 +3003,641 @@
           return;
         }
         window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = "en-US";
-        u.rate = 0.9;
-        window.speechSynthesis.speak(u);
-      } catch (e) {}
-    }
-
-    function shuffle(arr) {
-      const a = arr.slice();
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US";
+        utter.rate = 0.92;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast("语音朗读启动失败");
       }
-      return a;
     }
 
-    function getActiveMistakes(subjFilter = "all") {
-      return Object.values(state.mistakes)
-        .filter(m => m.streakCorrect < 2 && QUESTION_MAP[m.qId])
-        .filter(m => subjFilter === "all" || QUESTION_MAP[m.qId].subj === subjFilter);
+    function getActiveMistakes(filter) {
+      return Object.values(state.mistakes || {}).filter(m => {
+        if (!m || m.streakCorrect >= 2) return false;
+        const q = getQuestionById(m.qId);
+        if (!q) return false;
+        if (filter && filter !== "all" && q.subj !== filter) return false;
+        return true;
+      });
+    }
+
+    function getDueMistakesForDay(day) {
+      return getActiveMistakes("all").filter(m => (m.nextReviewDay || 0) <= day);
     }
 
     function getSlainCount() {
-      return Object.values(state.mistakes).filter(m => m.streakCorrect >= 2).length;
+      return Object.values(state.mistakes || {}).filter(m => m && m.streakCorrect >= 2).length;
+    }
+
+    function updateCountdown() {
+      const pill = document.getElementById("countdownPill");
+      if (!pill) return;
+      const examDate = new Date("2027-01-09T09:00:00+08:00");
+      const now = new Date();
+      const diffDays = Math.ceil((examDate - now) / (1000 * 60 * 60 * 24));
+      if (diffDays > 0) {
+        pill.textContent = `距春考 ${diffDays} 天`;
+      } else if (diffDays === 0 || diffDays === -1) {
+        pill.textContent = "春考进行中 · 加油！";
+      } else {
+        pill.textContent = "春考冲刺营";
+      }
     }
 
     // =========================================================================
-    // 4. 顶部状态栏与导航切换
+    // 4. 导航切换与顶部状态栏渲染
     // =========================================================================
-    function renderTopBar() {
-      document.getElementById("topXp").textContent = state.xp;
-      document.getElementById("topStreak").textContent = state.streak;
-
-      const activeM = getActiveMistakes("all").length;
-      document.getElementById("topMistakeCount").textContent = activeM;
-      const badge = document.getElementById("navMistakeBadge");
-      if (activeM > 0) {
-        badge.textContent = activeM;
-        badge.style.display = "flex";
-      } else {
-        badge.style.display = "none";
-      }
-
-      // 计算当前选中天的进度
-      const d = state.selectedDay;
-      let done = 0, total = 3;
-      if (d <= 7) {
-        const dayLvls = LEVELS.filter(l => l.day === d);
-        total = dayLvls.length;
-        done = dayLvls.filter(l => state.completedLevels[l.id]).length;
-      } else {
-        const info = DAYS_8_16.find(x => x.day === d);
-        total = info ? info.tasks.length : 3;
-        done = info ? info.tasks.filter((_, idx) => state.dayChecks[`d${d}_${idx}`]).length : 0;
-      }
-      const pct = total ? Math.round((done / total) * 100) : 0;
-      document.getElementById("topProgFill").style.width = pct + "%";
-      document.getElementById("topProgText").textContent = `Day ${d} 进度 ${done}/${total}`;
-    }
-
     function switchTab(tabId) {
       document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
-      document.getElementById("view-" + tabId).classList.add("active");
+      const targetView = document.getElementById("view-" + tabId);
+      if (targetView) targetView.classList.add("active");
+
       document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-      document.getElementById("nav-" + tabId).classList.add("active");
+      const targetNav = document.getElementById("nav-" + tabId);
+      if (targetNav) targetNav.classList.add("active");
 
       if (tabId === "home") renderHome();
       if (tabId === "mistakes") renderMistakes();
+      if (tabId === "mecha") renderMechaTab();
       if (tabId === "report") renderReport();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // =========================================================================
-    // 5. TAB 1：今日闯关渲染
-    // =========================================================================
-    function isDayDone(dayNum) {
-      if (dayNum <= 7) {
-        const lvls = LEVELS.filter(l => l.day === dayNum);
-        return lvls.length > 0 && lvls.every(l => state.completedLevels[l.id]);
-      }
-      const info = DAYS_8_16.find(x => x.day === dayNum);
-      return info && info.tasks.every((_, idx) => state.dayChecks[`d${dayNum}_${idx}`]);
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      saveState();
+      renderTopBar();
+      showToast(state.soundOn ? "🔊 游戏音效已开启" : "🔇 游戏音效已静音");
     }
 
-    function selectDay(dayNum) {
-      state.selectedDay = dayNum;
+    function getDayProgress(day) {
+      const d = state.drillsCompleted || {};
+      if (day === 0) {
+        let done = 0;
+        if (state.completedLevels["d0_intro"]) done++;
+        if (getMechaUnlockedCount() >= 1) done++;
+        return { done, total: 2 };
+      }
+      if (day <= 7) {
+        const lvls = LEVELS.filter(l => l.day === day);
+        let done = 0;
+        if (d[`d${day}_warmup`]) done++;
+        lvls.forEach(l => { if (state.completedLevels[l.id]) done++; });
+        if ((d[`d${day}_math_drill`] || 0) >= 1) done++;
+        if (d[`d${day}_en_fill`]) done++;
+        if (d[`d${day}_cn_fill`]) done++;
+        const hasExam = !!SCHEDULED_EXAMS[day];
+        if (hasExam ? !!state.examRecords[SCHEDULED_EXAMS[day].id] : (d[`d${day}_daily_test`] !== undefined)) done++;
+        return { done, total: 8 };
+      }
+      const dInfo = DAYS_8_16.find(x => x.day === day);
+      if (!dInfo) return { done: 0, total: 0 };
+      let done = dInfo.tasks.filter((_, idx) => state.dayChecks[`d${day}_${idx}`]).length;
+      let total = dInfo.tasks.length + 2; // + 热身 + 变式刷题
+      if (d[`d${day}_warmup`]) done++;
+      if ((d[`d${day}_math_drill`] || 0) >= 1) done++;
+      if (SCHEDULED_EXAMS[day]) {
+        total++;
+        if (state.examRecords[SCHEDULED_EXAMS[day].id]) done++;
+      }
+      return { done, total };
+    }
+
+    function renderTopBar() {
+      document.getElementById("topXp").textContent = state.xp || 0;
+      const coinEl = document.getElementById("topCoins");
+      if (coinEl) coinEl.textContent = state.coins || 0;
+      const soundBtn = document.getElementById("soundToggleBtn");
+      if (soundBtn) soundBtn.textContent = state.soundOn === false ? "🔇" : "🔊";
+
+      const activeM = getActiveMistakes("all").length;
+      document.getElementById("topMistakeCount").textContent = activeM;
+      const badge = document.getElementById("navMistakeBadge");
+      if (badge) {
+        badge.textContent = activeM;
+        badge.style.display = activeM > 0 ? "flex" : "none";
+      }
+      const tBadge = document.getElementById("navTicketBadge");
+      if (tBadge) {
+        const tCnt = state.tickets || 0;
+        tBadge.textContent = tCnt;
+        tBadge.style.display = tCnt > 0 ? "flex" : "none";
+      }
+
+      const prog = getDayProgress(state.selectedDay);
+      const pct = prog.total ? Math.round((prog.done / prog.total) * 100) : 0;
+      document.getElementById("topProgFill").style.width = pct + "%";
+      document.getElementById("topProgText").textContent = state.selectedDay === 0
+        ? `今日破冰 ${prog.done}/${prog.total}`
+        : `Day ${state.selectedDay} 闭环 ${prog.done}/${prog.total}`;
+    }
+
+    // =========================================================================
+    // 5. TAB 1：每日 3 小时 5 步全闭环冲刺路线图（含 12/23 今日轻松破冰）
+    // =========================================================================
+    const DAY_DATES = {
+      0: "12/23", 1: "12/24", 2: "12/25", 3: "12/26", 4: "12/27",
+      5: "12/28", 6: "12/29", 7: "12/30"
+    };
+
+    function selectDay(day) {
+      state.selectedDay = day;
       saveState();
       renderHome();
-      renderTopBar();
+    }
+
+    function toggleDayCheck(key) {
+      state.dayChecks[key] = !state.dayChecks[key];
+      if (state.dayChecks[key]) {
+        state.xp += 20;
+        showToast("✅ 打卡成功！经验值 +20 XP");
+      }
+      saveState();
+      renderHome();
     }
 
     function renderHome() {
+      renderTopBar();
+
       const strip = document.getElementById("dayStrip");
-      let stripHtml = "";
-      for (let d = 1; d <= 16; d++) {
-        const done = isDayDone(d);
-        const active = state.selectedDay === d;
-        stripHtml += `
-          <button class="day-pill ${active ? 'active' : ''} ${done ? 'done' : ''}" onclick="selectDay(${d})">
-            <span class="d-num">Day ${d}</span>
-            <span class="d-sub">${done ? '⭐ 已通关' : (d <= 7 ? '核心提分' : '真题实战')}</span>
+      const daysHtml = [];
+      for (let d = 0; d <= 16; d++) {
+        const prog = getDayProgress(d);
+        const isDone = prog.total > 0 && prog.done >= prog.total;
+        const isActive = d === state.selectedDay;
+        const dDate = d <= 7 ? DAY_DATES[d] : (DAYS_8_16.find(x => x.day === d)?.date || "");
+        const hasExam = !!SCHEDULED_EXAMS[d];
+        const labelTxt = d === 0 ? `今日${isDone ? ' ✓' : ' 🚀'}` : `D${d}${isDone ? ' ✓' : (hasExam ? ' 🏆' : '')}`;
+        daysHtml.push(`
+          <button class="day-pill ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}" onclick="selectDay(${d})">
+            <span class="d-num">${labelTxt}</span>
+            <span class="d-sub">${dDate}</span>
           </button>
-        `;
+        `);
       }
-      strip.innerHTML = stripHtml;
+      strip.innerHTML = daysHtml.join("");
 
-      const d = state.selectedDay;
+      const day = state.selectedDay;
+      const badge = document.getElementById("phaseBadge");
       const content = document.getElementById("dayContent");
-      document.getElementById("phaseBadge").textContent = d <= 7 ? "第一阶段：核心提分闯关" : (d <= 13 ? "第二阶段：全真套卷实战" : "第三阶段：错题清零保温");
 
-      if (d <= 7) {
-        const dayLvls = LEVELS.filter(l => l.day === d);
-        const subjMeta = {
-          math: { name: "数学关", ico: "📐", cls: "subj-math" },
-          en: { name: "英语关", ico: "🗣️", cls: "subj-en" },
-          cn: { name: "语文关", ico: "📖", cls: "subj-cn" }
-        };
-        content.innerHTML = dayLvls.map(lvl => {
-          const m = subjMeta[lvl.subj];
-          const cleared = state.completedLevels[lvl.id];
-          return `
-            <div class="level-card ${cleared ? 'cleared' : ''}" onclick="startLevel('${lvl.id}')">
-              <div class="level-left">
-                <div class="subj-icon ${m.cls}">${m.ico}</div>
-                <div class="level-info">
-                  <h3>【${m.name}】${lvl.title}</h3>
-                  <div class="level-meta">
-                    <span class="tag tag-blue">${lvl.tag}</span>
-                    <span>⏱️ 约 ${lvl.mins} 分钟</span>
-                    <span>⚡ +${lvl.xp} XP</span>
-                  </div>
-                </div>
-              </div>
-              <div>
-                ${cleared
-                  ? `<span class="tag tag-green">已通关 ⭐</span>`
-                  : `<span class="btn btn-primary btn-sm">去闯关 →</span>`
-                }
-              </div>
-            </div>
-          `;
-        }).join("");
-      } else {
-        const info = DAYS_8_16.find(x => x.day === d);
+      // ==================== DAY 0：12月23日 今日轻松破冰任务 ====================
+      if (day === 0) {
+        badge.textContent = "今日破冰启航（轻松 15 分钟）";
+        const introCleared = state.completedLevels["d0_intro"];
+        const unlockedParts = getMechaUnlockedCount();
         content.innerHTML = `
-          <div class="card">
-            <div class="section-title">
-              <span>Day ${d}（${info.date}）${info.phase}</span>
+          <div class="today-clock-card" style="background:linear-gradient(135deg, #4C1D95 0%, #1E3A8A 65%, #0F766E 100%);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="font-size:16px; font-weight:800;">🚀 12月23日 · 破冰启航日（轻松热身）</div>
+              <span style="font-size:11.5px; font-weight:700; background:rgba(255,255,255,0.2); padding:3px 10px; border-radius:99px;">
+                预计只需 10 分钟
+              </span>
             </div>
-            <div>
-              ${info.tasks.map((t, idx) => {
-                const cid = `d${d}_${idx}`;
-                const ck = !!state.dayChecks[cid];
-                return `
-                  <label class="check-row ${ck ? 'done-txt' : ''}">
-                    <input type="checkbox" ${ck ? 'checked' : ''} onchange="toggleDayCheck('${cid}')" />
-                    <span style="font-size:14px;">${t}</span>
-                  </label>
-                `;
-              }).join("")}
+            <div style="font-size:12.5px; opacity:0.94; margin-top:8px; line-height:1.6;">
+              今天不搞题海！只需完成下面 <strong>2 个好玩的小任务</strong>，激活你的「春考战神机甲」并抽开第一个盲盒。<strong>明天（12月24日 D1）</strong>正式开启每天 3 小时冲刺！
             </div>
-            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-              <button class="btn btn-primary btn-sm" onclick="startRandomQuiz('all')">⚡ 语数英综合抽测 5 题</button>
-              <button class="btn btn-orange btn-sm" onclick="switchTab('mistakes')">🔥 进入错题清零战</button>
+          </div>
+
+          <div class="step-block" style="border-left: 4px solid #7C3AED;">
+            <div class="step-header">
+              <div class="step-title">🎮 任务 1 · 3 道送分热身题（激活机甲）</div>
+              <span class="step-time">约 5 分钟</span>
+            </div>
+            <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">
+              语、数、英各 1 道最简单的春考送分题，顺便试试右上角的「✏️ 手指草稿板」和语音朗读！完成立刻送 <strong>🪙 50 能量币 + 🎟️ 1 张盲盒券</strong>。
+            </p>
+            <button class="btn ${introCleared ? 'btn-outline' : 'btn-primary'} btn-full" onclick="startLevel('d0_intro')">
+              ${introCleared ? '✅ 破冰任务已完成（点击可重玩）' : '⚡ 开始 3 题破冰挑战 →'}
+            </button>
+          </div>
+
+          <div class="step-block" style="border-left: 4px solid var(--orange); background: #FFFDFB;">
+            <div class="step-header">
+              <div class="step-title">🎁 任务 2 · 开启新手盲盒，装上第一块机甲</div>
+              <span class="step-time">1 分钟领奖</span>
+            </div>
+            <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">
+              你当前拥有 <strong>🎟️ ${state.tickets || 0} 张盲盒券</strong>，已拼装 <strong>${unlockedParts}/6</strong> 块战神机甲部件。攒能量币还能去兑换现实奶茶/游戏券！
+            </p>
+            <button class="btn ${unlockedParts >= 1 ? 'btn-green' : 'btn-orange'} btn-full" onclick="switchTab('mecha')">
+              ${unlockedParts >= 1 ? '🤖 去机甲库继续抽盲盒 / 升级 →' : '🎁 立即前往机甲库开盲盒 →'}
+            </button>
+          </div>
+
+          <div class="card" style="background:var(--primary-bg); border-color:#BFDBFE;">
+            <div style="font-size:13.5px; font-weight:800; color:var(--primary); margin-bottom:4px;">📅 明日预告：12月24日（D1）正式开跑</div>
+            <div style="font-size:12.5px; color:#1E40AF; line-height:1.6;">
+              明天起点击上方 <strong>D1（12/24）</strong>，系统会按脑科学排好 3 小时 5 步任务（昨日错题热身 → 数学无限变式 → 英语填空 → 语文默写 → 综合验收）。今天先轻松玩转机甲，早点休息！
             </div>
           </div>
         `;
+        return;
       }
-      renderTopBar();
-    }
 
-    function toggleDayCheck(cid) {
-      state.dayChecks[cid] = !state.dayChecks[cid];
-      if (state.dayChecks[cid]) state.xp += 20;
-      saveState();
-      renderHome();
+      const todayKey = getTodayDateKey();
+      const todayMins = Math.round(((state.dailyStudySeconds && state.dailyStudySeconds[todayKey]) || 0) / 60);
+      const clockPct = Math.min(100, Math.round((todayMins / 180) * 100));
+      const dueMistakes = getDueMistakesForDay(day);
+      const drills = state.drillsCompleted || {};
+      const examCfg = SCHEDULED_EXAMS[day];
+      const examRec = examCfg ? (state.examRecords && state.examRecords[examCfg.id]) : null;
+
+      // 顶部 3 小时专注进度卡
+      const clockCardHtml = `
+        <div class="today-clock-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-size:15px; font-weight:800;">⏱️ Day ${day} · 3 小时全闭环冲刺方案</div>
+            <span style="font-size:12px; font-weight:700; background:rgba(255,255,255,0.2); padding:3px 10px; border-radius:99px;">
+              今日专注 ${todayMins} / 180 分钟
+            </span>
+          </div>
+          <div class="progress-track" style="margin-top:10px; height:8px;">
+            <div class="progress-fill" style="width:${clockPct}%; background:linear-gradient(90deg, #FDBA74, #34D399);"></div>
+          </div>
+          <div style="font-size:11.5px; opacity:0.9; margin-top:6px;">
+            按顺序完成下方 5 大板块（热身 → 数学 → 英语 → 语文 → 验收），错题自动次日回炉加强！
+          </div>
+        </div>
+      `;
+
+      // STEP 1: 昨日错题热身 & 间隔重复
+      const warmupDone = !!drills[`d${day}_warmup`];
+      const step1Html = `
+        <div class="step-block" style="border-left: 4px solid var(--orange);">
+          <div class="step-header">
+            <div class="step-title">🔥 第 1 步 · 昨日错题热身与间隔复习</div>
+            <span class="step-time">建议 20 分钟</span>
+          </div>
+          <div style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">
+            ${dueMistakes.length > 0
+              ? `系统已为你自动调度 <strong>${dueMistakes.length} 道待强化错题</strong>（含昨日急诊归纳题），先趁热攻克再学新课！`
+              : `当前没有积压的昨日错题，做一组 5 题跨学科热身唤醒大脑！`}
+          </div>
+          <button class="btn ${warmupDone ? 'btn-outline' : 'btn-orange'} btn-full btn-sm" style="padding:10px;" onclick="startDailyWarmup(${day})">
+            ${warmupDone ? '✅ 今日热身已完成 · 再来一轮' : (dueMistakes.length > 0 ? `🔥 攻克 ${dueMistakes.length} 道待复习错题 →` : '🔥 开始 5 题大脑热身 →')}
+          </button>
+        </div>
+      `;
+
+      if (day <= 7) {
+        badge.textContent = "第一阶段：3小时深度提分";
+        const mathLvl = LEVELS.find(l => l.day === day && l.subj === "math");
+        const enLvl = LEVELS.find(l => l.day === day && l.subj === "en");
+        const cnLvl = LEVELS.find(l => l.day === day && l.subj === "cn");
+        const mathDrillCnt = drills[`d${day}_math_drill`] || 0;
+        const enFillDone = !!drills[`d${day}_en_fill`];
+        const cnFillDone = !!drills[`d${day}_cn_fill`];
+        const dailyTestScore = drills[`d${day}_daily_test`];
+
+        const renderLvlRow = (lvl, ico, cls, label) => {
+          const cleared = state.completedLevels[lvl.id];
+          return `
+            <div class="level-card ${cleared ? 'cleared' : ''}" style="margin-bottom:0; box-shadow:none; padding:12px;" onclick="startLevel('${lvl.id}')">
+              <div class="level-left">
+                <div class="subj-icon ${cls}" style="width:40px; height:40px; font-size:19px;">${ico}</div>
+                <div class="level-info">
+                  <h3 style="font-size:14.5px;">${label}微课 · ${lvl.title}</h3>
+                  <div class="level-meta">
+                    <span class="tag ${cleared ? 'tag-green' : 'tag-blue'}">${cleared ? '✅ 已通关 · 首次 ' + cleared.accuracy + '%' : lvl.tag}</span>
+                    <span>30秒口诀 + 3道精讲</span>
+                  </div>
+                </div>
+              </div>
+              <button class="btn ${cleared ? 'btn-outline' : 'btn-primary'} btn-sm" style="flex-shrink:0;">
+                ${cleared ? '再刷' : '去学习'}
+              </button>
+            </div>
+          `;
+        };
+
+        content.innerHTML = `
+          ${clockCardHtml}
+          ${step1Html}
+
+          <!-- STEP 2: 数学 65 分钟 -->
+          <div class="step-block" style="border-left: 4px solid #2563EB;">
+            <div class="step-header">
+              <div class="step-title">📐 第 2 步 · 数学深度突破（微课 + 无限变式刷题）</div>
+              <span class="step-time">建议 65 分钟</span>
+            </div>
+            ${renderLvlRow(mathLvl, "📐", "subj-math", "数学")}
+            <div class="sub-action-row ${mathDrillCnt >= 1 ? 'done-row' : ''}">
+              <div>
+                <div style="font-size:13.5px; font-weight:800; color:var(--text);">♾️ 同考点「无限变式」特训（10题/组）</div>
+                <div style="font-size:11.5px; color:var(--muted);">每次生成全新数字，建议完成 2 组练到肌肉记忆（已完成 ${mathDrillCnt} 组）</div>
+              </div>
+              <button class="btn ${mathDrillCnt >= 1 ? 'btn-green' : 'btn-primary'} btn-sm" style="flex-shrink:0;" onclick="startMathDrill(${day})">
+                ${mathDrillCnt >= 1 ? '再刷一组' : '开始特训'}
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 3: 英语 50 分钟 -->
+          <div class="step-block" style="border-left: 4px solid #EA580C;">
+            <div class="step-header">
+              <div class="step-title">🗣️ 第 3 步 · 英语抢分（微课 + 高频词句听写填空）</div>
+              <span class="step-time">建议 50 分钟</span>
+            </div>
+            ${renderLvlRow(enLvl, "🗣️", "subj-en", "英语")}
+            <div class="sub-action-row ${enFillDone ? 'done-row' : ''}">
+              <div>
+                <div style="font-size:13.5px; font-weight:800; color:var(--text);">✍️ 英语互动拼写/填空特训（带语音朗读）</div>
+                <div style="font-size:11.5px; color:var(--muted);">动手拼出核心句型和介词，记忆留存率提升 3 倍</div>
+              </div>
+              <button class="btn ${enFillDone ? 'btn-green' : 'btn-orange'} btn-sm" style="flex-shrink:0;" onclick="startFillDrill(${day}, 'en')">
+                ${enFillDone ? '✅ 已完成' : '开始填空'}
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 4: 语文 30 分钟 -->
+          <div class="step-block" style="border-left: 4px solid #7C3AED;">
+            <div class="step-header">
+              <div class="step-title">📖 第 4 步 · 语文稳分（微课 + 易错字/默写填空）</div>
+              <span class="step-time">建议 30 分钟</span>
+            </div>
+            ${renderLvlRow(cnLvl, "📖", "subj-cn", "语文")}
+            <div class="sub-action-row ${cnFillDone ? 'done-row' : ''}">
+              <div>
+                <div style="font-size:13.5px; font-weight:800; color:var(--text);">✍️ 语文易错字与古诗文手写填空</div>
+                <div style="font-size:11.5px; color:var(--muted);">专攻高考最爱考的形近字、病句与名句默写</div>
+              </div>
+              <button class="btn ${cnFillDone ? 'btn-green' : 'btn-primary'} btn-sm" style="flex-shrink:0;" onclick="startFillDrill(${day}, 'cn')">
+                ${cnFillDone ? '✅ 已完成' : '开始默写'}
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 5: 每日验收或阶段大测 -->
+          <div class="step-block" style="border-left: 4px solid var(--green); background: ${examCfg ? '#F0FDF4' : '#fff'};">
+            <div class="step-header">
+              <div class="step-title">${examCfg ? examCfg.title : '📝 第 5 步 · 今日综合闭环验收（10题）'}</div>
+              <span class="step-time">${examCfg ? `限时 ${examCfg.mins} 分钟` : '建议 15 分钟'}</span>
+            </div>
+            <div style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">
+              ${examCfg
+                ? examCfg.desc + (examRec ? `<br/><strong style="color:var(--green-dark);">上次成绩：${examRec.score} 分（折合春考约 ${examRec.est450} / 450 分）</strong>` : '')
+                : `混合今日新学知识点 + 历史易错题进行闭环检测。${dailyTestScore !== undefined ? `<strong style="color:var(--green-dark);">今日已验收：${dailyTestScore} 分！</strong>` : ''}`}
+            </div>
+            <button class="btn btn-green btn-full" onclick="${examCfg ? `startScheduledExam(${day})` : `startDailyClosingTest(${day})`}">
+              ${examCfg
+                ? (examRec ? '🏆 重新挑战阶段大测' : '🏆 立即开始限时阶段大测 →')
+                : (dailyTestScore !== undefined ? '✅ 再做一次每日验收' : '📝 开始今日 10 题综合验收 →')}
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // Day 8 - Day 16：全真套卷 + 每日错题热身 + 无限数学保温 + 阶段大测
+      const dInfo = DAYS_8_16.find(x => x.day === day);
+      if (!dInfo) return;
+      badge.textContent = dInfo.phase;
+      const mathDrillCnt = drills[`d${day}_math_drill`] || 0;
+
+      content.innerHTML = `
+        ${clockCardHtml}
+        ${step1Html}
+
+        <div class="step-block" style="border-left: 4px solid #2563EB;">
+          <div class="step-header">
+            <div class="step-title">📅 第 2 步 · Day ${dInfo.day}（${dInfo.date}）全真套卷与复盘清单</div>
+            <span class="step-time">建议 120 分钟</span>
+          </div>
+          ${dInfo.tasks.map((t, idx) => {
+            const key = `d${dInfo.day}_${idx}`;
+            const checked = !!state.dayChecks[key];
+            return `
+              <label class="check-row ${checked ? 'done-txt' : ''}">
+                <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleDayCheck('${key}')" />
+                <span style="font-size:14px;">${t}</span>
+              </label>
+            `;
+          }).join("")}
+        </div>
+
+        <div class="step-block" style="border-left: 4px solid #7C3AED;">
+          <div class="step-header">
+            <div class="step-title">♾️ 第 3 步 · 综合变式与填空保温</div>
+            <span class="step-time">建议 30 分钟</span>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+            <button class="btn btn-primary btn-sm" style="padding:10px;" onclick="startMathDrill(${day})">📐 数学综合 10 题 (${mathDrillCnt})</button>
+            <button class="btn btn-orange btn-sm" style="padding:10px;" onclick="startFillDrill(${day}, 'all')">✍️ 语英高频填空 6 题</button>
+          </div>
+        </div>
+
+        ${examCfg ? `
+          <div class="step-block" style="border-left: 4px solid var(--green); background:#F0FDF4;">
+            <div class="step-header">
+              <div class="step-title">${examCfg.title}</div>
+              <span class="step-time">限时 ${examCfg.mins} 分钟</span>
+            </div>
+            <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">
+              ${examCfg.desc}
+              ${examRec ? `<br/><strong style="color:var(--green-dark);">已考成绩：${examRec.score} 分（折合春考约 ${examRec.est450} / 450 分）</strong>` : ''}
+            </p>
+            <button class="btn btn-green btn-full" onclick="startScheduledExam(${day})">
+              ${examRec ? '🏆 再测一次检验提分' : '🏆 立即进入全真限时测验 →'}
+            </button>
+          </div>
+        ` : ''}
+      `;
     }
 
     // =========================================================================
-    // 6. 专注闯关引擎（微课 → 刷题 → 回马枪 → 结算）
+    // 6. 专注闯关引擎（微课 → 刷题/填空 → 错2次急诊归纳 → 回马枪 → 限时大测）
     // =========================================================================
     let session = null;
+    let studyTimerId = null;
+    let examTimerId = null;
+
+    function startStudyTimer() {
+      stopStudyTimer();
+      studyTimerId = setInterval(() => {
+        if (session && session.phase !== "result" && session.phase !== "exam_result") {
+          state.totalStudySeconds = (state.totalStudySeconds || 0) + 1;
+          const tk = getTodayDateKey();
+          if (!state.dailyStudySeconds) state.dailyStudySeconds = {};
+          state.dailyStudySeconds[tk] = (state.dailyStudySeconds[tk] || 0) + 1;
+          if (state.totalStudySeconds % 5 === 0) saveState();
+        }
+      }, 1000);
+    }
+
+    function stopStudyTimer() {
+      if (studyTimerId) {
+        clearInterval(studyTimerId);
+        studyTimerId = null;
+        saveState();
+      }
+      if (examTimerId) {
+        clearInterval(examTimerId);
+        examTimerId = null;
+      }
+    }
+
+    function createBaseSession(overrides) {
+      return {
+        mode: "level",
+        phase: "quiz",
+        queue: [],
+        idx: 0,
+        missedInSession: [],
+        wrongCounts: {},       // 本次练习每道题做错次数（达2次触发急诊归纳卡，不再死磕）
+        clinicQuestion: null,  // 当前触发急诊归纳的题目
+        firstTryCorrect: 0,
+        totalFirstTry: 0,
+        earnedXp: 0,
+        answered: false,
+        currentShuffledOpts: null,
+        ...overrides
+      };
+    }
 
     function startLevel(levelId) {
       const lvl = LEVELS.find(l => l.id === levelId);
       if (!lvl) return;
-      session = {
+      session = createBaseSession({
         mode: "level",
         level: lvl,
-        phase: "lesson", // lesson | quiz | retry_intro | retry | result
+        phase: "lesson",
         queue: lvl.questions.map(q => QUESTION_MAP[q.id]),
-        idx: 0,
-        missedInSession: [],
-        firstTryCorrect: 0,
-        totalFirstTry: lvl.questions.length,
-        earnedXp: 0,
-        answered: false
-      };
+        totalFirstTry: lvl.questions.length
+      });
       openEngine();
     }
 
-    function startRandomQuiz(subj) {
-      let pool = Object.values(QUESTION_MAP);
-      if (subj !== "all") pool = pool.filter(q => q.subj === subj);
-      const picked = shuffle(pool).slice(0, 5);
-      session = {
-        mode: "random",
-        title: subj === "all" ? "语数英综合实战" : (subj === "math" ? "数学专项实战" : (subj === "en" ? "英语专项实战" : "语文专项实战")),
+    function startDailyWarmup(day) {
+      const due = getDueMistakesForDay(day).map(m => getQuestionById(m.qId)).filter(Boolean);
+      let picked = shuffle(due).slice(0, 8);
+      if (picked.length < 5) {
+        const pool = LEVELS.filter(l => l.day <= Math.max(1, day)).flatMap(l => l.questions.map(q => QUESTION_MAP[q.id]));
+        const extra = shuffle(pool).filter(q => !picked.some(p => p.id === q.id)).slice(0, 5 - picked.length);
+        picked = picked.concat(extra);
+      }
+      session = createBaseSession({
+        mode: "warmup",
+        day: day,
+        title: `Day ${day} 昨日错题热身`,
         phase: "quiz",
         queue: picked,
-        idx: 0,
-        missedInSession: [],
-        firstTryCorrect: 0,
-        totalFirstTry: picked.length,
-        earnedXp: 0,
-        answered: false
-      };
+        totalFirstTry: picked.length
+      });
+      openEngine();
+    }
+
+    function startMathDrill(day) {
+      const qs = generateMathDrill(day, 10);
+      session = createBaseSession({
+        mode: "math_drill",
+        day: day,
+        title: `Day ${day} 数学无限变式特训`,
+        phase: "quiz",
+        queue: qs,
+        totalFirstTry: qs.length
+      });
+      openEngine();
+    }
+
+    function startFillDrill(day, subj) {
+      let pool = FILL_DRILLS.filter(f => (subj === "all" || f.subj === subj) && (day <= 7 ? f.day === day : true));
+      if (pool.length < 3) {
+        const more = FILL_DRILLS.filter(f => (subj === "all" || f.subj === subj) && !pool.some(p => p.id === f.id));
+        pool = pool.concat(shuffle(more).slice(0, Math.min(4, more.length)));
+      }
+      const picked = shuffle(pool).slice(0, day <= 7 ? 4 : 6).map(f => QUESTION_MAP[f.id]);
+      session = createBaseSession({
+        mode: "fill_drill",
+        day: day,
+        subj: subj,
+        title: subj === "en" ? "英语交互式填空特训" : (subj === "cn" ? "语文易错字/默写填空" : "语英综合高频填空"),
+        phase: "quiz",
+        queue: picked,
+        totalFirstTry: picked.length
+      });
+      openEngine();
+    }
+
+    function startDailyClosingTest(day) {
+      const qs = [];
+      qs.push(...generateMathDrill(day, 4));
+      // 优先从独立扩展真题库抽取未做过的语英新题，避免重复刚做过的微课原题
+      const enPool = EXTENDED_BANK.filter(q => q.subj === "en").concat(LEVELS.filter(l => l.day === day && l.subj === "en").flatMap(l => l.questions.map(q => QUESTION_MAP[q.id])));
+      const cnPool = EXTENDED_BANK.filter(q => q.subj === "cn").concat(LEVELS.filter(l => l.day === day && l.subj === "cn").flatMap(l => l.questions.map(q => QUESTION_MAP[q.id])));
+      qs.push(...pickFreshQuestions(enPool, 2), ...pickFreshQuestions(cnPool, 2));
+      const due = getDueMistakesForDay(day).map(m => getQuestionById(m.qId)).filter(Boolean);
+      const reviewPick = shuffle(due).slice(0, 2);
+      qs.push(...reviewPick);
+      if (qs.length < 10) {
+        const extra = pickFreshQuestions(EXTENDED_BANK, 10 - qs.length);
+        qs.push(...extra);
+      }
+      session = createBaseSession({
+        mode: "daily_test",
+        day: day,
+        title: `Day ${day} 每日 10 题综合闭环验收`,
+        phase: "quiz",
+        queue: shuffle(qs).slice(0, 10),
+        totalFirstTry: 10
+      });
+      openEngine();
+    }
+
+    function startScheduledExam(day) {
+      const cfg = SCHEDULED_EXAMS[day];
+      if (!cfg) return;
+      const qs = buildExamQuestions(cfg).map(q => {
+        const opts = shuffle(q.opts.map((text, origIdx) => ({ text, isCorrect: origIdx === q.ans })));
+        return { ...q, shuffledOpts: opts };
+      });
+      session = createBaseSession({
+        mode: "exam",
+        examCfg: cfg,
+        phase: "exam",
+        queue: qs,
+        totalFirstTry: qs.length,
+        examAnswers: {}, // { idx: optIndex }
+        examTimeLeft: cfg.mins * 60
+      });
+      openEngine();
+      examTimerId = setInterval(() => {
+        if (!session || session.phase !== "exam") return;
+        session.examTimeLeft--;
+        const el = document.getElementById("examTimerVal");
+        if (el) {
+          const m = String(Math.floor(Math.max(0, session.examTimeLeft) / 60)).padStart(2, "0");
+          const s = String(Math.max(0, session.examTimeLeft) % 60).padStart(2, "0");
+          el.textContent = `⏱️ ${m}:${s}`;
+        }
+        if (session.examTimeLeft <= 0) {
+          submitExam();
+        }
+      }, 1000);
+    }
+
+    function startRandomQuiz(subj) {
+      let picked = [];
+      if (subj === "math") {
+        picked = generateMathDrill(8, 5);
+      } else if (subj === "all") {
+        const enCnPool = EXTENDED_BANK.concat(Object.values(QUESTION_MAP).filter(q => q.type !== "fill" && q.subj !== "math" && q.levelId !== "d0_intro"));
+        picked = shuffle([genMathQuestionByTopic(randInt(1, 7)), genMathQuestionByTopic(randInt(1, 7)), ...pickFreshQuestions(enCnPool, 3)]);
+      } else {
+        const pool = EXTENDED_BANK.filter(q => q.subj === subj).concat(
+          Object.values(QUESTION_MAP).filter(q => q.type !== "fill" && q.subj === subj && q.levelId !== "d0_intro" && !q.id.startsWith("ext_"))
+        );
+        picked = pickFreshQuestions(pool, 5);
+      }
+      session = createBaseSession({
+        mode: "random",
+        title: subj === "all" ? "语数英综合实战" : (subj === "math" ? "数学变式实战" : (subj === "en" ? "英语专项实战" : "语文专项实战")),
+        phase: "quiz",
+        queue: picked,
+        totalFirstTry: picked.length
+      });
       openEngine();
     }
 
@@ -1945,39 +3647,65 @@
         showToast("当前没有待消灭的错题，太棒了！");
         return;
       }
-      const picked = shuffle(list).map(m => QUESTION_MAP[m.qId]);
-      session = {
+      const picked = shuffle(list).map(m => getQuestionById(m.qId)).filter(Boolean);
+      session = createBaseSession({
         mode: "mistake",
         title: "错题回炉打乱重做",
         phase: "quiz",
         queue: picked,
-        idx: 0,
-        missedInSession: [],
-        firstTryCorrect: 0,
-        totalFirstTry: picked.length,
-        earnedXp: 0,
-        answered: false
-      };
+        totalFirstTry: picked.length
+      });
       openEngine();
     }
 
     function openEngine() {
       document.getElementById("engineOverlay").classList.add("open");
+      startStudyTimer();
       renderEngine();
     }
 
     function closeEngine() {
+      stopStudyTimer();
+      closeScratchpad();
       document.getElementById("engineOverlay").classList.remove("open");
       session = null;
       renderTopBar();
       renderHome();
       renderMistakes();
+      renderReport();
+    }
+
+    function speakSessionAudio(kind) {
+      if (!session) return;
+      if (kind === "lesson" && session.level && session.level.lesson.audioText) {
+        speakEnglish(session.level.lesson.audioText);
+        return;
+      }
+      const q = session.queue[session.idx];
+      if (!q) return;
+      const text = q.audio || q.q.replace(/【.*?】/g, "").replace(/______/g, "blank");
+      speakEnglish(text);
     }
 
     function renderEngine() {
       const body = document.getElementById("engineBody");
-      document.getElementById("engStreakPill").textContent = `🔥 ${state.streak} 连击`;
+      const streakPill = document.getElementById("engStreakPill");
+      const scratchBtn = document.getElementById("btnScratchpad");
+      scratchBtn.style.display = (session.phase === "quiz" || session.phase === "retry" || session.phase === "exam") ? "inline-flex" : "none";
 
+      if (session.phase === "exam") {
+        const m = String(Math.floor(Math.max(0, session.examTimeLeft) / 60)).padStart(2, "0");
+        const s = String(Math.max(0, session.examTimeLeft) % 60).padStart(2, "0");
+        streakPill.outerHTML = `<span class="exam-timer-pill" id="engStreakPill"><span id="examTimerVal">⏱️ ${m}:${s}</span></span>`;
+      } else {
+        if (streakPill.classList.contains("exam-timer-pill")) {
+          streakPill.outerHTML = `<span class="tag tag-orange" id="engStreakPill">🔥 ${state.streak} 连击</span>`;
+        } else {
+          streakPill.textContent = `🔥 ${state.streak} 连击`;
+        }
+      }
+
+      // 1. 微课阶段
       if (session.phase === "lesson") {
         document.getElementById("engProgFill").style.width = "15%";
         const L = session.level.lesson;
@@ -1989,7 +3717,7 @@
           <div class="mnemonic-box">
             <div class="m-label">⚡ 考场秒杀口诀 / 核心公式</div>
             <div class="m-text">${L.mnemonic}</div>
-            ${L.audioText ? `<button class="btn btn-sm" style="margin-top:10px; background:rgba(255,255,255,0.2); color:#fff;" onclick="speakEnglish('${L.audioText.replace(/'/g, "\\'")}')">🔊 听英文标准朗读</button>` : ''}
+            ${L.audioText ? `<button class="btn btn-sm" style="margin-top:10px; background:rgba(255,255,255,0.2); color:#fff;" onclick="speakSessionAudio('lesson')">🔊 听英文标准朗读</button>` : ''}
           </div>
 
           <div class="example-box">
@@ -2004,66 +3732,229 @@
         return;
       }
 
+      // 2. 错满 2 次触发「🛑 知识点急诊归纳卡」（防死磕挫败，自动调度次日加强）
+      if (session.phase === "clinic" && session.clinicQuestion) {
+        const cq = session.clinicQuestion;
+        const parentLvl = LEVELS.find(l => l.id === cq.levelId);
+        const correctDisplay = cq.type === "fill" ? cq.answer : cq.opts[cq.ans];
+        body.innerHTML = `
+          <div class="clinic-card">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+              <span style="font-size:28px;">🛑</span>
+              <div>
+                <h2 style="font-size:18px; font-weight:800; color:#9A3412;">这道题先停一下！知识点急诊归纳</h2>
+                <div style="font-size:12px; color:#C2410C;">已错 2 次，死磕容易烦躁！大脑需要消化，先看透规律，明天再战</div>
+              </div>
+            </div>
+
+            <div class="card" style="background:#fff; margin-bottom:12px;">
+              <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px;">📌 刚才卡壳的题</div>
+              <div style="font-size:14px; font-weight:700; white-space:pre-wrap;">${cq.q}</div>
+              <div style="margin-top:8px; font-size:14px; font-weight:800; color:var(--green-dark);">✅ 标准答案：${correctDisplay}</div>
+            </div>
+
+            <div class="mnemonic-box" style="margin-bottom:12px;">
+              <div class="m-label">🧠 核心考点总归纳</div>
+              <div class="m-text" style="font-size:14.5px;">${parentLvl ? parentLvl.lesson.mnemonic : cq.tip}</div>
+            </div>
+
+            <div class="example-box" style="margin-bottom:12px;">
+              <div style="font-size:13px; font-weight:800; color:var(--primary); margin-bottom:4px;">🔍 错因剖析与避坑步骤</div>
+              <div style="font-size:13.5px; color:var(--text); line-height:1.65;">${cq.exp}</div>
+              <div style="margin-top:8px; font-size:12.5px; font-weight:700; color:#C2410C;">💡 ${cq.tip}</div>
+            </div>
+
+            <div style="background:var(--primary-bg); color:var(--primary); border-radius:12px; padding:10px 12px; font-size:12.5px; font-weight:700; margin-bottom:16px;">
+              📅 间隔重复已自动排期：明天（Day ${Math.min(16, state.selectedDay + 1)}）开局热身时，系统会自动把这道题推送给你复测，今晚不用再纠结它！
+            </div>
+
+            <button class="btn btn-primary btn-full" onclick="dismissClinicAndContinue()">我看懂规律了，继续下一题 →</button>
+          </div>
+        `;
+        return;
+      }
+
+      // 3. 回马枪开场
       if (session.phase === "retry_intro") {
         document.getElementById("engProgFill").style.width = "85%";
         body.innerHTML = `
           <div class="card" style="text-align:center; padding:32px 20px; margin-top:24px;">
             <div style="font-size:48px; margin-bottom:10px;">⚡</div>
             <h2 style="font-size:20px; font-weight:800; color:var(--orange);">趁热打铁 · 错题回马枪！</h2>
-            <p style="font-size:14px; color:var(--muted); margin:10px 0 24px;">刚才有 <strong>${session.missedInSession.length} 道题</strong>做错了。现在我们把选项重新打乱再做一遍，全部做对才算真正掌握！</p>
+            <p style="font-size:14px; color:var(--muted); margin:10px 0 24px;">刚才有 <strong>${session.missedInSession.length} 道题</strong>做错了。现在把选项重新打乱再做一遍（若某题再错会触发急诊归纳卡，不会死磕）！</p>
             <button class="btn btn-orange btn-full" onclick="startRetryPhase()">开始回马枪重做 →</button>
           </div>
         `;
         return;
       }
 
+      // 4. 普通闯关结算
       if (session.phase === "result") {
         document.getElementById("engProgFill").style.width = "100%";
-        const acc = Math.round((session.firstTryCorrect / session.totalFirstTry) * 100);
+        const acc = Math.round((session.firstTryCorrect / Math.max(1, session.totalFirstTry)) * 100);
         body.innerHTML = `
-          <div class="card" style="text-align:center; padding:30px 20px; margin-top:16px;">
-            <div style="font-size:52px; margin-bottom:8px;">🎉</div>
-            <h2 style="font-size:22px; font-weight:800; color:var(--primary);">太棒了！闯关成功！</h2>
-            <p style="font-size:13.5px; color:var(--muted); margin-top:6px;">脑科学主动提取训练已完成，知识点记忆深度 +1</p>
+          <div class="card" style="text-align:center; padding:26px 18px; margin-top:12px;">
+            <div style="font-size:50px; margin-bottom:6px;">🎉</div>
+            <h2 style="font-size:21px; font-weight:800; color:var(--primary);">太棒了！闯关大胜利！</h2>
+            <p style="font-size:13px; color:var(--muted); margin-top:4px;">即时奖励已到账，快去给你的战神机甲抽盲盒升级吧！</p>
 
-            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin:22px 0;">
-              <div style="background:var(--primary-bg); padding:12px 6px; border-radius:14px;">
-                <div style="font-size:20px; font-weight:800; color:var(--primary);">${acc}%</div>
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin:18px 0 12px;">
+              <div style="background:var(--primary-bg); padding:10px 6px; border-radius:14px;">
+                <div style="font-size:19px; font-weight:800; color:var(--primary);">${acc}%</div>
                 <div style="font-size:11px; color:var(--muted);">首次正确率</div>
               </div>
-              <div style="background:var(--orange-bg); padding:12px 6px; border-radius:14px;">
-                <div style="font-size:20px; font-weight:800; color:var(--orange);">+${session.earnedXp}</div>
-                <div style="font-size:11px; color:var(--muted);">获得 XP</div>
+              <div style="background:#FEF3C7; padding:10px 6px; border-radius:14px;">
+                <div style="font-size:19px; font-weight:800; color:#B45309;">+${session.earnedCoins || 0}</div>
+                <div style="font-size:11px; color:#92400E;">🪙 能量币</div>
               </div>
-              <div style="background:var(--green-bg); padding:12px 6px; border-radius:14px;">
-                <div style="font-size:20px; font-weight:800; color:var(--green-dark);">🔥 ${state.streak}</div>
-                <div style="font-size:11px; color:var(--muted);">当前连击</div>
+              <div style="background:#F3E8FF; padding:10px 6px; border-radius:14px;">
+                <div style="font-size:19px; font-weight:800; color:#7C3AED;">+${session.earnedTickets || 0}</div>
+                <div style="font-size:11px; color:#6B21A8;">🎟️ 盲盒券</div>
               </div>
             </div>
 
-            <button class="btn btn-primary btn-full" onclick="closeEngine()">返回主页继续冲刺</button>
+            <div style="font-size:12.5px; color:var(--green-dark); font-weight:700; background:var(--green-bg); padding:8px 12px; border-radius:10px; margin-bottom:16px;">
+              ⚡ 获得 +${session.earnedXp} XP ｜ 🔥 当前连击 ${state.streak} 题 ｜ 现有盲盒券 ${state.tickets || 0} 张
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              ${(state.tickets || 0) > 0 ? `<button class="btn btn-orange btn-full" onclick="closeEngine(); switchTab('mecha');">🎁 立即去抽机甲盲盒（剩 ${state.tickets} 张券）→</button>` : ''}
+              ${session.mode === "math_drill" ? `<button class="btn btn-green btn-full" onclick="startMathDrill(${session.day})">♾️ 趁手感好，再来一组 10 题变式</button>` : ''}
+              <button class="btn btn-primary btn-full" onclick="closeEngine()">返回今日路线图</button>
+            </div>
           </div>
         `;
         return;
       }
 
-      // quiz 或 retry 阶段
-      const q = session.queue[session.idx];
-      const total = session.queue.length;
-      const pct = Math.round(((session.idx) / total) * 80) + 15;
-      document.getElementById("engProgFill").style.width = Math.min(95, pct) + "%";
+      // 5. 限时阶段大测界面
+      if (session.phase === "exam") {
+        const q = session.queue[session.idx];
+        const total = session.queue.length;
+        const answeredCount = Object.keys(session.examAnswers).length;
+        document.getElementById("engProgFill").style.width = Math.round((answeredCount / total) * 100) + "%";
+        const letters = ["A", "B", "C", "D"];
+        const chosenIdx = session.examAnswers[session.idx];
 
-      // 每次渲染新题时自动打乱选项顺序
-      if (!session.currentShuffledOpts) {
-        session.currentShuffledOpts = shuffle(
-          q.opts.map((text, origIdx) => ({ text, isCorrect: origIdx === q.ans }))
-        );
+        body.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span class="micro-badge" style="margin-bottom:0; background:#FEF2F2; color:var(--red);">🏆 ${session.examCfg.title}</span>
+            <span class="tag tag-blue">已答 ${answeredCount}/${total}</span>
+          </div>
+
+          <div class="exam-q-nav">
+            ${session.queue.map((_, i) => `
+              <button class="exam-q-dot ${i === session.idx ? 'current' : ''} ${session.examAnswers[i] !== undefined ? 'answered' : ''}" onclick="jumpExamQ(${i})">${i + 1}</button>
+            `).join("")}
+          </div>
+
+          <div class="q-card">
+            <div style="font-size:12px; font-weight:700; color:var(--primary); margin-bottom:6px;">第 ${session.idx + 1} 题 · ${q.tag}</div>
+            <div class="q-text">${q.q}</div>
+            ${q.subj === "en" ? `<button class="btn btn-outline btn-sm" style="margin-top:10px; color:var(--primary); border-color:#93C5FD;" onclick="speakSessionAudio('q')">🔊 朗读题干</button>` : ''}
+          </div>
+
+          <div class="opt-list">
+            ${q.shuffledOpts.map((o, i) => `
+              <button class="opt-btn ${chosenIdx === i ? 'correct' : ''}" style="${chosenIdx === i ? 'border-color:var(--primary); background:var(--primary-bg); color:var(--primary);' : ''}" onclick="selectExamOption(${i})">
+                <span class="opt-key" style="${chosenIdx === i ? 'background:var(--primary); color:#fff;' : ''}">${letters[i]}</span>
+                <span>${o.text}</span>
+              </button>
+            `).join("")}
+          </div>
+
+          <div style="display:flex; gap:10px; margin-top:18px;">
+            <button class="btn btn-outline" style="flex:1;" ${session.idx === 0 ? 'disabled' : ''} onclick="jumpExamQ(${session.idx - 1})">← 上一题</button>
+            ${session.idx + 1 < total
+              ? `<button class="btn btn-primary" style="flex:1;" onclick="jumpExamQ(${session.idx + 1})">下一题 →</button>`
+              : `<button class="btn btn-green" style="flex:1.4;" onclick="submitExam()">✅ 交卷判分</button>`}
+          </div>
+          ${answeredCount === total && session.idx + 1 < total ? `<button class="btn btn-green btn-full" style="margin-top:10px;" onclick="submitExam()">✅ 全部答完，立即交卷判分</button>` : ''}
+        `;
+        return;
       }
 
-      const letters = ["A", "B", "C", "D"];
+      // 6. 限时大测成绩单
+      if (session.phase === "exam_result") {
+        document.getElementById("engProgFill").style.width = "100%";
+        const res = session.examResult;
+        body.innerHTML = `
+          <div class="card" style="text-align:center; padding:24px 16px;">
+            <div style="font-size:44px;">🏆</div>
+            <h2 style="font-size:20px; font-weight:800; color:var(--primary); margin-top:4px;">${session.examCfg.title} · 成绩单</h2>
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin:18px 0;">
+              <div style="background:var(--primary-bg); padding:12px 6px; border-radius:14px;">
+                <div style="font-size:22px; font-weight:800; color:var(--primary);">${res.score}分</div>
+                <div style="font-size:11px; color:var(--muted);">卷面百分制</div>
+              </div>
+              <div style="background:var(--green-bg); padding:12px 6px; border-radius:14px;">
+                <div style="font-size:22px; font-weight:800; color:var(--green-dark);">~${res.est450}</div>
+                <div style="font-size:11px; color:var(--muted);">折合450分制</div>
+              </div>
+              <div style="background:var(--red-bg); padding:12px 6px; border-radius:14px;">
+                <div style="font-size:22px; font-weight:800; color:var(--red);">${res.wrongList.length}题</div>
+                <div style="font-size:11px; color:var(--muted);">已自动入错题本</div>
+              </div>
+            </div>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">
+              ${res.est450 >= 300 ? '🔥 已达到广东公办大专 300+ 冲刺线！继续保持把错题清零！' : '💪 稳扎稳打！所有错题已自动加入「错题回炉」与明日热身，吃透它们马上就能涨分！'}
+            </p>
+            <button class="btn btn-primary btn-full" onclick="closeEngine()">完成测验，返回主页</button>
+          </div>
+
+          ${res.wrongList.length ? `
+            <div class="section-title" style="margin-top:16px;">❌ 本次测验错题解析（已自动收编）</div>
+            ${res.wrongList.map((w, idx) => `
+              <div class="mistake-item">
+                <div style="font-size:13.5px; font-weight:700; margin-bottom:6px; white-space:pre-wrap;">${idx + 1}. ${w.q.q}</div>
+                <div style="font-size:12.5px; color:var(--red);">你的选择：${w.chosenText}</div>
+                <div style="font-size:12.5px; color:var(--green-dark); font-weight:700; margin-top:2px;">正确答案：${w.correctText}</div>
+                <div style="font-size:12.5px; color:var(--text); margin-top:6px;">【解析】${w.q.exp}</div>
+              </div>
+            `).join("")}
+          ` : ''}
+        `;
+        return;
+      }
+
+      // 7. 普通做题 / 回马枪阶段（支持选择题 + 填空题）
+      const q = session.queue[session.idx];
+      const total = session.queue.length;
+      const pct = Math.round((session.idx / total) * 80) + 15;
+      document.getElementById("engProgFill").style.width = Math.min(95, pct) + "%";
+
       const badgeTxt = session.phase === "retry"
         ? `⚡ 回马枪重做 (${session.idx + 1}/${total})`
-        : (session.mode === "mistake" ? `🔥 错题斩杀 (${session.idx + 1}/${total})` : `📝 实战做题 (${session.idx + 1}/${total})`);
+        : (session.mode === "mistake" ? `🔥 错题斩杀 (${session.idx + 1}/${total})` : `📝 ${session.title || "实战做题"} (${session.idx + 1}/${total})`);
+      const parentLvl = LEVELS.find(l => l.id === q.levelId);
+      const mnemonicHint = parentLvl ? parentLvl.lesson.mnemonic : q.tip;
+
+      let answerAreaHtml = "";
+      if (q.type === "fill") {
+        answerAreaHtml = `
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <input type="text" id="fillInput" class="fill-input" placeholder="在这里输入答案（点击提交核对）..." autocomplete="off" onkeydown="if(event.key==='Enter') submitFillAnswer()" />
+            <button class="btn btn-primary btn-full" id="btnSubmitFill" onclick="submitFillAnswer()">✅ 提交答案</button>
+          </div>
+        `;
+      } else {
+        if (!session.currentShuffledOpts) {
+          session.currentShuffledOpts = shuffle(
+            q.opts.map((text, origIdx) => ({ text, isCorrect: origIdx === q.ans }))
+          );
+        }
+        const letters = ["A", "B", "C", "D"];
+        answerAreaHtml = `
+          <div class="opt-list" id="optList">
+            ${session.currentShuffledOpts.map((o, i) => `
+              <button class="opt-btn" id="opt_${i}" onclick="selectOption(${i})">
+                <span class="opt-key">${letters[i]}</span>
+                <span>${o.text}</span>
+              </button>
+            `).join("")}
+          </div>
+        `;
+      }
 
       body.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -2073,17 +3964,16 @@
 
         <div class="q-card">
           <div class="q-text">${q.q}</div>
-          ${q.audio ? `<button class="btn btn-outline btn-sm" style="margin-top:10px;" onclick="speakEnglish('${q.audio.replace(/'/g, "\\'")}')">🔊 听句朗读</button>` : ''}
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+            <button class="btn btn-outline btn-sm" style="color:#C2410C; border-color:#FDBA74; background:var(--orange-bg);" onclick="toggleHintBox()">💡 偷看口诀提示</button>
+            ${q.subj === "en" ? `<button class="btn btn-outline btn-sm" style="color:var(--primary); border-color:#93C5FD; background:var(--primary-bg);" onclick="speakSessionAudio('q')">🔊 朗读英文</button>` : ''}
+          </div>
+          <div class="hint-box" id="qHintBox">
+            <strong>💡 考场口诀锦囊（不直接给答案，帮你回忆思路）：</strong><br/>${mnemonicHint}
+          </div>
         </div>
 
-        <div class="opt-list" id="optList">
-          ${session.currentShuffledOpts.map((o, i) => `
-            <button class="opt-btn" id="opt_${i}" onclick="selectOption(${i})">
-              <span class="opt-key">${letters[i]}</span>
-              <span>${o.text}</span>
-            </button>
-          `).join("")}
-        </div>
+        ${answerAreaHtml}
 
         <div class="feedback-panel" id="fbPanel">
           <div class="fb-title" id="fbTitle"></div>
@@ -2110,15 +4000,95 @@
       renderEngine();
     }
 
+    function handleAnswerResult(q, isRight) {
+      state.totalAnswered++;
+      if (!state.seenQuestions) state.seenQuestions = {};
+      state.seenQuestions[q.id] = true;
+      if (q.subj && state.subjStats && state.subjStats[q.subj]) {
+        state.subjStats[q.subj].a++;
+        if (isRight) state.subjStats[q.subj].c++;
+      }
+      let triggerClinic = false;
+
+      if (isRight) {
+        state.totalCorrect++;
+        state.streak++;
+        if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+        const gain = session.phase === "retry" ? 10 : 15;
+        const coinGain = session.phase === "retry" ? 4 : (state.streak >= 3 ? 10 : 6);
+        state.xp += gain;
+        state.coins = (state.coins || 0) + coinGain;
+        session.earnedXp += gain;
+        session.earnedCoins = (session.earnedCoins || 0) + coinGain;
+        SFX.correct(state.streak);
+
+        if (session.phase === "quiz") session.firstTryCorrect++;
+
+        // 错题回炉或每日热身答对，斩杀进度 +1
+        if ((session.mode === "mistake" || session.mode === "warmup") && state.mistakes[q.id]) {
+          state.mistakes[q.id].streakCorrect = Math.min(2, state.mistakes[q.id].streakCorrect + 1);
+          if (state.mistakes[q.id].streakCorrect === 1) {
+            state.mistakes[q.id].nextReviewDay = state.selectedDay + 1;
+          }
+        }
+      } else {
+        state.streak = 0;
+        SFX.wrong();
+        ensureQuestionStored(q);
+        session.wrongCounts[q.id] = (session.wrongCounts[q.id] || 0) + 1;
+
+        if (!state.mistakes[q.id]) {
+          state.mistakes[q.id] = { qId: q.id, wrongCount: 1, streakCorrect: 0, nextReviewDay: state.selectedDay + 1 };
+        } else {
+          state.mistakes[q.id].wrongCount++;
+          state.mistakes[q.id].streakCorrect = 0;
+          state.mistakes[q.id].nextReviewDay = state.selectedDay + 1;
+        }
+
+        // 错满 2 次：不再加入今天的死磕重做，弹出急诊归纳卡并排期到明天！
+        if (session.wrongCounts[q.id] >= 2) {
+          triggerClinic = true;
+          session.clinicQuestion = q;
+        } else if (!session.missedInSession.some(item => item.id === q.id)) {
+          session.missedInSession.push(q);
+        }
+      }
+
+      saveState();
+      const streakEl = document.getElementById("engStreakPill");
+      if (streakEl) streakEl.textContent = `🔥 ${state.streak} 连击`;
+
+      if (triggerClinic) {
+        session.prevPhase = session.phase;
+        session.phase = "clinic";
+        renderEngine();
+        return;
+      }
+
+      // 显示即时反馈面板
+      const fb = document.getElementById("fbPanel");
+      fb.classList.add("show", isRight ? "is-correct" : "is-wrong");
+      const mRecord = state.mistakes[q.id];
+      let titleMsg = isRight ? "✅ 回答正确！记忆强化 +1" : "❌ 答错了，已自动收入错题本！";
+      if (isRight && (session.mode === "mistake" || session.mode === "warmup") && mRecord) {
+        titleMsg = mRecord.streakCorrect >= 2 ? "🎉 连续答对 2 次！该错题已彻底斩杀！" : "✅ 斩杀进度 1/2！明天再对一次即可彻底清零！";
+      }
+      const correctStr = q.type === "fill" ? `正确答案：${q.answer}。` : "";
+      document.getElementById("fbTitle").textContent = titleMsg;
+      document.getElementById("fbExp").textContent = `${correctStr}【解析】${q.exp}`;
+      document.getElementById("fbTip").textContent = "💡 " + q.tip;
+      const nextBtn = document.getElementById("fbNextBtn");
+      nextBtn.className = `btn btn-full ${isRight ? 'btn-green' : 'btn-red'}`;
+      nextBtn.textContent = session.idx + 1 < session.queue.length ? "下一题 →" : "查看结果 →";
+    }
+
     function selectOption(optIdx) {
       if (session.answered) return;
       session.answered = true;
-
       const q = session.queue[session.idx];
       const chosen = session.currentShuffledOpts[optIdx];
       const isRight = chosen.isCorrect;
 
-      // 锁定所有按钮并高亮
       session.currentShuffledOpts.forEach((o, i) => {
         const btn = document.getElementById("opt_" + i);
         btn.disabled = true;
@@ -2126,56 +4096,39 @@
         else if (i === optIdx && !isRight) btn.classList.add("wrong");
       });
 
-      // 更新全局统计
-      state.totalAnswered++;
-      if (isRight) {
-        state.totalCorrect++;
-        state.streak++;
-        if (state.streak > state.maxStreak) state.maxStreak = state.streak;
-        const gain = session.phase === "retry" ? 10 : 15;
-        state.xp += gain;
-        session.earnedXp += gain;
+      handleAnswerResult(q, isRight);
+    }
 
-        if (session.phase === "quiz") session.firstTryCorrect++;
-
-        // 如果这道题在错题本里，且是错题重做模式，斩杀进度 +1
-        if (session.mode === "mistake" && state.mistakes[q.id]) {
-          state.mistakes[q.id].streakCorrect = Math.min(2, state.mistakes[q.id].streakCorrect + 1);
-        }
-      } else {
-        state.streak = 0;
-        // 收入全局错题本，斩杀进度归零
-        if (!state.mistakes[q.id]) {
-          state.mistakes[q.id] = { qId: q.id, wrongCount: 1, streakCorrect: 0 };
-        } else {
-          state.mistakes[q.id].wrongCount++;
-          state.mistakes[q.id].streakCorrect = 0;
-        }
-        // 加入本关回马枪队列
-        if (!session.missedInSession.some(item => item.id === q.id)) {
-          session.missedInSession.push(q);
-        }
+    function submitFillAnswer() {
+      if (session.answered) return;
+      const input = document.getElementById("fillInput");
+      const raw = (input ? input.value : "").trim();
+      if (!raw) {
+        showToast("请先输入你的答案哦");
+        return;
       }
-      saveState();
-      document.getElementById("engStreakPill").textContent = `🔥 ${state.streak} 连击`;
+      session.answered = true;
+      const q = session.queue[session.idx];
+      const norm = raw.toLowerCase().replace(/\s+/g, " ");
+      const validList = (q.accept || [q.answer]).map(a => a.toLowerCase().trim());
+      const isRight = validList.includes(norm);
 
-      // 显示即时反馈面板
-      const fb = document.getElementById("fbPanel");
-      fb.classList.add("show", isRight ? "is-correct" : "is-wrong");
-      const mRecord = state.mistakes[q.id];
-      let titleMsg = isRight ? "✅ 回答正确！记忆强化 +1" : "❌ 答错了，已自动收入错题本！";
-      if (isRight && session.mode === "mistake" && mRecord) {
-        titleMsg = mRecord.streakCorrect >= 2 ? "🎉 连续答对 2 次！该错题已彻底斩杀！" : "✅ 斩杀进度 1/2！下次再对一次即可清零！";
-      }
-      document.getElementById("fbTitle").textContent = titleMsg;
-      document.getElementById("fbExp").textContent = "【解析】" + q.exp;
-      document.getElementById("fbTip").textContent = "💡 " + q.tip;
-      const nextBtn = document.getElementById("fbNextBtn");
-      nextBtn.className = `btn btn-full ${isRight ? 'btn-green' : 'btn-red'}`;
-      nextBtn.textContent = session.idx + 1 < session.queue.length ? "下一题 →" : "查看结果 →";
+      input.disabled = true;
+      input.classList.add(isRight ? "correct" : "wrong");
+      const btn = document.getElementById("btnSubmitFill");
+      if (btn) btn.style.display = "none";
+
+      handleAnswerResult(q, isRight);
+    }
+
+    function dismissClinicAndContinue() {
+      session.clinicQuestion = null;
+      session.phase = session.prevPhase || "quiz";
+      nextQuestion();
     }
 
     function nextQuestion() {
+      if (!session) return;
       session.answered = false;
       session.currentShuffledOpts = null;
       session.idx++;
@@ -2185,99 +4138,547 @@
         return;
       }
 
-      // 如果有错题，触发回马枪（错题回炉模式也支持当场巩固）
-      if (session.missedInSession.length > 0) {
+      // 若本次做题有做错且未达2次的题，触发「错题回马枪」
+      if (session.missedInSession && session.missedInSession.length > 0) {
         session.phase = "retry_intro";
         renderEngine();
         return;
       }
 
-      // 全部做对，进入结算
+      // 写入各模式的完成状态 + 发放即时通关盲盒券与能量币
+      if (!state.drillsCompleted) state.drillsCompleted = {};
+      const acc = Math.round((session.firstTryCorrect / Math.max(1, session.totalFirstTry)) * 100);
+      let bonusCoins = 25;
+      let bonusTickets = 1;
+
       if (session.mode === "level") {
-        const acc = Math.round((session.firstTryCorrect / session.totalFirstTry) * 100);
         if (!state.completedLevels[session.level.id]) {
           state.xp += session.level.xp;
           session.earnedXp += session.level.xp;
+          bonusCoins = session.level.id === "d0_intro" ? 50 : 35;
+        } else {
+          bonusCoins = 15;
         }
         state.completedLevels[session.level.id] = { accuracy: acc };
-        saveState();
+      } else if (session.mode === "warmup") {
+        state.drillsCompleted[`d${session.day}_warmup`] = true;
+        bonusCoins = 30;
+      } else if (session.mode === "math_drill") {
+        const k = `d${session.day}_math_drill`;
+        state.drillsCompleted[k] = (state.drillsCompleted[k] || 0) + 1;
+        bonusCoins = 45;
+      } else if (session.mode === "fill_drill") {
+        state.drillsCompleted[`d${session.day}_${session.subj}_fill`] = true;
+        bonusCoins = 30;
+      } else if (session.mode === "daily_test") {
+        state.drillsCompleted[`d${session.day}_daily_test`] = acc;
+        bonusCoins = 50;
+        bonusTickets = acc >= 80 ? 2 : 1;
       }
+
+      state.coins = (state.coins || 0) + bonusCoins;
+      state.tickets = (state.tickets || 0) + bonusTickets;
+      session.earnedCoins = (session.earnedCoins || 0) + bonusCoins;
+      session.earnedTickets = (session.earnedTickets || 0) + bonusTickets;
+
+      saveState();
       session.phase = "result";
+      stopStudyTimer();
+      SFX.clear();
+      launchConfetti(42);
       renderEngine();
     }
 
+    // 限时大测交互
+    function jumpExamQ(newIdx) {
+      if (!session || newIdx < 0 || newIdx >= session.queue.length) return;
+      session.idx = newIdx;
+      renderEngine();
+    }
+
+    function selectExamOption(optIdx) {
+      if (!session || session.phase !== "exam") return;
+      session.examAnswers[session.idx] = optIdx;
+      renderEngine();
+    }
+
+    function submitExam() {
+      if (!session || session.phase !== "exam") return;
+      stopStudyTimer();
+      let correctCnt = 0;
+      const wrongList = [];
+
+      session.queue.forEach((q, idx) => {
+        const chosenIdx = session.examAnswers[idx];
+        const chosen = chosenIdx !== undefined ? q.shuffledOpts[chosenIdx] : null;
+        const correctOpt = q.shuffledOpts.find(o => o.isCorrect);
+        state.totalAnswered++;
+        if (!state.seenQuestions) state.seenQuestions = {};
+        state.seenQuestions[q.id] = true;
+        if (q.subj && state.subjStats && state.subjStats[q.subj]) {
+          state.subjStats[q.subj].a++;
+          if (chosen && chosen.isCorrect) state.subjStats[q.subj].c++;
+        }
+        if (chosen && chosen.isCorrect) {
+          correctCnt++;
+          state.totalCorrect++;
+        } else {
+          ensureQuestionStored(q);
+          if (!state.mistakes[q.id]) {
+            state.mistakes[q.id] = { qId: q.id, wrongCount: 1, streakCorrect: 0, nextReviewDay: state.selectedDay + 1 };
+          } else {
+            state.mistakes[q.id].wrongCount++;
+            state.mistakes[q.id].streakCorrect = 0;
+            state.mistakes[q.id].nextReviewDay = state.selectedDay + 1;
+          }
+          wrongList.push({
+            q,
+            chosenText: chosen ? chosen.text : "（未作答）",
+            correctText: correctOpt ? correctOpt.text : q.opts[q.ans]
+          });
+        }
+      });
+
+      const score = Math.round((correctCnt / session.queue.length) * 100);
+      const est450 = Math.round(score * 3.8 + 30); // 折合广东3+证书 450 分制预估（含作文保底）
+      state.xp += 100;
+      state.coins = (state.coins || 0) + 80;
+      state.tickets = (state.tickets || 0) + 2;
+      if (!state.examRecords) state.examRecords = {};
+      state.examRecords[session.examCfg.id] = {
+        title: session.examCfg.title,
+        score,
+        est450: Math.min(435, est450),
+        wrongCount: wrongList.length,
+        date: new Date().toLocaleDateString("zh-CN")
+      };
+      saveState();
+      SFX.clear();
+      launchConfetti(50);
+
+      session.examResult = { score, est450: Math.min(435, est450), wrongList };
+      session.phase = "exam_result";
+      renderEngine();
+    }
+
+    function toggleHintBox() {
+      const box = document.getElementById("qHintBox");
+      if (box) box.classList.toggle("show");
+    }
+
     // =========================================================================
-    // 7. TAB 2：错题回炉渲染
+    // 7. TAB 2 错题回炉 + 半透明手指草稿板 + TAB 2.5 战神机甲与盲盒系统
     // =========================================================================
-    function setMistakeFilter(f, btnEl) {
+    function setMistakeFilter(f, btn) {
       mistakeFilter = f;
-      document.querySelectorAll("#mistakeFilters .filter-pill").forEach(b => b.classList.remove("active"));
-      btnEl.classList.add("active");
+      document.querySelectorAll("#mistakeFilters .filter-pill").forEach(p => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
       renderMistakes();
     }
 
     function renderMistakes() {
-      const list = getActiveMistakes(mistakeFilter);
       const wrap = document.getElementById("mistakeList");
-      const btn = document.getElementById("btnStartMistakeLoop");
-      btn.textContent = `🔥 打乱重做全部错题 (${list.length}题)`;
+      if (!wrap) return;
+      const list = getActiveMistakes(mistakeFilter);
+      const startBtn = document.getElementById("btnStartMistakeLoop");
+      if (startBtn) {
+        startBtn.disabled = list.length === 0;
+        startBtn.style.opacity = list.length === 0 ? "0.5" : "1";
+      }
 
       if (!list.length) {
         wrap.innerHTML = `
-          <div class="card" style="text-align:center; padding:36px 16px;">
-            <div style="font-size:42px; margin-bottom:8px;">✨</div>
-            <div style="font-size:16px; font-weight:800; color:var(--green-dark);">太棒了！当前没有待消灭的错题</div>
-            <p style="font-size:13px; color:var(--muted); margin-top:6px;">去「今日闯关」或「随机实战」继续刷题检验掌握度吧！</p>
+          <div class="card" style="text-align:center; padding:32px 16px;">
+            <div style="font-size:44px; margin-bottom:8px;">✨</div>
+            <h3 style="font-size:16px; font-weight:800; color:var(--green-dark);">当前没有待消灭的错题！</h3>
+            <p style="font-size:13px; color:var(--muted); margin-top:4px;">做错的题目会自动收编到这里，连续答对 2 次即可彻底斩杀。</p>
           </div>
         `;
         return;
       }
 
-      const subjName = { math: "数学", en: "英语", cn: "语文" };
+      const subjName = { math: "📐 数学", en: "🗣️ 英语", cn: "📖 语文" };
       wrap.innerHTML = list.map(m => {
-        const q = QUESTION_MAP[m.qId];
+        const q = getQuestionById(m.qId);
+        if (!q) return "";
+        const ansText = q.type === "fill" ? q.answer : q.opts[q.ans];
         return `
           <div class="mistake-item">
             <div class="mistake-head">
-              <div>
-                <span class="tag tag-red">${subjName[q.subj]}</span>
-                <span class="tag tag-blue">${q.tag}</span>
-                <span style="font-size:11px; color:var(--muted); margin-left:4px;">错 ${m.wrongCount} 次</span>
-              </div>
-              <div class="slay-dots" title="连续答对2次彻底斩杀">
+              <span class="tag tag-blue">${subjName[q.subj] || "综合"} · ${q.tag || "高频考点"}</span>
+              <span class="slay-dots">
                 斩杀进度 ${m.streakCorrect}/2
                 <span class="slay-dot ${m.streakCorrect >= 1 ? 'filled' : ''}"></span>
                 <span class="slay-dot ${m.streakCorrect >= 2 ? 'filled' : ''}"></span>
-              </div>
+              </span>
             </div>
-            <div style="font-size:14px; font-weight:700; margin-bottom:8px; white-space:pre-wrap;">${q.q}</div>
-            <details style="font-size:13px; color:var(--muted); background:#F8FAFC; padding:8px 10px; border-radius:10px;">
-              <summary style="cursor:pointer; font-weight:700; color:var(--primary);">点击查看正确答案与解析</summary>
-              <div style="margin-top:6px; color:var(--green-dark); font-weight:700;">正确答案：${q.opts[q.ans]}</div>
-              <div style="margin-top:4px; color:var(--text);">${q.exp}</div>
-              <div style="margin-top:4px; color:var(--orange); font-weight:600;">💡 ${q.tip}</div>
-            </details>
+            <div style="font-size:14px; font-weight:700; color:var(--text); white-space:pre-wrap; margin-bottom:8px;">${q.q}</div>
+            <div style="font-size:12.5px; color:var(--green-dark); font-weight:700;">✅ 正确答案：${ansText}</div>
+            <div style="font-size:12.5px; color:var(--muted); margin-top:4px; line-height:1.55;">【解析】${q.exp}</div>
+            <div style="font-size:12px; color:#C2410C; font-weight:700; margin-top:6px;">💡 ${q.tip}</div>
           </div>
         `;
       }).join("");
     }
 
+    // --- 半透明手指草稿板 ---
+    let scratchInited = false;
+    let scratchDrawing = false;
+    let scratchColor = "#0F172A";
+    let scratchCtx = null;
+
+    function initScratchpad() {
+      const canvas = document.getElementById("scratchCanvas");
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      scratchCtx = canvas.getContext("2d");
+      scratchCtx.lineCap = "round";
+      scratchCtx.lineJoin = "round";
+      scratchCtx.lineWidth = 3.2;
+
+      if (scratchInited) return;
+      scratchInited = true;
+
+      const getPos = e => {
+        const t = e.touches ? e.touches[0] : e;
+        return { x: t.clientX, y: t.clientY };
+      };
+      const startDraw = e => {
+        e.preventDefault();
+        scratchDrawing = true;
+        const p = getPos(e);
+        scratchCtx.strokeStyle = scratchColor;
+        scratchCtx.beginPath();
+        scratchCtx.moveTo(p.x, p.y);
+      };
+      const moveDraw = e => {
+        if (!scratchDrawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        scratchCtx.lineTo(p.x, p.y);
+        scratchCtx.stroke();
+      };
+      const endDraw = () => { scratchDrawing = false; };
+
+      canvas.addEventListener("mousedown", startDraw);
+      canvas.addEventListener("mousemove", moveDraw);
+      window.addEventListener("mouseup", endDraw);
+      canvas.addEventListener("touchstart", startDraw, { passive: false });
+      canvas.addEventListener("touchmove", moveDraw, { passive: false });
+      canvas.addEventListener("touchend", endDraw);
+    }
+
+    function openScratchpad() {
+      const ov = document.getElementById("scratchOverlay");
+      if (!ov) return;
+      ov.classList.add("open");
+      initScratchpad();
+    }
+
+    function closeScratchpad() {
+      const ov = document.getElementById("scratchOverlay");
+      if (ov) ov.classList.remove("open");
+    }
+
+    function clearScratchpad() {
+      const canvas = document.getElementById("scratchCanvas");
+      if (canvas && scratchCtx) {
+        scratchCtx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function setPenColor(color, btn) {
+      scratchColor = color;
+      document.querySelectorAll(".pen-dot").forEach(d => d.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    // --- 战神机甲拼装、盲盒抽奖与现实奖励兑换所 ---
+    function getMechaUnlockedCount() {
+      const m = state.mecha || {};
+      return MECHA_PARTS.filter(p => (m[p.id] || 0) >= 1).length;
+    }
+
+    function getMechaTotalPower() {
+      const m = state.mecha || {};
+      let power = 100 + Math.floor((state.xp || 0) * 0.5);
+      MECHA_PARTS.forEach(p => {
+        const lv = m[p.id] || 0;
+        if (lv > 0) power += p.powerBase * lv;
+      });
+      return power;
+    }
+
+    function getMechaRankName(power) {
+      if (power >= 3000) return "春考战神机甲 · 金榜终极形态";
+      if (power >= 2000) return "春考战神机甲 · 冲刺超频形态";
+      if (power >= 1200) return "春考战神机甲 · 强袭战斗形态";
+      if (power >= 500) return "春考战神机甲 · 觉醒形态";
+      return "春考战神机甲 · 新兵待装型";
+    }
+
+    function buildMechaSvg() {
+      const m = state.mecha || {};
+      const on = id => (m[id] || 0) >= 1;
+      const gold = id => (m[id] || 0) >= 3;
+      const fillOf = (id, col) => gold(id) ? "#F59E0B" : (on(id) ? col : "rgba(148,163,184,0.22)");
+      const strokeOf = id => gold(id) ? "#FDE68A" : (on(id) ? "#93C5FD" : "#475569");
+
+      return `
+        <svg width="200" height="190" viewBox="0 0 200 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- 推进翼 -->
+          <polygon points="62,72 16,42 26,96 62,102" fill="${fillOf('wings', '#3B82F6')}" stroke="${strokeOf('wings')}" stroke-width="2.5"/>
+          <polygon points="138,72 184,42 174,96 138,102" fill="${fillOf('wings', '#3B82F6')}" stroke="${strokeOf('wings')}" stroke-width="2.5"/>
+          <!-- 头盔 -->
+          <rect x="76" y="20" width="48" height="36" rx="10" fill="${fillOf('head', '#2563EB')}" stroke="${strokeOf('head')}" stroke-width="2.5"/>
+          <rect x="85" y="32" width="30" height="10" rx="4" fill="${on('head') ? '#34D399' : '#334155'}"/>
+          <line x1="100" y1="20" x2="100" y2="8" stroke="${strokeOf('head')}" stroke-width="3" stroke-linecap="round"/>
+          <!-- 装甲躯干 -->
+          <rect x="64" y="62" width="72" height="58" rx="12" fill="${fillOf('armor', '#1D4ED8')}" stroke="${strokeOf('armor')}" stroke-width="2.5"/>
+          <!-- 能量核心 -->
+          <circle cx="100" cy="90" r="14" fill="${fillOf('core', '#10B981')}" stroke="${strokeOf('core')}" stroke-width="2.5"/>
+          <circle cx="100" cy="90" r="6" fill="${on('core') ? '#ECFDF5' : '#475569'}"/>
+          <!-- 激光斩剑（右手武器） -->
+          <rect x="142" y="68" width="16" height="44" rx="6" fill="${fillOf('weapon', '#EA580C')}" stroke="${strokeOf('weapon')}" stroke-width="2"/>
+          <polygon points="150,18 158,68 142,68" fill="${on('weapon') ? '#FBBF24' : 'rgba(148,163,184,0.2)'}" stroke="${strokeOf('weapon')}" stroke-width="2"/>
+          <!-- 左手护盾 -->
+          <rect x="42" y="68" width="16" height="44" rx="6" fill="${fillOf('armor', '#1D4ED8')}" stroke="${strokeOf('armor')}" stroke-width="2"/>
+          <!-- 疾风战靴 -->
+          <rect x="70" y="126" width="22" height="46" rx="7" fill="${fillOf('legs', '#0EA5E9')}" stroke="${strokeOf('legs')}" stroke-width="2.5"/>
+          <rect x="108" y="126" width="22" height="46" rx="7" fill="${fillOf('legs', '#0EA5E9')}" stroke="${strokeOf('legs')}" stroke-width="2.5"/>
+        </svg>
+      `;
+    }
+
+    function renderMechaTab() {
+      const power = getMechaTotalPower();
+      const unlocked = getMechaUnlockedCount();
+      const rankEl = document.getElementById("mechaRankTitle");
+      if (rankEl) rankEl.textContent = getMechaRankName(power);
+      const pEl = document.getElementById("mechaPowerVal");
+      if (pEl) pEl.textContent = power;
+      const uEl = document.getElementById("mechaUnlockedText");
+      if (uEl) uEl.textContent = `${unlocked}/6`;
+      const svgBox = document.getElementById("mechaSvgBox");
+      if (svgBox) svgBox.innerHTML = buildMechaSvg();
+      const tEl = document.getElementById("ticketCountVal");
+      if (tEl) tEl.textContent = state.tickets || 0;
+      const cEl = document.getElementById("mechaCoinsBadge");
+      if (cEl) cEl.textContent = state.coins || 0;
+
+      const grid = document.getElementById("mechaPartsGrid");
+      if (grid) {
+        const m = state.mecha || {};
+        grid.innerHTML = MECHA_PARTS.map(p => {
+          const lv = m[p.id] || 0;
+          const isMax = lv >= 3;
+          const upCost = lv === 0 ? 80 : (lv === 1 ? 100 : 160);
+          return `
+            <div class="part-card ${isMax ? 'maxed' : (lv > 0 ? 'unlocked' : '')}">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:24px;">${p.icon}</span>
+                <span class="tag ${isMax ? 'tag-orange' : (lv > 0 ? 'tag-green' : 'tag-blue')}">
+                  ${isMax ? 'MAX Lv.3' : (lv > 0 ? 'Lv.' + lv : '未装配')}
+                </span>
+              </div>
+              <div style="font-size:13.5px; font-weight:800; color:var(--text);">${p.name}</div>
+              <div style="font-size:11px; color:var(--muted);">${p.desc}（+${p.powerBase * Math.max(1, lv)}战力）</div>
+              <button class="btn ${isMax ? 'btn-outline' : 'btn-primary'} btn-sm" style="width:100%; margin-top:4px;" ${isMax ? 'disabled' : ''} onclick="upgradeMechaPart('${p.id}')">
+                ${isMax ? '✨ 已满级金色涂装' : (lv === 0 ? `🪙 ${upCost} 币直接装配` : `🪙 ${upCost} 币升级 Lv.${lv + 1}`)}
+              </button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const shop = document.getElementById("rewardShopList");
+      if (shop) {
+        shop.innerHTML = REWARD_SHOP.map(item => `
+          <div class="shop-item">
+            <div>
+              <div style="font-size:14px; font-weight:800; color:var(--text);">${item.name}</div>
+              <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">${item.desc}</div>
+            </div>
+            <button class="btn ${(state.coins || 0) >= item.cost ? 'btn-orange' : 'btn-outline'} btn-sm" style="flex-shrink:0;" onclick="redeemReward('${item.id}')">
+              🪙 ${item.cost} 兑换
+            </button>
+          </div>
+        `).join("");
+      }
+
+      const vh = document.getElementById("voucherHistoryBox");
+      if (vh) {
+        const list = state.vouchers || [];
+        if (!list.length) {
+          vh.innerHTML = "";
+        } else {
+          vh.innerHTML = `
+            <div style="font-size:12px; font-weight:800; color:var(--primary); margin-bottom:6px;">🎟️ 已兑换奖励凭证（点击可再次复制发微信）</div>
+            ${list.slice(0, 5).map(v => `
+              <div style="background:var(--green-bg); border:1px dashed #6EE7B7; border-radius:10px; padding:8px 10px; font-size:12px; margin-bottom:6px; cursor:pointer;" onclick="copyText('${v.text.replace(/'/g, '')}', '凭证已复制，发给家长兑现吧！')">
+                <strong>${v.name}</strong> · 凭证号 ${v.code}（${v.date}）
+              </div>
+            `).join("")}
+          `;
+        }
+      }
+      renderTopBar();
+    }
+
+    function openBlindBox(payType) {
+      if (payType === "ticket") {
+        if ((state.tickets || 0) < 1) {
+          showToast("盲盒券不足！快去通关 1 个微课或变式练习免费领券吧！");
+          return;
+        }
+        state.tickets--;
+      } else {
+        if ((state.coins || 0) < 60) {
+          showToast("能量币不足 60 枚，答对几道题马上就够啦！");
+          return;
+        }
+        state.coins -= 60;
+      }
+
+      const m = state.mecha || {};
+      const locked = MECHA_PARTS.filter(p => (m[p.id] || 0) === 0);
+      const upgradable = MECHA_PARTS.filter(p => (m[p.id] || 0) > 0 && (m[p.id] || 0) < 3);
+
+      let rarity = "SR";
+      let title = "";
+      let desc = "";
+      let icon = "🎁";
+
+      if (locked.length > 0 && Math.random() < 0.72) {
+        const part = locked[randInt(0, locked.length - 1)];
+        state.mecha[part.id] = 1;
+        rarity = "SSR";
+        icon = part.icon;
+        title = `新部件解锁：${part.name}！`;
+        desc = `已自动装配到你的春考战神机甲，战力暴涨 +${part.powerBase}！`;
+      } else if (upgradable.length > 0 && Math.random() < 0.65) {
+        const part = upgradable[randInt(0, upgradable.length - 1)];
+        state.mecha[part.id] = (state.mecha[part.id] || 1) + 1;
+        rarity = state.mecha[part.id] >= 3 ? "SSR" : "SR";
+        icon = part.icon;
+        title = `${part.name} 升至 Lv.${state.mecha[part.id]}！`;
+        desc = state.mecha[part.id] >= 3 ? `触发金色涂装满级形态！战力再涨 +${part.powerBase}！` : `机甲性能大幅强化，战力 +${part.powerBase}！`;
+      } else {
+        const jackpot = randInt(55, 110);
+        state.coins = (state.coins || 0) + jackpot;
+        rarity = jackpot >= 90 ? "SSR" : "R";
+        icon = "🪙";
+        title = `能量币暴击 +${jackpot} 枚！`;
+        desc = `离兑换奶茶/自由娱乐券又近了一大步！`;
+      }
+
+      saveState();
+      SFX.gacha();
+      launchConfetti(48);
+
+      const box = document.getElementById("gachaModalContent");
+      box.innerHTML = `
+        <span class="rarity-badge rar-${rarity}">${rarity} 稀有掉落</span>
+        <div style="font-size:58px; margin:12px 0 6px;">${icon}</div>
+        <h3 style="font-size:19px; font-weight:800; color:var(--primary);">${title}</h3>
+        <p style="font-size:13.5px; color:var(--muted); margin:8px 0 18px;">${desc}</p>
+        <button class="btn btn-primary btn-full" onclick="closeGachaModal()">收下奖励，继续冲刺！</button>
+      `;
+      document.getElementById("gachaModal").classList.add("open");
+      renderMechaTab();
+    }
+
+    function closeGachaModal() {
+      document.getElementById("gachaModal").classList.remove("open");
+    }
+
+    function upgradeMechaPart(partId) {
+      const part = MECHA_PARTS.find(p => p.id === partId);
+      if (!part) return;
+      const lv = (state.mecha && state.mecha[partId]) || 0;
+      if (lv >= 3) return;
+      const cost = lv === 0 ? 80 : (lv === 1 ? 100 : 160);
+      if ((state.coins || 0) < cost) {
+        showToast(`能量币还差 ${cost - (state.coins || 0)} 枚，刷一轮题就够啦！`);
+        return;
+      }
+      state.coins -= cost;
+      state.mecha[partId] = lv + 1;
+      saveState();
+      SFX.upgrade();
+      launchConfetti(26);
+      showToast(`✨ ${part.name} 已升级至 Lv.${lv + 1}！`);
+      renderMechaTab();
+    }
+
+    function redeemReward(rewId) {
+      const item = REWARD_SHOP.find(r => r.id === rewId);
+      if (!item) return;
+      if ((state.coins || 0) < item.cost) {
+        showToast(`能量币不足！还差 ${item.cost - (state.coins || 0)} 枚能量币`);
+        return;
+      }
+      state.coins -= item.cost;
+      const code = "GD3-" + Math.floor(1000 + Math.random() * 9000);
+      const dateStr = new Date().toLocaleDateString("zh-CN");
+      const text = `【3+证书学习奖励兑换凭证】我用刷题赚的 ${item.cost} 能量币兑换了「${item.name}」！凭证号：${code}（${dateStr}），累计已刷 ${state.totalAnswered} 题，请家长查收兑现~`;
+      if (!state.vouchers) state.vouchers = [];
+      state.vouchers.unshift({ name: item.name, code, date: dateStr, text });
+      saveState();
+      SFX.clear();
+      launchConfetti(32);
+      copyText(text, "兑换成功！防伪凭证已复制，快去微信找家长兑现吧！");
+      renderMechaTab();
+    }
+
     // =========================================================================
-    // 8. TAB 4：战报与一键复制
+    // 8. TAB 4：战报、分科450分制实时估分、阶段测验记录与一键复制
     // =========================================================================
+    function getSubjectForecast() {
+      const st = state.subjStats || { math: { a: 0, c: 0 }, en: { a: 0, c: 0 }, cn: { a: 0, c: 0 } };
+      // 结合广东“3+证书”真实分值结构（含作文保底）动态估算实时提分进度
+      const calc = (base, maxAdd, s) => {
+        if (!s || s.a === 0) return base;
+        const rate = s.c / s.a;
+        const volumeFactor = Math.min(1, s.a / 20);
+        return Math.min(142, Math.round(base + maxAdd * rate * (0.45 + 0.55 * volumeFactor)));
+      };
+      const cn = calc(92, 32, st.cn);
+      const math = calc(76, 48, st.math);
+      const en = calc(48, 56, st.en);
+      return { cn, math, en, total: cn + math + en };
+    }
+
     function renderReport() {
       const clearedCount = Object.keys(state.completedLevels).length;
       const acc = state.totalAnswered ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 0;
-      document.getElementById("repCleared").textContent = `${clearedCount}/21`;
+      const totalSec = state.totalStudySeconds || 0;
+      const mins = Math.max(totalSec > 0 ? 1 : 0, Math.round(totalSec / 60));
+      const avgSec = state.totalAnswered ? Math.round(totalSec / state.totalAnswered) : 0;
+      const fc = getSubjectForecast();
+
+      document.getElementById("repCleared").textContent = `${clearedCount}/${LEVELS.length}`;
       document.getElementById("repAcc").textContent = `${acc}%`;
       document.getElementById("repSlain").textContent = getSlainCount();
+      document.getElementById("repTime").textContent = `${mins} 分钟`;
+      document.getElementById("repAvgTime").textContent = `${avgSec} 秒/题`;
 
       const subjs = [
-        { key: "math", name: "📐 数学（目标 105+）", color: "#2563EB" },
-        { key: "en", name: "🗣️ 英语（目标 85+）", color: "#F97316" },
-        { key: "cn", name: "📖 语文（目标 105+）", color: "#7C3AED" }
+        { key: "math", name: `📐 数学（目标105+ ｜ 实时估分 ~${fc.math}）`, color: "#2563EB" },
+        { key: "en", name: `🗣️ 英语（目标85+ ｜ 实时估分 ~${fc.en}）`, color: "#F97316" },
+        { key: "cn", name: `📖 语文（目标105+ ｜ 实时估分 ~${fc.cn}）`, color: "#7C3AED" }
       ];
-      document.getElementById("subjectBars").innerHTML = subjs.map(s => {
+      const forecastBanner = `
+        <div style="background:${fc.total >= 300 ? 'var(--green-bg)' : 'var(--primary-bg)'}; border:1.5px solid ${fc.total >= 300 ? '#6EE7B7' : '#BFDBFE'}; border-radius:14px; padding:12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:12px; font-weight:700; color:var(--muted);">🎯 450分制实时估分（公办大专目标 300+）</div>
+            <div style="font-size:12px; color:var(--text); margin-top:2px;">语 ~${fc.cn} ｜ 数 ~${fc.math} ｜ 英 ~${fc.en}</div>
+          </div>
+          <div style="font-size:24px; font-weight:900; color:${fc.total >= 300 ? 'var(--green-dark)' : 'var(--primary)'};">~${fc.total}分</div>
+        </div>
+      `;
+      document.getElementById("subjectBars").innerHTML = forecastBanner + subjs.map(s => {
         const all = LEVELS.filter(l => l.subj === s.key);
         const done = all.filter(l => state.completedLevels[l.id]).length;
         const pct = Math.round((done / all.length) * 100);
@@ -2293,26 +4694,92 @@
           </div>
         `;
       }).join("");
+
+      const examBox = document.getElementById("examHistoryBox");
+      if (examBox) {
+        const recs = Object.values(state.examRecords || {});
+        if (!recs.length) {
+          examBox.innerHTML = `<div style="font-size:13px; color:var(--muted);">暂未参加阶段大测。Day 3、Day 7、Day 10、Day 12、Day 15 均已内置全真限时测验！</div>`;
+        } else {
+          examBox.innerHTML = recs.map(r => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px dashed var(--border); font-size:13px;">
+              <div>
+                <div style="font-weight:700; color:var(--text);">${r.title}</div>
+                <div style="font-size:11.5px; color:var(--muted);">${r.date} · 错 ${r.wrongCount} 题</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-weight:800; color:var(--primary);">${r.score} 分</div>
+                <div style="font-size:11px; color:var(--green-dark);">折合 ~${r.est450}/450</div>
+              </div>
+            </div>
+          `).join("");
+        }
+      }
     }
 
     function copyWechatReport() {
       const todayStr = new Date().toLocaleDateString("zh-CN");
+      const todayKey = getTodayDateKey();
+      const todayMins = Math.round(((state.dailyStudySeconds && state.dailyStudySeconds[todayKey]) || 0) / 60);
       const clearedCount = Object.keys(state.completedLevels).length;
       const acc = state.totalAnswered ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 0;
       const activeM = getActiveMistakes("all").length;
       const slainM = getSlainCount();
+      const totalSec = state.totalStudySeconds || 0;
+      const mins = Math.max(totalSec > 0 ? 1 : 0, Math.round(totalSec / 60));
+      const avgSec = state.totalAnswered ? Math.round(totalSec / state.totalAnswered) : 0;
+      const recs = Object.values(state.examRecords || {});
+      const lastExam = recs.length ? `🏆 最近大测：${recs[recs.length - 1].score}分（折合 ~${recs[recs.length - 1].est450}/450）` : "";
+      const fc = getSubjectForecast();
 
       const report = [
-        `【2027 广东3+证书 · 每日闯关战报】`,
-        `📅 日期：${todayStr}（当前进度 Day ${state.selectedDay}）`,
-        `🎯 核心关卡通关：${clearedCount} / 21 关`,
+        `【2027 广东3+证书 · 3小时冲刺每日战报】`,
+        `📅 日期：${todayStr}（当前进度 ${state.selectedDay === 0 ? '12/23破冰日' : 'Day ' + state.selectedDay}）`,
+        `⏱️ 今日专注：${todayMins} / 180 分钟 ｜ 累计：${mins} 分钟（均 ${avgSec} 秒/题）`,
+        `📈 450分制实时估分：约 ${fc.total} 分（语~${fc.cn} / 数~${fc.math} / 英~${fc.en}）`,
+        `🤖 战神机甲：${getMechaRankName(getMechaTotalPower())}（战力 ${getMechaTotalPower()} ｜ 已装 ${getMechaUnlockedCount()}/6 部件）`,
+        `🎯 核心微课通关：${clearedCount} / 22 关`,
         `📝 累计刷题：${state.totalAnswered} 题（正确率 ${acc}%）`,
-        `⚡ 经验值：${state.xp} XP ｜ 最高连击：${state.maxStreak} 题`,
+        `🪙 能量币：${state.coins || 0} ｜ ⚡ XP：${state.xp} ｜ 最高连击：${state.maxStreak} 题`,
         `🔥 错题本：已彻底斩杀 ${slainM} 题，待消灭 ${activeM} 题`,
+        lastExam,
         `💪 目标公办大专 300+，今天也在稳步提分！`
-      ].join("\n");
+      ].filter(Boolean).join("\n");
 
       copyText(report, "战报已复制，快去微信发给家长吧！");
+    }
+
+    function exportBackupCode() {
+      try {
+        const jsonStr = JSON.stringify(state);
+        const code = btoa(unescape(encodeURIComponent(jsonStr)));
+        copyText(code, "存档码已复制！快发到微信保存防丢失");
+      } catch (e) {
+        showToast("生成存档码失败，请重试");
+      }
+    }
+
+    function importBackupCode() {
+      const input = document.getElementById("restoreCodeInput");
+      const raw = (input ? input.value : "").trim();
+      if (!raw) {
+        showToast("请先在输入框粘贴存档码");
+        return;
+      }
+      try {
+        const jsonStr = decodeURIComponent(escape(atob(raw)));
+        const parsed = JSON.parse(jsonStr);
+        if (typeof parsed !== "object" || parsed === null) throw new Error("invalid");
+        state = { ...defaultState(), ...parsed };
+        saveState();
+        input.value = "";
+        renderHome();
+        renderMistakes();
+        renderReport();
+        showToast("✅ 进度与错题本已 100% 恢复！");
+      } catch (e) {
+        showToast("❌ 存档码格式不正确，请检查是否复制完整");
+      }
     }
 
     function openResetModal() { document.getElementById("resetModal").classList.add("open"); }
@@ -2334,6 +4801,7 @@
       updateCountdown();
       renderHome();
       renderMistakes();
+      renderMechaTab();
       renderReport();
     });
   </script>
