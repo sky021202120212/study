@@ -1228,6 +1228,7 @@
 
     <!-- TAB 1: 今日闯关（首页） -->
     <section id="view-home" class="tab-view active">
+<div id="family" hidden style="padding:4px 2px;color:#397163;font-size:13px;line-height:1.6"></div>
 <div id="dashboard"></div>
       <div class="section-title">
 <span>16 天冲刺计划</span>
@@ -4302,6 +4303,7 @@ ${wear?petAccessories():""}        </g></svg>`;
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        window.familySaved?.();
       } catch (e) { showToast("本机未能保存进度，请导出存档备份"); }
     }
 
@@ -5625,7 +5627,7 @@ ${wear?petAccessories():""}        </g></svg>`;
         const chosenIdx = session.examAnswers[idx];
         const chosen = chosenIdx !== undefined ? q.shuffledOpts[chosenIdx] : null;
         const correctOpt = q.shuffledOpts.find(o => o.isCorrect);
-        logAttempt(q,!!chosen?.isCorrect,!!chosen?.isCorrect,!chosen);
+        logAttempt(q,!!chosen?.isCorrect,!!chosen?.isCorrect,!chosen,chosen?.text);
         state.totalAnswered++;
         if (!state.seenQuestions) state.seenQuestions = {};
         state.seenQuestions[q.id] = true;
@@ -6534,7 +6536,7 @@ ${wear?petAccessories():""}        </g></svg>`;
     // =========================================================================
     // 9. 初始化启动
     function renderDashboard(){
-      const todo=dueNew().length,due=focusDue().length, next=focusNext(),log=journal();
+      const todo=dueNew().length,due=dueNew()[0]<15?0:focusDue().length, next=focusNext(),log=journal();
       const advanced=dueNew()[0]>=15;
       const headline=due?"换题复习":advanced?"进阶冲刺":todo?"二次摸底":"自主练习";
       const detail=due?"换个问法，试试能否独立做对":advanced?"数学 6 题　英语 3 题　语文 3 题":todo?"数学 6 题　英语 6 题　语文 3 题":next?"下次换题复习　"+next:"选一科，练一组新题";
@@ -6575,7 +6577,7 @@ ${wear?petAccessories():""}        </g></svg>`;
         <div class="todayStats">
           <button onclick="switchTab('report')">今日学习<b>${minutes}<small> / 180 分钟</small></b></button>
           <button onclick="switchTab('report')">独立答对<b>${log.solo}<small> / ${log.all} 次</small></b></button>
-          <button onclick="switchTab('mistakes')">到期复习<b>${due+getDueMistakesForDay().length}<small> 题 ›</small></b></button>
+          <button onclick="switchTab('mistakes')">到期复习<b>${focusDue().length+getDueMistakesForDay().length}<small> 题 ›</small></b></button>
         </div>`;
     }
 
@@ -6608,6 +6610,7 @@ ${wear?petAccessories():""}        </g></svg>`;
     function focusNext(){return Object.values(state.focus||{}).map(f=>f.due).filter(Boolean).sort()[0];}
     function startFocus(review=false){
       const keys=review?focusDue():dueNew();
+      if(window.familyPriority&&(review||keys[0]>=15))keys.sort((a,b)=>Number(subjectOf(b)===window.familyPriority)-Number(subjectOf(a)===window.familyPriority));
       if(!keys.length){renderHome();renderMistakes();return;}
       const queue=keys.map(k=>focusQuestion(k,state.focus?.[k]?.tries||0));
       session=createBaseSession({mode:"focus",review,advanced:keys[0]>=15,title:review?"换题复习":keys[0]>=15?"进阶冲刺":"二次摸底",queue,totalFirstTry:queue.length,results:[]});
@@ -6617,9 +6620,14 @@ ${wear?petAccessories():""}        </g></svg>`;
       state.journals ||= {};
       return state.journals[getTodayDateKey()] ||= {all:0,solo:0,unsure:0,hinted:0,unknown:0,wrong:0,reviews:0,mastered:[]};
     }
-    function logAttempt(q,right,solo,skip=session.unknown){
+    function logAttempt(q,right,solo,skip=session.unknown,given=session.given){
       const log=journal();
       log.all++;
+      const result=skip?"不会或空白":session.hinted?"用提示":session.unsure?"不确定":solo?"独立答对":"独立答错";
+      const correct=q.type==="fill"?q.answer:q.opts?.[q.ans]??q.shuffledOpts?.find(o=>o.isCorrect)?.text;
+      state.attempts ||= [];
+      state.attempts.push({at:Date.now(),topic:q.tag||subjectLabel[q.subj]||q.id,question:String(q.q).slice(0,800),given:skip?"":String(given??"").slice(0,150),correct:String(correct??"").slice(0,200),result,solo,right});
+      if(state.attempts.length>500)state.attempts.shift();
       session.petGain = creditStudy(q,solo,log);
       if(["mistake","warmup","retry"].includes(session.mode)||session.phase==="retry"||session.review||state.mistakes[q.id]?.streakCorrect<2)log.reviews++;
       if(skip)log.unknown++;
@@ -6669,6 +6677,8 @@ ${wear?petAccessories():""}        </g></svg>`;
       return [`今日 ${t.all} 次作答 · 独立答对 ${t.solo} · 独立答错 ${t.wrong}`,
         `不确定 ${t.unsure} · 用提示 ${t.hinted} · 不会或空白 ${t.unknown}`,
         `其中复习 ${t.reviews} 次 · 新掌握 ${t.mastered.join("、")||"暂无"}`,
+        "基础摸底 "+Object.keys(state.focus||{}).filter(k=>+k<15).length+"/15 · 进阶 "+Object.keys(state.focus||{}).filter(k=>+k>=15).length+"/12",
+        "待独立答对 "+focusNames.filter((_,i)=>state.focus?.[i]?.step===0).join("、").replace(/^$/,"暂无"),
         "家长抽问　"+oralChecks[k]].join("\n");
     }
     function reportPanel(){
@@ -6946,5 +6956,6 @@ ${wear?petAccessories():""}        </g></svg>`;
       renderReport();
     });
   </script>
+  <script src="family-client.js"></script>
 </body>
 </html>
