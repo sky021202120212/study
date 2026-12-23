@@ -44,10 +44,11 @@
   }
 
   async function ghReq(path,method='GET',body=null){
-    const headers={Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json'};
+    const headers={Authorization:'Bearer '+cfg.token};
     if(body)headers['Content-Type']='application/json';
-    const r=await fetch('https://api.github.com/repos/'+cfg.repo+'/contents/'+path,{
-      method,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',headers,
+    const url='https://api.github.com/repos/'+cfg.repo+'/contents/'+path+(method==='GET'?'?t='+Date.now():'');
+    const r=await fetch(url,{
+      method,mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers,
       signal:AbortSignal.timeout(15000),body:body?JSON.stringify(body):undefined
     });
     if(r.status===404)return null;
