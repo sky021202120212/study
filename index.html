@@ -1174,6 +1174,10 @@
     .studio summary{padding:10px 0;font-weight:700;cursor:pointer}
     .studio details{border-top:1px solid #dcece9}
     .studio .tray button{min-height:66px;cursor:pointer}
+    .passage-box{background:#f4f9f7;border:1.5px solid #cde4df;border-left:4px solid var(--primary);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:13.5px;line-height:1.75;color:#143a37;white-space:pre-wrap;max-height:210px;overflow-y:auto}
+    .quick-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+    .quick-strip button{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:9px 6px;font-size:12px;font-weight:700;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:var(--shadow)}
+    .quick-strip button small{font-size:10.5px;font-weight:600;color:var(--muted)}
   </style>
 </head>
 <body>
@@ -1352,6 +1356,33 @@
           </div>
         </div>
         <button class="btn btn-orange btn-sm">开练</button>
+      </div>
+
+      <div class="card" style="border-color:#93C5FD; background:#F8FAFF;">
+        <div class="section-title" style="margin-bottom:6px;">
+          <span>📐 数学解答题 50 分 · 分步抢分演练</span>
+          <span class="tag tag-blue">告别大题交白卷</span>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">每道大题拆成「① 选公式 → ② 代入算中间值 → ③ 求最终结果」3 步，练熟后考场每题稳拿步骤分！</p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn btn-outline btn-sm" style="padding:9px; border-color:#93C5FD; color:var(--primary);" onclick="startMathStepDrill(0)">① 解三角形大题</button>
+          <button class="btn btn-outline btn-sm" style="padding:9px; border-color:#93C5FD; color:var(--primary);" onclick="startMathStepDrill(1)">② 等差数列大题</button>
+          <button class="btn btn-outline btn-sm" style="padding:9px; border-color:#93C5FD; color:var(--primary);" onclick="startMathStepDrill(2)">③ 古典概率大题</button>
+          <button class="btn btn-outline btn-sm" style="padding:9px; border-color:#93C5FD; color:var(--primary);" onclick="startMathStepDrill(3)">④ 直线与圆大题</button>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:#FDBA74; background:#FFFDF7;">
+        <div class="section-title" style="margin-bottom:6px;">
+          <span>🗣️ 英语全真整篇微实战（连做 4 题）</span>
+          <span class="tag tag-orange">克服长文畏难</span>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">原文常驻顶部对照作答，覆盖春考占 85 分的整篇阅读、整篇完形与整篇语法填空！</p>
+        <div style="display:grid; grid-template-columns:1fr; gap:8px;">
+          <button class="btn btn-outline btn-sm" style="padding:9px; text-align:left; border-color:#FDBA74; color:#9A3412;" onclick="startEnPassage(0)">📖 整篇阅读 · 校园技能开放日通知（4题连做）→</button>
+          <button class="btn btn-outline btn-sm" style="padding:9px; text-align:left; border-color:#FDBA74; color:#9A3412;" onclick="startEnPassage(1)">🧩 整篇完形 · 16天备考互助故事（4空连做）→</button>
+          <button class="btn btn-outline btn-sm" style="padding:9px; text-align:left; border-color:#FDBA74; color:#9A3412;" onclick="startEnPassage(2)">✍️ 整篇语法填空 · 深圳科技馆之旅（4空手填）→</button>
+        </div>
       </div>
 
       <div class="card" style="background:linear-gradient(135deg, #FEF3C7, #FFF7ED); border-color:#FCD34D; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -3811,17 +3842,20 @@ ${wear?petAccessories():""}        </g></svg>`;
             tip: "必背公式：S = 1/2 · a · b · sinC，sin30° = 1/2！"
           };
         }
-        if (r < 0.75) {
+        if (r < 0.72) {
           const items = [
             { q: "计算 2sin30° + tan45° 的值等于（ ）", ans: "2", wr: ["1", "√3", "3/2"], exp: "sin30° = 1/2，tan45° = 1，故 2×(1/2) + 1 = 2。" },
             { q: "计算 cos60° + sin²30° + cos²30° 的值等于（ ）", ans: "3/2", wr: ["1", "2", "1/2"], exp: "cos60° = 1/2，且 sin²30° + cos²30° = 1，故 1/2 + 1 = 3/2。" },
-            { q: "计算 2cos60° + 3sin90° 的值等于（ ）", ans: "4", wr: ["3", "2", "5"], exp: "cos60° = 1/2，sin90° = 1，故 2×(1/2) + 3×1 = 4。" }
+            { q: "计算 2cos60° + 3sin90° 的值等于（ ）", ans: "4", wr: ["3", "2", "5"], exp: "cos60° = 1/2，sin90° = 1，故 2×(1/2) + 3×1 = 4。" },
+            { q: "由诱导公式，cos120° 的值等于（ ）", ans: "-1/2", wr: ["1/2", "-√3/2", "√3/2"], exp: "cos120° = cos(180° - 60°) = -cos60° = -1/2（120°在第二象限，余弦为负）。" },
+            { q: "在 △ABC 中，a = 4，A = 30°，B = 90°，由正弦定理得边 b = （ ）", ans: "8", wr: ["4", "2", "4√3"], exp: "正弦定理 a/sinA = b/sinB → 4/(1/2) = b/1 → b = 8。" },
+            { q: "在 △ABC 中，a = 6，A = 30°，则外接圆直径 2R = a/sinA = （ ）", ans: "12", wr: ["6", "3", "6√3"], exp: "2R = a/sinA = 6/(1/2) = 12。" }
           ];
           const pick = items[randInt(0, items.length - 1)];
           return {
-            id: uid, type: "choice", subj: "math", tag: "变式·特殊角三角函数", levelId: "d5_math",
+            id: uid, type: "choice", subj: "math", tag: "变式·三角与正弦定理", levelId: "d5_math",
             q: pick.q, opts: makeUniqueOptions(pick.ans, pick.wr), ans: 0, exp: pick.exp,
-            tip: "必背：sin30° = cos60° = 1/2，tan45° = 1，sin90° = 1，sin²α + cos²α = 1。"
+            tip: "必背：sin30° = cos60° = 1/2，cos120° = -1/2，正弦定理 a/sinA = b/sinB = 2R。"
           };
         }
         const quad = randInt(2, 4);
@@ -3917,7 +3951,7 @@ ${wear?petAccessories():""}        </g></svg>`;
             tip: "口诀：化成 y = kx + b，x 前面的数就是斜率 k！"
           };
         }
-        if (r < 0.82) {
+        if (r < 0.76) {
           const x0 = randInt(1, 3), y0 = randInt(0, 2);
           const targetNum = randInt(1, 3) * 5;
           const C = targetNum - (3 * x0 + 4 * y0);
@@ -3930,6 +3964,42 @@ ${wear?petAccessories():""}        </g></svg>`;
             ans: 0,
             exp: `套公式 d = |Ax₀+By₀+C| / √(A²+B²) = |3×${x0} + 4×${y0}${cStr}| / √(3²+4²) = ${targetNum} / 5 = ${dist}。`,
             tip: "口诀：看到 3x+4y，分母直接写 5，把点坐标代进分子取绝对值！"
+          };
+        }
+        if (r < 0.89) {
+          // 广东3+证书高频送分：椭圆与抛物线基础（c²=a²-b²、p/2）
+          if (Math.random() < 0.55) {
+            const ell = [[5, 3, 4], [5, 4, 3], [13, 5, 12], [10, 6, 8]];
+            const [ea, eb, ec] = ell[randInt(0, ell.length - 1)];
+            const askFocal = Math.random() < 0.6;
+            if (askFocal) {
+              return {
+                id: uid, type: "choice", subj: "math", tag: "变式·椭圆焦距", levelId: "d6_math",
+                q: `椭圆 x²/${ea * ea} + y²/${eb * eb} = 1 的焦距 2c = （ ）`,
+                opts: makeUniqueOptions(2 * ec, [ec, 2 * ea, 2 * eb, ec * ec]),
+                ans: 0,
+                exp: `椭圆中 a² = ${ea * ea}，b² = ${eb * eb}，由 c² = a² - b² = ${ea * ea - eb * eb} 得 c = ${ec}，故焦距 2c = ${2 * ec}！`,
+                tip: "椭圆铁律：大的是 a²，小的是 b²，c² = a² - b²，焦距记得乘 2（2c）！"
+              };
+            }
+            return {
+              id: uid, type: "choice", subj: "math", tag: "变式·椭圆长轴", levelId: "d6_math",
+              q: `椭圆 x²/${ea * ea} + y²/${eb * eb} = 1 的长轴长 2a = （ ）`,
+              opts: makeUniqueOptions(2 * ea, [ea, 2 * eb, 2 * ec, ea * ea]),
+              ans: 0,
+              exp: `分母较大的数是 a² = ${ea * ea}，所以 a = ${ea}，长轴长 2a = ${2 * ea}。`,
+              tip: "口诀：长轴长 = 2a，短轴长 = 2b，焦距 = 2c！"
+            };
+          }
+          const halfP = randInt(1, 5);
+          const twoP = halfP * 4;
+          return {
+            id: uid, type: "choice", subj: "math", tag: "变式·抛物线焦点", levelId: "d6_math",
+            q: `抛物线 y² = ${twoP}x 的焦点坐标是（ ）`,
+            opts: makeUniqueOptions(`(${halfP}, 0)`, [`(0, ${halfP})`, `(-${halfP}, 0)`, `(${halfP * 2}, 0)`]),
+            ans: 0,
+            exp: `标准式 y² = 2px 中，2p = ${twoP} → p/2 = ${twoP}/4 = ${halfP}，焦点在 x 轴正半轴，为 (${halfP}, 0)。`,
+            tip: "秒杀口诀：y² = kx 焦点在 x 轴，直接把 x 系数除以 4 就是焦点横坐标！"
           };
         }
         const a = randInt(1, 5), b = randInt(1, 5), rad = randInt(2, 6);
@@ -4115,7 +4185,7 @@ ${wear?petAccessories():""}        </g></svg>`;
       { id: "fill_d1_c1", day: 1, subj: "cn", type: "fill", tag: "语文·易错字填空", levelId: "d1_cn", q: "写出正确汉字：迫不______待（急迫得来不及等待）", answer: "及", accept: ["及", "迫不及待"], exp: "“迫不及待”是“来不及”的“及”，不是“急”。", tip: "口诀：来不及 = 迫不及待。" },
       { id: "fill_d1_c2", day: 1, subj: "cn", type: "fill", tag: "语文·易错字填空", levelId: "d1_cn", q: "写出正确汉字：谈笑风______（谈话有说有笑，兴致很高）", answer: "生", accept: ["生", "谈笑风生"], exp: "“谈笑风生”指风趣横生，是“生”不是“声”。", tip: "口诀：风趣横生 = 谈笑风生。" },
       // Day 2
-      { id: "fill_d2_e1", day: 2, subj: "en", type: "fill", tag: "英语·阅读高频词", levelId: "d2_en", q: "博物馆通知：“free for students under 18”，其中表示“免费”的英文词是 ______。", answer: "free", accept: ["free"], exp: "free 在广告和通知阅读中常考“免费的”，看到直接对应 0 yuan。", tip: "定位高频词：free = 免费。", audio: "free for students under eighteen." },
+      { id: "fill_d2_e1", day: 2, subj: "en", type: "fill", tag: "英语·阅读高频词", levelId: "d2_en", q: "博物馆通知：“______ for students under 18”（18岁以下学生免费，填1个英文词）", answer: "free", accept: ["free"], exp: "free 在广告和通知阅读中常考“免费的”，看到直接对应 0 yuan。", tip: "定位高频词：free = 免费（f-r-e-e）。", audio: "free for students under eighteen." },
       { id: "fill_d2_e2", day: 2, subj: "en", type: "fill", tag: "英语·阅读高频词", levelId: "d2_en", q: "通知：“It is ______ on Mondays.”（每周一闭馆，填入表示关闭的英文词）", answer: "closed", accept: ["closed"], exp: "be closed 表示“关门、闭馆”，是通知类阅读最高频定位词。", tip: "拼写：c-l-o-s-e-d。", audio: "It is closed on Mondays." },
       { id: "fill_d2_c1", day: 2, subj: "cn", type: "fill", tag: "语文·易错字填空", levelId: "d2_cn", q: "写出正确汉字：再接再______（比喻继续努力，再加一把劲）", answer: "厉", accept: ["厉", "再接再厉"], exp: "“厉”通“砺”（磨砺），不是鼓励的“励”。", tip: "春考高频：再接再厉（厂字头厉）。" },
       { id: "fill_d2_c2", day: 2, subj: "cn", type: "fill", tag: "语文·易错字填空", levelId: "d2_cn", q: "写出正确汉字：金榜______名（科举得中或考试考上理想院校）", answer: "题", accept: ["题", "金榜题名"], exp: "“题名”指把名字题写在金榜上，不是“提”。", tip: "口诀：题写名字 = 金榜题名。" },
@@ -4181,7 +4251,233 @@ ${wear?petAccessories():""}        </g></svg>`;
     });
 
     // =========================================================================
-    // 1.7 内置限时阶段测验配置（Day 3 / Day 7 / Day 10 / Day 12 / Day 15）
+    // 1.68 数学解答题 50 分分步演练（4大真题母题）+ 英语全真整篇微实战（3篇）
+    // =========================================================================
+    const MATH_STEP_PROBLEMS = [
+      {
+        id: "mstep_tri", title: "解答题① · 解三角形（正弦定理与面积）",
+        passage: "【解答题母题 ①】在 △ABC 中，已知边 a = 6，b = 8，角 A = 30°，且角 C = 30°（提示：先用正弦定理求外接圆直径，再算面积）。\n请分 3 步拿下本题满分：",
+        steps: [
+          {
+            id: "ms_tri_1", subj: "math", tag: "解答题①·第1步", levelId: "d5_math",
+            q: "【第 1 步 · 写公式抢基础分】要求 △ABC 的面积（已知两边 a、b 和夹角 C），第一步应写出哪个公式？",
+            opts: ["S = (1/2)ab·sinC", "S = a + b + c", "S = ab·cosC", "S = a² + b²"], ans: 0,
+            exp: "只要在答题卡写对面积公式 S = (1/2)ab·sinC 并代入数据，即使后面算错也能拿到步骤分！",
+            tip: "解三角形面积公式：两边乘积的一半再乘夹角正弦。"
+          },
+          {
+            id: "ms_tri_2", subj: "math", type: "fill", tag: "解答题①·第2步", levelId: "d5_math",
+            q: "【第 2 步 · 算特殊角与外接圆】由正弦定理 2R = a / sinA，已知 a = 6，A = 30°（sin30° = 1/2），则 2R = ______（填数字）",
+            answer: "12", accept: ["12"],
+            exp: "2R = 6 ÷ (1/2) = 6 × 2 = 12。",
+            tip: "除以 1/2 等于乘以 2！"
+          },
+          {
+            id: "ms_tri_3", subj: "math", type: "fill", tag: "解答题①·第3步", levelId: "d5_math",
+            q: "【第 3 步 · 算出最终面积】代入 a = 6，b = 8，sinC = sin30° = 1/2，则面积 S = (1/2)×6×8×(1/2) = ______（填数字）",
+            answer: "12", accept: ["12"],
+            exp: "S = (1/2) × 6 × 8 × (1/2) = 24 × (1/2) = 12。",
+            tip: "按步骤约分：6÷2=3，8÷2=4，3×4=12。"
+          }
+        ]
+      },
+      {
+        id: "mstep_seq", title: "解答题② · 等差数列（求通项与前n项和）",
+        passage: "【解答题母题 ②】已知等差数列 {aₙ} 中，首项 a₁ = 3，第 4 项 a₄ = 12。\n(1) 求公差 d 和第 5 项 a₅；\n(2) 求前 5 项和 S₅。",
+        steps: [
+          {
+            id: "ms_seq_1", subj: "math", type: "fill", tag: "解答题②·第1步", levelId: "d3_math",
+            q: "【第 1 步 · 求公差 d】由 a₄ = a₁ + 3d，代入 a₁ = 3，a₄ = 12，解得公差 d = ______（填数字）",
+            answer: "3", accept: ["3"],
+            exp: "12 = 3 + 3d → 3d = 9 → d = 3。这一步写出公式并解出 d 通常就占 4 分！",
+            tip: "a₄ 比 a₁ 多 3 个公差：d = (a₄ − a₁) / 3。"
+          },
+          {
+            id: "ms_seq_2", subj: "math", type: "fill", tag: "解答题②·第2步", levelId: "d3_math",
+            q: "【第 2 步 · 求第 5 项 a₅】已知 a₄ = 12，公差 d = 3，则第 5 项 a₅ = ______（填数字）",
+            answer: "15", accept: ["15"],
+            exp: "a₅ = a₄ + d = 12 + 3 = 15（前 5 项依次为 3, 6, 9, 12, 15）。",
+            tip: "每一项加一个公差 d。"
+          },
+          {
+            id: "ms_seq_3", subj: "math", type: "fill", tag: "解答题②·第3步", levelId: "d3_math",
+            q: "【第 3 步 · 求前 5 项和 S₅】套公式 S₅ = 5(a₁ + a₅)/2（或把 3+6+9+12+15 加起来），得 S₅ = ______（填数字）",
+            answer: "45", accept: ["45"],
+            exp: "S₅ = 5×(3 + 15)÷2 = 5×18÷2 = 45。注意不要只写第 5 项 15！",
+            tip: "项数少时直接把 5 个数加起来验算：3+6+9+12+15=45。"
+          }
+        ]
+      },
+      {
+        id: "mstep_prob", title: "解答题③ · 古典概率（列举法必拿分）",
+        passage: "【解答题母题 ③】一个盒子中装有 2 个红球（记作 R₁, R₂）和 2 个白球（记作 W₁, W₂），从中一次性随机摸出 2 个球。\n(1) 一共有多少种不同的摸法？\n(2) 求摸出的 2 个球颜色相同的概率。",
+        steps: [
+          {
+            id: "ms_prob_1", subj: "math", type: "fill", tag: "解答题③·第1步", levelId: "d7_math",
+            q: "【第 1 步 · 列出全部结果总数】从 4 个球（R₁, R₂, W₁, W₂）中任取 2 个，两两配对：(R₁,R₂), (R₁,W₁), (R₁,W₂), (R₂,W₁), (R₂,W₂), (W₁,W₂)，共有 ______ 种等可能结果？（填数字）",
+            answer: "6", accept: ["6"],
+            exp: "在答题卡上把这 6 种配对一一写出来，阅卷老师立刻给步骤分！",
+            tip: "从 4 个里选 2 个：3 + 2 + 1 = 6 种。"
+          },
+          {
+            id: "ms_prob_2", subj: "math", type: "fill", tag: "解答题③·第2步", levelId: "d7_math",
+            q: "【第 2 步 · 数出符合条件的个数】在这 6 种结果中，2 个球“颜色相同”（都是红球或都是白球）的有 ______ 种？（填数字）",
+            answer: "2", accept: ["2"],
+            exp: "符合条件的只有 (R₁, R₂) 和 (W₁, W₂)，共 2 种。",
+            tip: "同红 1 种 + 同白 1 种 = 2 种。"
+          },
+          {
+            id: "ms_prob_3", subj: "math", type: "fill", tag: "解答题③·第3步", levelId: "d7_math",
+            q: "【第 3 步 · 写出约分后的概率】P = 符合个数 ÷ 总个数 = 2/6，约分后填最简分数 ______（如 1/2）",
+            answer: "1/3", accept: ["1/3"],
+            exp: "P = 2/6 = 1/3。概率大题最后一步务必约分成最简分数！",
+            tip: "分子分母同除以 2。"
+          }
+        ]
+      },
+      {
+        id: "mstep_circle", title: "解答题④ · 直线与圆的位置关系",
+        passage: "【解答题母题 ④】已知圆 C 的方程为 (x − 2)² + (y + 1)² = 9，直线 l 的方程为 3x + 4y + 8 = 0。\n(1) 写出圆心 C 的坐标和半径 r；\n(2) 求圆心 C 到直线 l 的距离 d，并判断直线与圆的位置关系。",
+        steps: [
+          {
+            id: "ms_cir_1", subj: "math", tag: "解答题④·第1步", levelId: "d6_math",
+            q: "【第 1 步 · 写圆心与半径抢 4 分】圆 (x − 2)² + (y + 1)² = 9 的圆心 C 和半径 r 分别是（ ）",
+            opts: ["C(2, −1)，r = 3", "C(−2, 1)，r = 3", "C(2, −1)，r = 9", "C(−2, −1)，r = 9"], ans: 0,
+            exp: "圆心符号与括号里相反为 (2, −1)，半径 r = √9 = 3。考场写出这行就先稳拿 4 分！",
+            tip: "口诀：圆心看反号，半径要开方。"
+          },
+          {
+            id: "ms_cir_2", subj: "math", type: "fill", tag: "解答题④·第2步", levelId: "d6_math",
+            q: "【第 2 步 · 算圆心到直线距离 d】把 C(2, −1) 代入 d = |3x + 4y + 8| / √(3²+4²)，算得 d = ______（填数字）",
+            answer: "2", accept: ["2"],
+            exp: "分子 = |3×2 + 4×(−1) + 8| = |6 − 4 + 8| = 10，分母 = √(9+16) = 5，故 d = 10/5 = 2。",
+            tip: "分母是 5，仔细算分子的加减符号。"
+          },
+          {
+            id: "ms_cir_3", subj: "math", tag: "解答题④·第3步", levelId: "d6_math",
+            q: "【第 3 步 · 比较 d 与 r 下结论】因为 d = 2 < r = 3，所以直线 l 与圆 C 的位置关系是（ ）",
+            opts: ["相交（有 2 个交点）", "相切（有 1 个交点）", "相离（没有交点）", "无法判断"], ans: 0,
+            exp: "圆心到直线距离 d < r → 相交；d = r → 相切；d > r → 相离。",
+            tip: "距离小于半径，直线穿进圆里 = 相交！"
+          }
+        ]
+      }
+    ];
+
+    const EN_PASSAGES = [
+      {
+        id: "enp_read1", title: "整篇微阅读 · 校园技能开放日（4题连做）",
+        passage: "【阅读原文】\nVocational Skills Open Day\nWelcome to our school's Vocational Skills Open Day! It will be held on Saturday, December 28th, from 9:00 AM to 4:00 PM at the Training Building.\nDuring the event, visitors can watch students make robots, cook Cantonese dishes, and repair electric cars. Free snacks and green tea will be offered in Room 102 at noon.\nAll middle school students and parents are welcome. Please take Metro Line 3 and get off at Tianhe Station (Exit B). For more information, please call Miss Chen at 020-8765-4321.",
+        questions: [
+          {
+            id: "enp_r1_1", subj: "en", tag: "整篇阅读·时间定位", levelId: "d2_en",
+            q: "1. When will the Vocational Skills Open Day start?",
+            opts: ["At 9:00 AM on December 28th", "At 4:00 PM on December 28th", "At noon on Sunday", "At 8:00 AM on Friday"], ans: 0,
+            exp: "用 When / start 定位第一段：on Saturday, December 28th, from 9:00 AM to 4:00 PM。",
+            tip: "先看疑问词 When，回第一段找日期和起始时间。"
+          },
+          {
+            id: "enp_r1_2", subj: "en", tag: "整篇阅读·地点定位", levelId: "d2_en",
+            q: "2. Where can visitors get free snacks and green tea?",
+            opts: ["In Room 102", "At Tianhe Station", "On the playground", "In the school library"], ans: 0,
+            exp: "用 free snacks 定位第二段末句：Free snacks and green tea will be offered in Room 102 at noon。",
+            tip: "圈出关键词 free snacks，回原文扫一眼就能锁定 Room 102。"
+          },
+          {
+            id: "enp_r1_3", subj: "en", tag: "整篇阅读·交通方式", levelId: "d2_en",
+            q: "3. How are visitors advised to get to the school?",
+            opts: ["By taking Metro Line 3", "By riding a shared bike", "By taking Bus No. 102", "By driving a taxi"], ans: 0,
+            exp: "第三段明确写着：Please take Metro Line 3 and get off at Tianhe Station (Exit B)。",
+            tip: "问交通方式 How，找 take Metro / by bus / on foot。"
+          },
+          {
+            id: "enp_r1_4", subj: "en", tag: "整篇阅读·细节排除", levelId: "d2_en",
+            q: "4. Which activity is NOT mentioned in the notice?",
+            opts: ["Playing basketball", "Making robots", "Cooking Cantonese dishes", "Repairing electric cars"], ans: 0,
+            exp: "第二段提到了 make robots, cook Cantonese dishes, repair electric cars，未提到打篮球（Playing basketball）。",
+            tip: "看到 NOT 先圈出来，把原文出现的三个活动逐一排除！"
+          }
+        ]
+      },
+      {
+        id: "enp_cloze1", title: "整篇短完形 · 16天冲刺互助（4空连做）",
+        passage: "【完形原文】\nLi Ming was worried about his math exam because his score was only 70 last month. One day, his classmate Zhang Wei offered to __(1)__ him review every evening.\nAt first, Li Ming made many careless mistakes, __(2)__ Zhang Wei was very patient. He told Li Ming to write down every step on paper instead of guessing. After two weeks of hard work, Li Ming became much __(3)__ confident than before. Yesterday, he got 102 points in the mock test! He learned that nothing is impossible if you never __(4)__ up.",
+        questions: [
+          {
+            id: "enp_c1_1", subj: "en", tag: "整篇完形·语境动词", levelId: "d3_en",
+            q: "第 (1) 空：his classmate Zhang Wei offered to ______ him review every evening.",
+            opts: ["help", "stop", "forget", "leave"], ans: 0,
+            exp: "根据上下文，同班同学主动提出每晚“帮助”他复习（help sb. do sth.）。",
+            tip: "先看前后句人物关系，同桌主动辅导选 help。"
+          },
+          {
+            id: "enp_c1_2", subj: "en", tag: "整篇完形·逻辑连词", levelId: "d4_en",
+            q: "第 (2) 空：Li Ming made many careless mistakes, ______ Zhang Wei was very patient.",
+            opts: ["but", "or", "because", "unless"], ans: 0,
+            exp: "前句“犯了很多粗心错误”，后句“张伟依然非常有耐心”，构成转折关系，用 but。",
+            tip: "完形连词看前后态度：一负一正表转折用 but。"
+          },
+          {
+            id: "enp_c1_3", subj: "en", tag: "整篇完形·比较级", levelId: "d4_en",
+            q: "第 (3) 空：Li Ming became much ______ confident than before.",
+            opts: ["more", "most", "very", "too"], ans: 0,
+            exp: "后面有标志词 than before，多音节形容词 confident 的比较级用 more confident。",
+            tip: "看见 than，长形容词前加 more！"
+          },
+          {
+            id: "enp_c1_4", subj: "en", tag: "整篇完形·固定短语", levelId: "d3_en",
+            q: "第 (4) 空：nothing is impossible if you never ______ up.",
+            opts: ["give", "put", "take", "turn"], ans: 0,
+            exp: "固定短语 give up 表示“放弃”。只要永不放弃，一切皆有可能。",
+            tip: "高频短语：give up（放弃）。"
+          }
+        ]
+      },
+      {
+        id: "enp_gram1", title: "整篇语法填空 · 深圳科技馆之旅（4空手填）",
+        passage: "【语法填空原文】\nLast Sunday, our class __(1)__ (visit) the Shenzhen Science Museum. It is one of the __(2)__ (popular) places for teenagers in Guangdong.\nWe were all very interested __(3)__ the AI robots there. We spent two hours __(4)__ (watch) how robots worked. What a wonderful trip it was!",
+        questions: [
+          {
+            id: "enp_g1_1", subj: "en", type: "fill", tag: "整篇语法填空·时态", levelId: "d4_en",
+            q: "第 (1) 空：Last Sunday, our class ______ (visit) the Shenzhen Science Museum.（填入正确动词形式）",
+            answer: "visited", accept: ["visited"],
+            exp: "句首时间标志 Last Sunday（上周日）表示过去，动词用一般过去时 visited。",
+            tip: "看见 Last Sunday / yesterday，规则动词加 -ed。"
+          },
+          {
+            id: "enp_g1_2", subj: "en", type: "fill", tag: "整篇语法填空·最高级", levelId: "d4_en",
+            q: "第 (2) 空：It is one of the ______ popular places for teenagers.（填1个英文词构成最高级）",
+            answer: "most", accept: ["most", "most popular"],
+            exp: "one of the + 最高级 + 复数名词；popular 是多音节词，最高级前加 most。",
+            tip: "one of the + 最高级：长词前面加 most！"
+          },
+          {
+            id: "enp_g1_3", subj: "en", type: "fill", tag: "整篇语法填空·介词", levelId: "d3_en",
+            q: "第 (3) 空：We were all very interested ______ the AI robots there.（填1个介词）",
+            answer: "in", accept: ["in"],
+            exp: "固定搭配 be interested in 表示“对……感兴趣”。",
+            tip: "固定搭配：be interested in。"
+          },
+          {
+            id: "enp_g1_4", subj: "en", type: "fill", tag: "整篇语法填空·非谓语", levelId: "d3_en",
+            q: "第 (4) 空：We spent two hours ______ (watch) how robots worked.（填入正确动词形式）",
+            answer: "watching", accept: ["watching"],
+            exp: "固定句型 spend + 时间 + (in) doing sth.，watch 必须变为 watching。",
+            tip: "口诀：spend 后动词永远加 -ing！"
+          }
+        ]
+      }
+    ];
+
+    MATH_STEP_PROBLEMS.forEach(p => p.steps.forEach(q => {
+      QUESTION_MAP[q.id] = { ...q, passage: p.passage };
+    }));
+    EN_PASSAGES.forEach(p => p.questions.forEach(q => {
+      QUESTION_MAP[q.id] = { ...q, passage: p.passage };
+    }));
+
+    // =========================================================================
+    // 1.7 内置限时阶段测验配置（Day 3 / Day 7 / Day 10 / Day 12 / Day 15 · 选择+填空混考）
     // =========================================================================
     const SCHEDULED_EXAMS = {
       3: {
@@ -4209,20 +4505,24 @@ ${wear?petAccessories():""}        </g></svg>`;
     function buildExamQuestions(examCfg) {
       const qs = [];
       if (examCfg.day === 3) {
-        // 4道全新动态数学（覆盖D1-D3） + 3道英语（优先扩展新题） + 3道语文（优先扩展新题）
-        qs.push(genMathQuestionByTopic(1),genMathQuestionByTopic(2),...generateMathDrill(3,2));
+        // 3道动态数学选择 + 2道手算数学填空 + 2道英语选择 + 1道英语填空 + 2道语文选择（10题混合真考）
+        qs.push(genMathQuestionByTopic(1), genMathQuestionByTopic(2), genMathQuestionByTopic(3));
+        qs.push(...generateMathFillDrill(2));
         const enPool = EXTENDED_BANK.filter(q => q.subj === "en" && /^d[123]_/.test(q.levelId)).concat(LEVELS.filter(l => l.day >= 1 && l.day <= 3 && l.subj === "en").flatMap(l => l.questions.map(q => QUESTION_MAP[q.id])));
+        const enFillPool = FILL_DRILLS.filter(q => q.subj === "en" && q.day <= 3);
         const cnPool = EXTENDED_BANK.filter(q => q.subj === "cn" && /^d[123]_/.test(q.levelId)).concat(LEVELS.filter(l => l.day >= 1 && l.day <= 3 && l.subj === "cn").flatMap(l => l.questions.map(q => QUESTION_MAP[q.id])));
-        qs.push(...pickFreshQuestions(enPool, 3), ...pickFreshQuestions(cnPool, 3));
+        qs.push(...pickFreshQuestions(enPool, 2), ...pickFreshQuestions(enFillPool, 1), ...pickFreshQuestions(cnPool, 2));
         return qs;
       }
-      const mathCnt = Math.round(examCfg.count * 0.4);
-      const enCnt = Math.round(examCfg.count * 0.3);
-      const cnCnt = examCfg.count - mathCnt - enCnt;
-      qs.push(...generateMathDrill(8, mathCnt));
+      const mathFillCnt = 2;
+      const enFillCnt = 1;
+      const mathChoiceCnt = Math.max(2, Math.round(examCfg.count * 0.4) - mathFillCnt);
+      const enChoiceCnt = Math.max(2, Math.round(examCfg.count * 0.3) - enFillCnt);
+      const cnCnt = examCfg.count - mathChoiceCnt - mathFillCnt - enChoiceCnt - enFillCnt;
+      qs.push(...generateMathDrill(8, mathChoiceCnt), ...generateMathFillDrill(mathFillCnt));
       const enAll = EXTENDED_BANK.filter(q => q.subj === "en").concat(LEVELS.filter(l => l.day >= 1 && l.subj === "en").flatMap(l => l.questions.map(q => QUESTION_MAP[q.id])));
       const cnAll = EXTENDED_BANK.filter(q => q.subj === "cn").concat(LEVELS.filter(l => l.day >= 1 && l.subj === "cn").flatMap(l => l.questions.map(q => QUESTION_MAP[q.id])));
-      qs.push(...pickFreshQuestions(enAll, enCnt), ...pickFreshQuestions(cnAll, cnCnt));
+      qs.push(...pickFreshQuestions(enAll, enChoiceCnt), ...pickFreshQuestions(FILL_DRILLS.filter(q => q.subj === "en"), enFillCnt), ...pickFreshQuestions(cnAll, cnCnt));
       return qs;
     }
 
@@ -4906,6 +5206,34 @@ ${wear?petAccessories():""}        </g></svg>`;
       openEngine();
     }
 
+    function startMathStepDrill(idx = 0) {
+      const prob = MATH_STEP_PROBLEMS[idx] || MATH_STEP_PROBLEMS[0];
+      session = createBaseSession({
+        mode: "math_step",
+        stepIdx: idx,
+        day: state.selectedDay,
+        title: prob.title,
+        phase: "quiz",
+        queue: prob.steps.map(q => QUESTION_MAP[q.id]),
+        totalFirstTry: prob.steps.length
+      });
+      openEngine();
+    }
+
+    function startEnPassage(idx = 0) {
+      const p = EN_PASSAGES[idx] || EN_PASSAGES[0];
+      session = createBaseSession({
+        mode: "en_passage",
+        passageIdx: idx,
+        day: state.selectedDay,
+        title: p.title,
+        phase: "quiz",
+        queue: p.questions.map(q => QUESTION_MAP[q.id]),
+        totalFirstTry: p.questions.length
+      });
+      openEngine();
+    }
+
     function startEssayTemplateDrill() {
       const pool = FILL_DRILLS.filter(f =>
         f.tag.includes("作文") || f.tag.includes("模板") || f.tag.includes("名句默写")
@@ -4968,6 +5296,7 @@ ${wear?petAccessories():""}        </g></svg>`;
       const cfg = SCHEDULED_EXAMS[day];
       if (!cfg) return;
       const qs = buildExamQuestions(cfg).map(q => {
+        if (q.type === "fill") return { ...q };
         const opts = shuffle(q.opts.map((text, origIdx) => ({ text, isCorrect: origIdx === q.ans })));
         return { ...q, shuffledOpts: opts };
       });
@@ -4977,7 +5306,7 @@ ${wear?petAccessories():""}        </g></svg>`;
         phase: "exam",
         queue: qs,
         totalFirstTry: qs.length,
-        examAnswers: {}, // { idx: optIndex }
+        examAnswers: {}, // choice: optIndex (number); fill: string
         examTimeLeft: cfg.mins * 60
       });
       openEngine();
@@ -5211,14 +5540,31 @@ ${wear?petAccessories():""}        </g></svg>`;
         return;
       }
 
-      // 5. 限时阶段大测界面
+      // 5. 限时阶段大测界面（支持选择 + 手算/拼写填空混考）
       if (session.phase === "exam") {
         const q = session.queue[session.idx];
         const total = session.queue.length;
-        const answeredCount = Object.keys(session.examAnswers).length;
+        const answeredCount = session.queue.filter((_, i) => {
+          const v = session.examAnswers[i];
+          return v !== undefined && String(v).trim() !== "";
+        }).length;
         document.getElementById("engProgFill").style.width = Math.round((answeredCount / total) * 100) + "%";
         const letters = ["A", "B", "C", "D"];
-        const chosenIdx = session.examAnswers[session.idx];
+        const curAns = session.examAnswers[session.idx];
+
+        const examInputHtml = q.type === "fill"
+          ? `<div style="display:flex; flex-direction:column; gap:8px;">
+               <input type="text" id="examFillInput" class="fill-input" value="${escapeText(curAns || '')}" placeholder="在这里手算/拼写填入答案..." autocomplete="off" oninput="inputExamFill(this.value)" />
+               <small style="color:var(--muted);">✍️ 真实考场填空题，输入后会自动保存，可随时切题修改。</small>
+             </div>`
+          : `<div class="opt-list">
+               ${q.shuffledOpts.map((o, i) => `
+                 <button class="opt-btn ${curAns === i ? 'correct' : ''}" style="${curAns === i ? 'border-color:var(--primary); background:var(--primary-bg); color:var(--primary);' : ''}" onclick="selectExamOption(${i})">
+                   <span class="opt-key" style="${curAns === i ? 'background:var(--primary); color:#fff;' : ''}">${letters[i]}</span>
+                   <span>${o.text}</span>
+                 </button>
+               `).join("")}
+             </div>`;
 
         body.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -5227,25 +5573,20 @@ ${wear?petAccessories():""}        </g></svg>`;
           </div>
 
           <div class="exam-q-nav">
-            ${session.queue.map((_, i) => `
-              <button class="exam-q-dot ${i === session.idx ? 'current' : ''} ${session.examAnswers[i] !== undefined ? 'answered' : ''}" onclick="jumpExamQ(${i})">${i + 1}</button>
-            `).join("")}
+            ${session.queue.map((item, i) => {
+              const v = session.examAnswers[i];
+              const isAns = v !== undefined && String(v).trim() !== "";
+              return `<button class="exam-q-dot ${i === session.idx ? 'current' : ''} ${isAns ? 'answered' : ''}" onclick="jumpExamQ(${i})">${i + 1}</button>`;
+            }).join("")}
           </div>
 
           <div class="q-card">
-            <div style="font-size:12px; font-weight:700; color:var(--primary); margin-bottom:6px;">第 ${session.idx + 1} 题 · ${q.tag}</div>
+            <div style="font-size:12px; font-weight:700; color:var(--primary); margin-bottom:6px;">第 ${session.idx + 1} 题 · ${q.tag}${q.type === 'fill' ? '（填空）' : ''}</div>
             <div class="q-text">${q.q}</div>
-            ${q.subj === "en" ? `<button class="btn btn-outline btn-sm" style="margin-top:10px; color:var(--primary); border-color:#93C5FD;" onclick="speakSessionAudio('q')">🔊 朗读题干</button>` : ''}
+            ${q.subj === "en" && englishOnly(q.q) ? `<button class="btn btn-outline btn-sm" style="margin-top:10px; color:var(--primary); border-color:#93C5FD;" onclick="speakSessionAudio('q')">🔊 朗读英文</button>` : ''}
           </div>
 
-          <div class="opt-list">
-            ${q.shuffledOpts.map((o, i) => `
-              <button class="opt-btn ${chosenIdx === i ? 'correct' : ''}" style="${chosenIdx === i ? 'border-color:var(--primary); background:var(--primary-bg); color:var(--primary);' : ''}" onclick="selectExamOption(${i})">
-                <span class="opt-key" style="${chosenIdx === i ? 'background:var(--primary); color:#fff;' : ''}">${letters[i]}</span>
-                <span>${o.text}</span>
-              </button>
-            `).join("")}
-          </div>
+          ${examInputHtml}
 
           <div style="display:flex; gap:10px; margin-top:18px;">
             <button class="btn btn-outline" style="flex:1;" ${session.idx === 0 ? 'disabled' : ''} onclick="jumpExamQ(${session.idx - 1})">← 上一题</button>
@@ -5348,6 +5689,7 @@ ${wear?petAccessories():""}        </g></svg>`;
         </div>
 
         <div class="q-card">
+          ${q.passage ? `<div class="passage-box">${escapeText(q.passage)}</div>` : ''}
           <div class="q-text">${q.q}</div>
             ${session.early?'<small>提前巩固不改变进度。请在 '+state.mistakes[q.id].reviewDate+' 再独立作答。</small>':""}
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
@@ -5580,6 +5922,12 @@ ${wear?petAccessories():""}        </g></svg>`;
         bonusCoins = 45;
       } else if (session.mode === "math_fill") {
         bonusCoins = 40;
+      } else if (session.mode === "math_step") {
+        bonusCoins = 50;
+        rememberWin("bigmath");
+      } else if (session.mode === "en_passage") {
+        bonusCoins = 45;
+        rememberWin("read");
       } else if (session.mode === "essay_drill") {
         bonusCoins = 40;
       } else if (session.mode === "fill_drill") {
@@ -5617,6 +5965,13 @@ ${wear?petAccessories():""}        </g></svg>`;
       renderEngine();
     }
 
+    function inputExamFill(val) {
+      if (!session || session.phase !== "exam") return;
+      session.examAnswers[session.idx] = val;
+      const dots = document.querySelectorAll(".exam-q-dot");
+      if (dots[session.idx]) dots[session.idx].classList.toggle("answered", String(val || "").trim() !== "");
+    }
+
     function submitExam() {
       if (!session || session.phase !== "exam") return;
       stopStudyTimer();
@@ -5624,18 +5979,31 @@ ${wear?petAccessories():""}        </g></svg>`;
       const wrongList = [];
 
       session.queue.forEach((q, idx) => {
-        const chosenIdx = session.examAnswers[idx];
-        const chosen = chosenIdx !== undefined ? q.shuffledOpts[chosenIdx] : null;
-        const correctOpt = q.shuffledOpts.find(o => o.isCorrect);
-        logAttempt(q,!!chosen?.isCorrect,!!chosen?.isCorrect,!chosen,chosen?.text);
+        const rawAns = session.examAnswers[idx];
+        let isRight = false, givenText = "", correctText = "", isBlank = false;
+        if (q.type === "fill") {
+          givenText = String(rawAns || "").trim();
+          isBlank = !givenText;
+          const cleaned = cleanAnswer(givenText);
+          isRight = !isBlank && [q.answer, ...(q.accept || [])].some(v => cleanAnswer(v) === cleaned);
+          correctText = q.answer;
+        } else {
+          const chosen = rawAns !== undefined ? q.shuffledOpts[rawAns] : null;
+          const correctOpt = q.shuffledOpts.find(o => o.isCorrect);
+          isBlank = !chosen;
+          isRight = !!chosen?.isCorrect;
+          givenText = chosen ? chosen.text : "";
+          correctText = correctOpt ? correctOpt.text : q.opts[q.ans];
+        }
+        logAttempt(q, isRight, isRight, isBlank, givenText);
         state.totalAnswered++;
         if (!state.seenQuestions) state.seenQuestions = {};
         state.seenQuestions[q.id] = true;
         if (q.subj && state.subjStats && state.subjStats[q.subj]) {
           state.subjStats[q.subj].a++;
-          if (chosen && chosen.isCorrect) state.subjStats[q.subj].c++;
+          if (isRight) state.subjStats[q.subj].c++;
         }
-        if (chosen && chosen.isCorrect) {
+        if (isRight) {
           correctCnt++;
           state.totalCorrect++;
         } else {
@@ -5650,8 +6018,8 @@ ${wear?petAccessories():""}        </g></svg>`;
           state.mistakes[q.id].reviewDate=getTodayDateKey(1);
           wrongList.push({
             q,
-            chosenText: chosen ? chosen.text : "（未作答）",
-            correctText: correctOpt ? correctOpt.text : q.opts[q.ans]
+            chosenText: isBlank ? "（未作答）" : givenText,
+            correctText
           });
         }
       });
@@ -6487,10 +6855,13 @@ ${wear?petAccessories():""}        </g></svg>`;
       try {
         state.lastBackupDate = getTodayDateKey();
         saveState();
-        const jsonStr = JSON.stringify(state);
+        // 手动微信存档码剔除大体积明细 attempts，防止微信单条消息超长无法发送
+        const compact = { ...state };
+        delete compact.attempts;
+        const jsonStr = JSON.stringify(compact);
         const code = btoa(unescape(encodeURIComponent(jsonStr)));
         renderReport();
-        copyText(code, "存档码已复制！快发到微信保存防丢失");
+        copyText(code, "精简存档码已复制！快发到微信保存防丢失");
       } catch (e) {
         showToast("生成存档码失败，请重试");
       }
@@ -6578,6 +6949,11 @@ ${wear?petAccessories():""}        </g></svg>`;
           <button onclick="switchTab('report')">今日学习<b>${minutes}<small> / 180 分钟</small></b></button>
           <button onclick="switchTab('report')">独立答对<b>${log.solo}<small> / ${log.all} 次</small></b></button>
           <button onclick="switchTab('mistakes')">到期复习<b>${focusDue().length+getDueMistakesForDay().length}<small> 题 ›</small></b></button>
+        </div>
+        <div class="quick-strip">
+          <button onclick="startMathStepDrill(0)">📐 数学大题<small>分步抢步骤分</small></button>
+          <button onclick="startEnPassage(0)">📖 英语整篇<small>阅读/完形脱敏</small></button>
+          <button onclick="openPocketGuide('en_essay')">✍️ 作文口袋书<small>100分万能模板</small></button>
         </div>`;
     }
 
@@ -6626,8 +7002,8 @@ ${wear?petAccessories():""}        </g></svg>`;
       const result=skip?"不会或空白":session.hinted?"用提示":session.unsure?"不确定":solo?"独立答对":"独立答错";
       const correct=q.type==="fill"?q.answer:q.opts?.[q.ans]??q.shuffledOpts?.find(o=>o.isCorrect)?.text;
       state.attempts ||= [];
-      state.attempts.push({at:Date.now(),topic:q.tag||subjectLabel[q.subj]||q.id,question:String(q.q).slice(0,800),given:skip?"":String(given??"").slice(0,150),correct:String(correct??"").slice(0,200),result,solo,right});
-      if(state.attempts.length>500)state.attempts.shift();
+      state.attempts.push({at:Date.now(),topic:q.tag||subjectLabel[q.subj]||q.id,question:String(q.q).slice(0,200),given:skip?"":String(given??"").slice(0,100),correct:String(correct??"").slice(0,120),result,solo,right});
+      if(state.attempts.length>200)state.attempts.shift();
       session.petGain = creditStudy(q,solo,log);
       if(["mistake","warmup","retry"].includes(session.mode)||session.phase==="retry"||session.review||state.mistakes[q.id]?.streakCorrect<2)log.reviews++;
       if(skip)log.unknown++;
@@ -6701,31 +7077,78 @@ ${wear?petAccessories():""}        </g></svg>`;
       "别人说 Sorry，可以怎样回应？（如 That's OK.）","从过去持续至今通常用什么时态？（现在完成时）",
       "在门外还书，outside 是里面还是外面？（外面）","读通知时，怎样证明选对了？（指出题干和原文对应的词句）",
       "处心积虑适合用来表扬人吗？（不适合）","《背影》的作者是谁？（朱自清）","题目问不符合时，先圈出哪个词？（不）"
-      ,"x>3 能推出 x>1 吗？反过来呢？（能，不能）","开口向上时顶点给出什么值？（最小值）","sin 2x 的最小正周期？（π）","第二象限正弦是什么符号？（正）","斜率分子算哪个坐标的差？（纵坐标）","距离公式分子为什么取绝对值？（距离非负）",
-      "被动语态的基本结构？（be 加过去分词）","先行词指人且作从句主语，可以用什么？（who 或 that）","太……而不能用什么结构？（too … to …）","通过……使……可能缺什么？（主语）","完整独立的直接引语句末标点写在哪里？（引号内）","温故而知新的故是什么？（旧知识）"
+      ,"x=3 能推出 x²=9 吗？反过来呢？（能，不能，因为还有 -3）","一般式 y=x²-4x+7 的对称轴怎么算？（x = -b/(2a) = 2）","sin 2x 的最小正周期？（π）","第二象限正弦是什么符号？（正）","斜率分子算哪个坐标的差？（纵坐标）","距离公式分子为什么取绝对值？（距离非负）",
+      "被动语态的基本结构？（be 加过去分词）","先行词指人且作从句主语，可以用什么？（who 或 that）","太……而不能用什么结构？（too … to …）","通过……使……可能缺什么？（主语）","相邻约数“十七八岁”中间加顿号吗？（不加）","《劝学》里“学不可以已”的“已”是什么意思？（停止）"
     ];
     function focusQuestion(k,v){
       const subj=subjectOf(k);
       const base={id:"focus_"+k+"_"+v,k,v,subj,tag:subjectLabel[subj]+" · "+focusNames[k]};
-      const fill=(q,a,exp,tip,traps={})=>({...base,type:"fill",q,answer:String(a),exp,tip,traps});
+      const fill=(q,a,exp,tip,traps={},accept=[])=>({...base,type:"fill",q,answer:String(a),accept:[String(a),...accept],exp,tip,traps});
       const pick=(q,opts,exp,tip)=>({...base,q,opts,ans:0,exp,tip});
       const n=v%5, a=n+1, b=a+4, j=(n+2)%5;
       if(k===15){
-        const strong="x > "+b,weak="x > "+a;
-        const p=[strong,weak,strong,strong,weak][n],t=[weak,strong,strong,"x < 0","x < 0"][n];
+        const cases=[
+          ["x = 3","x² = 9",0,"x = 3 一定推出 x² = 9（充分）；但 x² = 9 还可以是 x = −3，反向不成立。"],
+          ["x > 1","x > 5",1,"x > 1 范围更大，推不出 x > 5；反过来 x > 5 能推出 x > 1（必要不充分）。"],
+          ["|x| < 3","−3 < x < 3",2,"绝对值不等式 |x| < 3 与 −3 < x < 3 完全等价，可以互推（充要条件）。"],
+          ["x > 4","x < 0",3,"两个范围完全不相交，正反两个方向都推不出（既不充分也不必要）。"],
+          ["x² = 4","x = 2",1,"x² = 4 可能是 −2，推不出 x = 2；但 x = 2 能推出 x² = 4（必要不充分）。"]
+        ];
+        const [p,t,i,why]=cases[n];
         const labels=["充分不必要条件","必要不充分条件","充要条件","既不充分也不必要条件"];
-        const i=Math.min(3,n);
-        return pick(`实数 x 满足的条件“${p}”是“${t}”的什么条件？`,[labels[i],...labels.filter((_,h)=>h!==i)],["前者范围更小，前推后成立，反向不成立。","后者范围更小，后推前成立，反向不成立。","两个条件相同，可以互推。","两个非空范围不相交，两个方向都推不出。"][i],"先在数轴上画出两个范围。");
+        return pick(`实数 x 满足的条件“${p}”是“${t}”的什么条件？`,[labels[i],...labels.filter((_,h)=>h!==i)],why,"先判断前推后，再判断后推前（留意平方正负两根）。");
       }
-      if(k===16)return fill(`实数 x 取任意值，求 y = ${n%2?"−":""}(x − ${a})² + ${b} 的${n%2?"最大":"最小"}值。`,b,`平方项非负，x = ${a} 时平方项为零，极值为 ${b}。`,"先看平方项前的正负号。");
-      if(k===17)return fill(`函数 y = sin(${b}x) 的最小正周期为 2π/m，m > 0，求 m。`,b,`T = 2π/|ω|，这里 ω = ${b}，故 m = ${b}。`,"找出 x 的系数。");
+      if(k===16){
+        // 阶梯设计：v=0基础顶点式 → v=1/2/3真题一般式（无递增答案规律！）→ v=4闭区间考场题
+        const cases=[
+          ["实数 x 取任意值，求 y = (x − 2)² + 3 的最小值。",3,"平方项 (x−2)² ≥ 0，当 x = 2 时取最小值 3。",{2:"2 是取最值时的 x，不是最小值本身。"}],
+          ["实数 x 取任意值，求二次函数 f(x) = x² − 4x + 7 的最小值。",3,"对称轴 x = −(−4)/2 = 2，代入得 f(2) = 4 − 8 + 7 = 3。",{2:"2 是对称轴，代回 f(2) 才是最小值。",7:"7 是 x=0 时的值，不是最小值。"}],
+          ["实数 x 取任意值，求二次函数 f(x) = x² − 6x + 5 的最小值。",-4,"对称轴 x = 6/2 = 3，代入得 f(3) = 9 − 18 + 5 = −4。",{3:"3 是对称轴，代回 f(3) 才是最小值。",4:"注意 9 − 18 + 5 是负数 −4。"}],
+          ["实数 x 取任意值，求二次函数 f(x) = −x² + 4x + 1 的最大值。",5,"开口向下，对称轴 x = −4/(−2) = 2，代入得 f(2) = −4 + 8 + 1 = 5。",{2:"2 是对称轴，代回 f(2) 才是最大值。"}],
+          ["已知 f(x) = x² − 4x + 7，当 x ∈ [0, 1] 时，求 f(x) 的最小值。",4,"对称轴 x = 2 在区间 [0,1] 右侧，函数在 [0,1] 上单调递减，故 x = 1 时取最小值 f(1) = 1 − 4 + 7 = 4。",{3:"3 是全实数范围的最小值（在 x=2 处），但 x=2 不在 [0,1] 内！",7:"f(0)=7 是该区间的最大值，不是最小值。"}]
+        ];
+        const [qStr,ans,exp,traps]=cases[n];
+        return fill(qStr,ans,exp,"一般式先求对称轴 x = −b/(2a)，再代入算最值；有区间时先看对称轴在不在区间内。",traps);
+      }
+      if(k===17){
+        const cases=[
+          ["函数 y = 2sin(2x) 的最小正周期 T = （ ）",["π","2π","π/2","4π"],"T = 2π/|ω| = 2π/2 = π（前面系数 2 只影响振幅，不影响周期）。"],
+          ["函数 y = 3cos(4x) 的最小正周期 T = （ ）",["π/2","π","2π","π/4"],"T = 2π/|ω| = 2π/4 = π/2。"],
+          ["函数 y = sin(x/2) 的最小正周期 T = （ ）",["4π","2π","π","π/2"],"ω = 1/2，故 T = 2π/(1/2) = 4π。"],
+          ["函数 y = 2cos(3x) 的最小正周期 T = （ ）",["2π/3","3π","2π","π/3"],"T = 2π/|ω| = 2π/3。"],
+          ["函数 y = 4sin(x) + 1 的最小正周期 T = （ ）",["2π","π","4π","π/2"],"ω = 1，故 T = 2π/1 = 2π（外面的 4 和 +1 都不改变周期）。"]
+        ];
+        const [qStr,opts,exp]=cases[n];
+        return pick(qStr,opts,exp,"公式 T = 2π/|ω|，只看 x 前面系数，最后约分。");
+      }
       if(k===18){
-        const signs=["sin α > 0，cos α > 0","sin α > 0，cos α < 0","sin α < 0，cos α < 0","sin α < 0，cos α > 0","tan α < 0，cos α > 0"];
-        const names=["第一","第二","第三","第四"],i=Math.min(n,3);
-        return pick(`若 ${signs[n]}，α 的终边在第几象限？`,[names[i],...names.filter((_,h)=>h!==i)],(n===4?"tan α = sin α / cos α，所以 sin α < 0。":"")+"横坐标看 cos，纵坐标看 sin，故在"+names[i]+"象限。","画出坐标轴，标出横、纵坐标的符号。");
+        const signs=["sin α > 0，cos α < 0","sin α < 0，cos α < 0","sin α < 0，cos α > 0","tan α < 0，cos α > 0","sin α > 0，cos α > 0"];
+        const names=["第一","第二","第三","第四"],ansIdx=[1,2,3,3,0][n];
+        return pick(`若 ${signs[n]}，α 的终边在第几象限？`,[names[ansIdx],...names.filter((_,h)=>h!==ansIdx)],(n===3?"tan α = sin α / cos α < 0 且 cos α > 0，故 sin α < 0。":"")+"一全正、二正弦、三正切、四余弦，故在"+names[ansIdx]+"象限。","画出坐标轴，按“一全正二正弦三正切四余弦”判断。");
       }
-      if(k===19)return fill(`过点 (${a}, 1) 与 (${a+2}, ${1+2*a}) 的直线斜率是多少？`,a,`纵坐标差 ${2*a} 除以横坐标差 2，得 ${a}。`,"两个坐标作差时顺序要一致。");
-      if(k===20)return fill(`原点到直线 3x + 4y − ${5*a} = 0 的距离是多少？`,a,`代入距离公式，|−${5*a}| / √(3²+4²) = ${a}。`,"分子要取绝对值，分母看两个系数。");
+      if(k===19){
+        const cases=[
+          ["过点 (1, 2) 与 (3, 8) 的直线斜率是多少？",3,"k = (8 − 2) / (3 − 1) = 6 / 2 = 3。"],
+          ["过点 (2, 5) 与 (5, −1) 的直线斜率是多少？",-2,"k = (−1 − 5) / (5 − 2) = −6 / 3 = −2。"],
+          ["过点 (−1, 0) 与 (1, 8) 的直线斜率是多少？",4,"k = (8 − 0) / (1 − (−1)) = 8 / 2 = 4。"],
+          ["过点 (0, 3) 与 (4, −1) 的直线斜率是多少？",-1,"k = (−1 − 3) / (4 − 0) = −4 / 4 = −1。"],
+          ["过点 (1, −1) 与 (4, 5) 的直线斜率是多少？",2,"k = (5 − (−1)) / (4 − 1) = 6 / 3 = 2。"]
+        ];
+        const [qStr,ans,exp]=cases[n];
+        return fill(qStr,ans,exp,"斜率 k = (y₂ − y₁) / (x₂ − x₁)，分子纵坐标相减，分母横坐标同序相减。");
+      }
+      if(k===20){
+        // 全部使用非原点 P(x0, y0)，且答案非递增（2, 3, 1, 4, 2）
+        const cases=[
+          ["点 P(1, 2) 到直线 3x + 4y − 1 = 0 的距离是多少？",2,"d = |3×1 + 4×2 − 1| / √(3²+4²) = |10| / 5 = 2。"],
+          ["点 P(2, −1) 到直线 3x + 4y + 13 = 0 的距离是多少？",3,"d = |3×2 + 4×(−1) + 13| / √(3²+4²) = |15| / 5 = 3。"],
+          ["点 P(−1, 3) 到直线 3x + 4y − 4 = 0 的距离是多少？",1,"d = |3×(−1) + 4×3 − 4| / √(3²+4²) = |5| / 5 = 1。"],
+          ["点 P(3, 1) 到直线 3x + 4y + 7 = 0 的距离是多少？",4,"d = |3×3 + 4×1 + 7| / √(3²+4²) = |20| / 5 = 4。"],
+          ["点 P(2, 2) 到直线 3x + 4y − 24 = 0 的距离是多少？",2,"d = |3×2 + 4×2 − 24| / √(3²+4²) = |−10| / 5 = 2。"]
+        ];
+        const [qStr,ans,exp]=cases[n];
+        return fill(qStr,ans,exp,"代入公式 d = |Ax₀ + By₀ + C| / √(A²+B²)，注意分子加绝对值、分母 √(3²+4²)=5。");
+      }
       if(k===21){
         const [sentence,verb,why]=[
           ["The new bridge ___ by local workers in 2011.","was built","单数，过去"],
@@ -6747,14 +7170,16 @@ ${wear?petAccessories():""}        </g></svg>`;
         return pick(sentence,[word,...["who","which","whose","where","when"].filter(x=>x!==word).slice(0,3)],why+"，用 "+word+"。","看看从句缺什么成分。");
       }
       if(k===23){
-        const [zh,en,word,why]=[
-          ["太累了，跑不动","___ tired to run","too","too … to do"],
-          ["太小了，不能开车","too young ___ drive","to","too … to do"],
-          ["这么忙，没法加入我们","___ busy that she can't join us","so","so … that 加从句"],
-          ["足够强壮，可以提起箱子","strong ___ to lift the box","enough","形容词 + enough to do"],
-          ["如此紧张，以至于说不出话","so nervous ___ she can't speak","that","so … that 加从句"]
-        ][n];
-        return pick(`根据中文完成句子。她${zh}。\nShe is ${en}.`,[word,...["too","to","that","enough","so"].filter(x=>x!==word).slice(0,3)],"这里用 "+why+"。","看空格后接形容词、动词原形还是句子。");
+        // 贴合广东春考完成句子（10分）：手写2-3词短语填空
+        const cases=[
+          ["【完成句子】这个箱子太重了，我搬不动。\nThe box is ______ ______ for me to carry.（填2个英文词，用空格隔开）","too heavy",["too heavy"],"固定句型 too + 形容词 + to do 表示“太……而不能”。"],
+          ["【完成句子】他过去常常在晚饭后打篮球。\nHe ______ ______ play basketball after dinner.（填2个英文词）","used to",["used to"],"过去常常做某事 = used to do sth.。"],
+          ["【完成句子】我们都以伟大的祖国为自豪。\nWe are all ______ ______ our great country.（填2个英文词）","proud of",["proud of"],"固定短语 be proud of 表示“以……为自豪”。"],
+          ["【完成句子】只要坚持努力，你的梦想终会实现。\nIf you keep working hard, your dream will ______ ______.（填2个英文词）","come true",["come true"],"固定短语 come true 表示“（梦想）实现”。"],
+          ["【完成句子】我们应该更加关注健康。\nWe should ______ ______ to our health.（填2个英文词）","pay attention",["pay attention"],"固定搭配 pay attention to 表示“关注、注意”。"]
+        ];
+        const [qStr,ans,accept,why]=cases[n];
+        return fill(qStr,ans,why,"根据中文提示写出对应的固定短语（词间留1个空格）。",{},accept);
       }
       if(k===24){
         if(n){
@@ -6765,21 +7190,27 @@ ${wear?petAccessories():""}        </g></svg>`;
         return pick(`选出有语病的一句。（围绕“${item}”）`,[`通过这次${item}，使我懂得了合作的重要性。`,`这次${item}让我收获很多。`,`我们认真准备了这次${item}。`,`参加这次${item}后，我更加自信了。`],"“通过”和“使”连用使主语缺失，去掉其中一个即可。","缩句，检查谁做了什么。");
       }
       if(k===25){
-        if(n){
-          const [prompt,good,bad,why]=[null,
-            ["表达强烈赞叹，句末应用哪种标点？","这里的风景真美啊！",["这里的风景真美啊？","这里的风景真美啊，","这里的风景真美啊："],"强烈赞叹用感叹号。"],
-            ["哪一句正确使用了书名号？","我读过《背影》。",["我读过“背影”。","我读过（背影）。","我读过〈背影〉。"],"单独标示文章篇名用双书名号。"],
-            ["哪一句的选择问句标点正确？","你喝茶，还是喝水？",["你喝茶？还是喝水，","你喝茶、还是喝水。","你喝茶，还是喝水："],"一个选择问句在两项间用逗号，末尾用问号。"],
-            ["哪一句是标点正确的陈述句？","我不知道他去了哪里。",["我不知道他去了哪里？","我不知道他去了哪里，","我不知道他去了哪里："],"整句陈述一件事，含有疑问词也用句号。"]
-          ][n];
-          return pick(prompt,[good,...bad],why,"先判断句子用途，再检查符号。");
-        }
-        const role="老师";
-        return pick(`${role}直接提出一个完整问题，哪一句标点正确？`,[`${role}问：“你准备好了吗？”`,`${role}问：“你准备好了吗”？`,`${role}问：“你准备好了吗。”`,`${role}问；“你准备好了吗？”`],"提示语后用冒号，独立问句的问号放在后引号内。","判断引号内是否是完整问句。");
+        const cases=[
+          ["老师直接提出一个完整问题，哪一句标点正确？","老师问：“你准备好了吗？”",["老师问：“你准备好了吗”？","老师问：“你准备好了吗。”","老师问；“你准备好了吗？”"],"提示语后用冒号，独立问句的问号放在后引号内。"],
+          ["下列句子中，表示约数的标点使用正确的一项是？","他大概十七八岁，很精神。",["他大概十七、八岁，很精神。","他大概十七，八岁，很精神。","他大概“十七、八”岁，很精神。"],"相邻两个数字表约数（十七八岁、二三十人）中间绝不加顿号！"],
+          ["哪一句的并列词语标点使用正确？","他买了苹果、香蕉和橘子。",["他买了苹果、香蕉、和橘子。","他买了苹果，香蕉、和橘子。","他买了苹果、香蕉，橘子。"],"顿号与连词“和/及”不能并用！"],
+          ["哪一句的选择问句标点正确？","你今天复习数学，还是复习英语？",["你今天复习数学？还是复习英语？","你今天复习数学、还是复习英语。","你今天复习数学，还是复习英语。"],"选择问句只在句尾用问号，中间用逗号。"],
+          ["哪一句是标点正确的陈述句？","我不知道明天会不会下雨。",["我不知道明天会不会下雨？","我不知道明天会不会下雨，","我不知道明天会不会下雨："],"整句是陈述语气，虽含疑问词句尾仍用句号。"]
+        ];
+        const [prompt,good,bad,why]=cases[n];
+        return pick(prompt,[good,...bad],why,"检查约数顿号、“和”前顿号、陈述句尾与引号内外标点。");
       }
       if(k===26){
-        const [line,word,meaning]=[["温故而知新","故","旧知识"],["走送之","走","跑"],["会天大雨","会","适逢"],["顾野有麦场","顾","看，环视"],["芳草鲜美","鲜美","鲜艳美丽"]][n];
-        return pick(`“${line}”中“${word}”的意思是？`,[meaning,...[["缘故","故意","朋友"],["慢慢走","离开","行走"],["聚会","能够","理解"],["照顾","拜访","但是"],["味道好","新鲜可口","香气浓"]][n]],`在“${line}”中，“${word}”意为“${meaning}”。`,"把各个意思放回原句，留意古今异义。");
+        // 对齐广东“3+证书”中职高频文言篇目与实词
+        const cases=[
+          ["《劝学》“学不可以已”","已","停止",["已经","自己","以后"]],
+          ["《劝学》“善假于物也”","假","借助、利用",["虚假","假期","假如"]],
+          ["《劝学》“非能水也，而绝江河”","绝","横渡",["断绝","非常","放弃"]],
+          ["《师说》“古之学者必有师”","学者","求学的人",["专家教授","学校老师","写书作家"]],
+          ["《岳阳楼记》“去国怀乡”","去","离开",["前往","过去","去掉"]]
+        ];
+        const [line,word,meaning,wrongs]=cases[n];
+        return pick(`${line}中“${word}”的意思是？`,[meaning,...wrongs],`在${line}中，“${word}”意为“${meaning}”。`,"把义项放回古文原句，特别留意古今异义词。");
       }
       if(k===0){
         const inside=v%2===0;
@@ -6889,7 +7320,7 @@ ${wear?petAccessories():""}        </g></svg>`;
 
     const items=[["海风围巾",3],["樱桃结",3],["探险帽",5],["墨镜",5],["流星",8],["林间小屋",12],["星云毛色",20]];
     const skills=[["math","数学","星环"],["en","英语","羽翼"],["cn","语文","飞花"]];
-    const wins={read:"英语阅读首胜",review:"首题过关",ten:"独立十连对",paper:"数学新高",mix:"单日三科",final:"最终进化"};
+    const wins={read:"英语阅读首胜",review:"首题过关",ten:"独立十连对",paper:"数学新高",mix:"单日三科",final:"最终进化",bigmath:"数学大题首胜"};
     function rememberWin(k){
       const album=state.album||={};
       if(album[k])return;
