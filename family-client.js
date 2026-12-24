@@ -103,6 +103,11 @@
     if(!result?.content?.sha||!result?.commit?.sha)throw 502;
     return result.content.sha;
   }
+  function blank(s){
+    return s?.totalAnswered===0 && !s.totalCorrect && !s.pet && !s.xp && !s.growth &&
+      !['attempts','focus','completedLevels','drillsCompleted','examRecords','mistakes','paperScores','dayChecks','essayChecklist','familyTasks','vouchers','customQuestions'].some(k=>Object.keys(s[k]||{}).length) &&
+      !Object.values(s.journals||{}).some(j=>j?.all);
+  }
   async function syncSnapshot(raw,seq){
     const file=await ghReq('latest.json');
     const snapshot=JSON.parse(raw);
@@ -116,7 +121,10 @@
     const extendsOld=tail&&snapshot.attempts?.some(a=>a.at===tail.at&&a.question===tail.question&&a.result===tail.result);
     const lostAttempts=tail&&!extendsOld&&snapshot.totalAnswered-old.totalAnswered<200;
     const migrating=!cfg.sha&&extendsOld&&snapshot.totalAnswered>old.totalAnswered;
-    const divergent=old&&(old.totalAnswered>snapshot.totalAnswered||
+    if(blank(snapshot)&&(!old||blank(old))){
+      conflict=null;cfg.ack=seq;cfg.when=null;return;
+    }
+    const divergent=old&&!blank(old)&&(old.totalAnswered>snapshot.totalAnswered||
         lostAttempts||(!known&&!migrating));
     if(!same&&((!file&&cfg.sha)||divergent)){
       conflict=file?{data:previous,sha:file.sha}:null;
@@ -157,8 +165,7 @@
       if(file){
         const data=JSON.parse(fromB64(file.content));
         if(!file.sha||!Number.isSafeInteger(data?.snapshot?.totalAnswered))throw 422;
-        conflict={data,sha:file.sha};
-        throw 412;
+        if(!blank(data.snapshot)){conflict={data,sha:file.sha};throw 412;}
       }
     }
     if(read()?.token!==cfg.token)return;
@@ -236,7 +243,11 @@
         localStorage.setItem(key,JSON.stringify(cfg));
       }
     }
-    if(!cfg)return;
+    if(!cfg){
+      box.hidden=false;
+      box.textContent='家庭同步 · 未配对，进度仅保存在此浏览器。请在这里打开家长配对链接。';
+      return;
+    }
     if(cfg.mode==='github'&&!cfg.sha){cfg.ack=cfg.ack||0;localStorage.setItem(key+'.seq',String(Date.now()));localStorage.removeItem(key+'.due')}
     window.familyPriority=cfg.plan?.priority;
     window.familySaved=changed;
