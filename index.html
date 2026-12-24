@@ -4600,10 +4600,10 @@ ${wear?petAccessories():""}        </g></svg>`;
     let state = loadState();
     let mistakeFilter = "all";
 
-    function saveState() {
+    function saveState(clockOnly=false) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        window.familySaved?.();
+        window.familySaved?.(clockOnly);
       } catch (e) { showToast("本机未能保存进度，请导出存档备份"); }
     }
 
@@ -5113,7 +5113,7 @@ ${wear?petAccessories():""}        </g></svg>`;
           const tk = getTodayDateKey();
           if (!state.dailyStudySeconds) state.dailyStudySeconds = {};
           state.dailyStudySeconds[tk] = (state.dailyStudySeconds[tk] || 0) + 1;
-          if (state.totalStudySeconds % 5 === 0) saveState();
+          if (state.totalStudySeconds % 5 === 0) saveState(true);
         }
       }, 1000);
     }
@@ -6992,6 +6992,14 @@ ${wear?petAccessories():""}        </g></svg>`;
       session=createBaseSession({mode:"focus",review,advanced:keys[0]>=15,title:review?"换题复习":keys[0]>=15?"进阶冲刺":"二次摸底",queue,totalFirstTry:queue.length,results:[]});
       openEngine();
     }
+    function startFamilyTask(task){
+      const done=state.familyTasks?.[task.id]?.done||0;
+      if(done>=task.count || task.date>getTodayDateKey())return;
+      const start=state.familyTasks?.[task.id]?.start??(state.focus?.[task.k]?.tries||0);
+      const queue=Array.from({length:task.count-done},(_,i)=>focusQuestion(task.k,start+done+i));
+      session=createBaseSession({mode:"random",title:"家庭练习 · "+focusNames[task.k],queue,totalFirstTry:queue.length,familyTask:{...task,start}});
+      openEngine();
+    }
     function journal(){
       state.journals ||= {};
       return state.journals[getTodayDateKey()] ||= {all:0,solo:0,unsure:0,hinted:0,unknown:0,wrong:0,reviews:0,mastered:[]};
@@ -6999,6 +7007,18 @@ ${wear?petAccessories():""}        </g></svg>`;
     function logAttempt(q,right,solo,skip=session.unknown,given=session.given){
       const log=journal();
       log.all++;
+      if(session.familyTask && session.phase==="quiz"){
+        const task=session.familyTask;
+        state.familyTasks ||= {};
+        const progress=state.familyTasks[task.id] ||= {start:task.start,done:0,solo:0};
+        progress.done++;
+        if(solo)progress.solo++;
+      }
+      const prior=state.focus?.[q.k];
+      if(session.mode==="focus" && session.review && prior?.lastDate<getTodayDateKey() && prior.due && prior.due<=getTodayDateKey()){
+        log.delayed=(log.delayed||0)+1;
+        log.delayedSolo=(log.delayedSolo||0)+Number(solo);
+      }
       const result=skip?"不会或空白":session.hinted?"用提示":session.unsure?"不确定":solo?"独立答对":"独立答错";
       const correct=q.type==="fill"?q.answer:q.opts?.[q.ans]??q.shuffledOpts?.find(o=>o.isCorrect)?.text;
       state.attempts ||= [];
@@ -7021,7 +7041,7 @@ ${wear?petAccessories():""}        </g></svg>`;
       // 初次未通过先当天换题，再隔 1、2、4 天；同一天不重复晋级。
       const step=solo?(prev?.step||0)+1:0;
       const due=step>=4?null:getTodayDateKey(step?[0,1,2,4][step]:(prev?1:0));
-      state.focus[q.k]={tries:q.v+1,first:prev?.first||status,last:status,step,due};
+      state.focus[q.k]={lastDate:getTodayDateKey(),tries:q.v+1,first:prev?.first||status,last:status,step,due};
       if(step===4)log.mastered.push(focusNames[q.k]);
       session.results.push({k:q.k,status});
     }
@@ -7387,6 +7407,6 @@ ${wear?petAccessories():""}        </g></svg>`;
       renderReport();
     });
   </script>
-  <script src="family-client.js?v=4"></script>
+  <script src="family-client.js?v=5"></script>
 </body>
 </html>

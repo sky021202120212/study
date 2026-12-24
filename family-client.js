@@ -1,8 +1,8 @@
 // Pairing is separate from exported learning data.
-// Supports both Mode 1 (Z4 / self-hosted HTTPS server: #family=...) and Mode 2 (Zero-server Private GitHub Repo: #ghsync=owner/repo&t=TOKEN)
+// Supports both Mode 1 (Z4 / self-hosted HTTPS server: #family=...) and Mode 2 (Zero-server Private GitHub Repo: #ghsync=owner/repo)
 (()=>{
   const key='study.family.v1', box=document.getElementById('family');
-  let cfg, timer, busy=false, message='';
+  let cfg, timer, busy=false, message='', conflict=null, rerun=false, nextPlan=0;
   const read=()=>JSON.parse(localStorage.getItem(key)||'null');
   const toB64=s=>btoa(unescape(encodeURIComponent(s)));
   const fromB64=s=>decodeURIComponent(escape(atob(String(s||'').replace(/\s+/g,''))));
@@ -21,7 +21,42 @@
       }
     };
     box.replaceChildren(status);
+    if(conflict){
+      const restore=document.createElement('button');
+      restore.className='btn btn-outline';
+      restore.textContent='核对并恢复云端进度';
+      restore.onclick=()=>{
+        const {data,sha}=conflict;
+        const local=localStorage.getItem(STORAGE_KEY);
+        if(!confirm('云端 '+data.updatedAt+' · '+data.snapshot.totalAnswered+' 次作答，本机 '+(state.totalAnswered||0)+' 次。恢复将替换本机进度，不合并。本机原记录会保留备份。继续吗？'))return;
+        try{
+          if(local)localStorage.setItem(key+'.rollback',local);
+          localStorage.setItem(STORAGE_KEY,JSON.stringify(data.snapshot));
+          cfg.sha=sha;cfg.ack=sequence();cfg.when=data.updatedAt;
+          localStorage.setItem(key,JSON.stringify(cfg));
+          location.reload();
+        }catch{show('恢复失败，请检查本机存储空间')}
+      };
+      const backup=document.createElement('button');
+      backup.className='btn btn-outline';
+      backup.textContent='复制本机存档码';
+      backup.onclick=()=>copyText(toB64(localStorage.getItem(STORAGE_KEY)||JSON.stringify(state)),'已复制本机存档码');
+      box.append(restore,backup);
+    }
     const p=cfg.plan||{};
+    const t=p.task;
+    if(t && Number.isInteger(t.k) && focusNames[t.k] && Number.isInteger(t.count) && t.count>=1 && t.count<=5 &&
+       /^\d{4}-\d\d-\d\d$/.test(t.date) && /^\d{10,16}$/.test(String(t.id))){
+      const done=state.familyTasks?.[t.id]?.done||0;
+      const later=t.date>getTodayDateKey();
+      const btn=document.createElement('button');
+      btn.className='btn btn-outline';
+      btn.style='display:block;width:100%;margin:6px 0;background:#edf6ef;color:#175850;border-radius:15px';
+      btn.disabled=later||done>=t.count;
+      btn.textContent=(later?t.date.slice(5)+' 预告':done>=t.count?'已完成 ✓':done?'继续练习':'家庭练习')+' · '+focusNames[t.k]+'　'+done+'/'+t.count+(btn.disabled?'':' →');
+      btn.onclick=()=>startFamilyTask(t);
+      box.append(btn);
+    }
     if(p.priority||p.note){
       const tip=document.createElement('div');
       tip.style='padding:10px 14px;border-radius:15px;background:#e4f1e9;color:#184f46;overflow-wrap:anywhere';
@@ -46,12 +81,12 @@
   async function ghReq(path,method='GET',body=null){
     const headers={Authorization:'Bearer '+cfg.token};
     if(body)headers['Content-Type']='application/json';
-    const url='https://api.github.com/repos/'+cfg.repo+'/contents/'+path+(method==='GET'?'?t='+Date.now():'');
+    const url='https://api.github.com/repos/'+cfg.repo+(path?'/contents/'+path:'')+(method==='GET'?'?t='+Date.now():'');
     const r=await fetch(url,{
-      method,mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers,
+      method,redirect:'error',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers,
       signal:AbortSignal.timeout(15000),body:body?JSON.stringify(body):undefined
     });
-    if(r.status===404)return null;
+    if(r.status===404&&method==='GET'&&path)return null;
     if(!r.ok)throw r.status;
     return r.json();
   }
@@ -60,48 +95,84 @@
     clearTimeout(timer);timer=setTimeout(flush,delay);
   }
 
-  async function flushGitHub(){
-    const raw=localStorage.getItem(STORAGE_KEY);
-    const seq=Number(localStorage.getItem(key+'.seq')||1);
-    const upload=!!raw&&seq!==cfg.ack;
-    if(upload){
-      const existing=await ghReq('latest.json','GET');
-      const payload={
-        updatedAt:new Date().toLocaleString('zh-CN',{hour12:false}),
-        seq,
-        snapshot:JSON.parse(raw),
-        topics:typeof focusNames!=='undefined'?focusNames:[]
-      };
-      const putBody={
-        message:'sync '+new Date().toISOString().slice(0,16).replace('T',' '),
-        content:toB64(JSON.stringify(payload))
-      };
-      if(existing&&existing.sha)putBody.sha=existing.sha;
-      await ghReq('latest.json','PUT',putBody);
-      if(read()?.token!==cfg.token)return;
-      cfg.ack=seq;
-      cfg.when=new Date().toLocaleString('zh-CN',{hour12:false});
+  const sequence=()=>Number(localStorage.getItem(key+'.seq')||1);
+  const dateOf=data=>data.day||String(data.updatedAt||'').slice(0,10).split(' ')[0].replaceAll('/','-').split('-').map(x=>x.padStart(2,'0')).join('-');
+  async function put(path,data,sha){
+    if(read()?.token!==cfg.token)throw 401;
+    const result=await ghReq(path,'PUT',{message:'study snapshot',content:toB64(JSON.stringify(data)),sha});
+    if(!result?.content?.sha||!result?.commit?.sha)throw 502;
+    return result.content.sha;
+  }
+  async function syncSnapshot(raw,seq){
+    const file=await ghReq('latest.json');
+    const snapshot=JSON.parse(raw);
+    const day=getTodayDateKey();
+    const previous=file&&JSON.parse(fromB64(file.content));
+    if(file&&(!file.sha||!Number.isSafeInteger(previous?.snapshot?.totalAnswered)))throw 422;
+    const old=previous?.snapshot;
+    const same=old&&JSON.stringify(old)===raw;
+    const known=cfg.sha?cfg.sha===file?.sha:cfg.ack&&cfg.ack===previous?.seq;
+    const tail=old?.attempts?.at(-1);
+    const extendsOld=tail&&snapshot.attempts?.some(a=>a.at===tail.at&&a.question===tail.question&&a.result===tail.result);
+    const lostAttempts=tail&&!extendsOld&&snapshot.totalAnswered-old.totalAnswered<200;
+    const migrating=!cfg.sha&&extendsOld&&snapshot.totalAnswered>old.totalAnswered;
+    const divergent=old&&(old.totalAnswered>snapshot.totalAnswered||
+        lostAttempts||(!known&&!migrating));
+    if(!same&&((!file&&cfg.sha)||divergent)){
+      conflict=file?{data:previous,sha:file.sha}:null;
+      throw 412;
     }
-    try{
-      const planFile=await ghReq('plan.json','GET');
-      if(planFile&&planFile.content){
-        const plan=JSON.parse(fromB64(planFile.content));
-        if(plan&&typeof plan==='object'){
-          cfg.plan={priority:plan.priority||'',note:String(plan.note||'').slice(0,120)};
-          window.familyPriority=cfg.plan.priority;
-        }
+    conflict=null;
+    const oldDay=previous&&dateOf(previous);
+    if(oldDay&&/^\d{4}-\d\d-\d\d$/.test(oldDay)&&oldDay<day){
+      const path='history/'+oldDay+'.json';
+      if(!await ghReq(path))await put(path,previous);
+    }
+    const payload={updatedAt:new Date().toLocaleString('zh-CN',{hour12:false}),day,seq,snapshot,topics:focusNames};
+    cfg.sha=same?file.sha:await put('latest.json',payload,file?.sha);
+    cfg.ack=seq;
+    cfg.when=same?previous.updatedAt:payload.updatedAt;
+  }
+
+  async function flushGitHub(){
+    const raw=localStorage.getItem(STORAGE_KEY),seq=sequence();
+    const pending=raw&&seq!==cfg.ack;
+    const upload=pending&&Date.now()>=Number(localStorage.getItem(key+'.due')||0);
+    if(!upload&&Date.now()<nextPlan)return;
+    if(!/^[\w.-]+\/[\w.-]+$/.test(cfg.repo)||(await ghReq('')).private!==true)throw 403;
+    let planFailed=false;
+    if(Date.now()>=nextPlan){
+      try{
+        const file=await ghReq('plan.json');
+        const plan=file?JSON.parse(fromB64(file.content)):{};
+        cfg.plan={priority:['cn','math','en'].includes(plan.priority)?plan.priority:'',note:String(plan.note||'').slice(0,120),task:plan.task};
+        window.familyPriority=cfg.plan.priority;
+        nextPlan=Date.now()+29000;
+        if(read()?.token===cfg.token)localStorage.setItem(key,JSON.stringify(cfg));
+      }catch{planFailed=true}
+    }
+    if(upload)await syncSnapshot(raw,seq);
+    else if(!raw){
+      const file=await ghReq('latest.json');
+      if(file){
+        const data=JSON.parse(fromB64(file.content));
+        if(!file.sha||!Number.isSafeInteger(data?.snapshot?.totalAnswered))throw 422;
+        conflict={data,sha:file.sha};
+        throw 412;
       }
-    }catch{}
+    }
+    if(read()?.token!==cfg.token)return;
     localStorage.setItem(key,JSON.stringify(cfg));
-    if(seq!==Number(localStorage.getItem(key+'.seq')||1))schedule(1200);
-    else show(cfg.when?'已同步 '+cfg.when:'已连接私有云，等待答题');
+    const status=conflict?'云端与本机进度不同，已暂停上传':raw&&sequence()!==cfg.ack?'本机已保存，等待上传':cfg.when?'已同步 '+cfg.when:'已连接，等待答题';
+    show(status+(planFailed?' · 留言暂未刷新':''));
   }
 
   async function flush(){
     const cur=read();
-    if(busy||!cfg||!cur)return;
+    if(busy){rerun=true;return}
+    if(!cfg||!cur)return;
     if(cfg.mode==='github'?cur.token!==cfg.token:cur.secret!==cfg.secret)return;
-    busy=true;
+    cfg=cur;busy=true;
     try{
       if(cfg.mode==='github'){
         await flushGitHub();
@@ -124,17 +195,20 @@
         else show(cfg.when?'已保存 '+cfg.when:'已连接，等待答题');
       }
     }catch(e){
-      show(e===401||e===403?'配对或令牌已过期，请重新配对':e===409?'同步冲突，正在自动重试':e===413?'存档过大，暂未上传':'网络波动，本机已保存，联网后自动补传');
+      show(e===412?'进度不同，已暂停上传，请核对云端':e===422?'云端存档异常，已暂停上传':e===404||e===403?'请检查私有库和读写权限，未确认同步':e===401?'配对或令牌已过期，请重新配对':e===409?'同步冲突，正在自动重试':e===413?'存档过大，暂未上传':'网络波动，本机已保存，联网后自动补传');
       if(e===409&&cfg.mode==='github')schedule(2000);
-    }finally{busy=false}
+    }finally{busy=false;if(rerun){rerun=false;schedule()}}
   }
 
-  function changed(){
+  function changed(clockOnly=false){
     const cur=read();
     if(!cfg||!cur)return;
     if(cfg.mode==='github'?cur.token!==cfg.token:cur.secret!==cfg.secret)return;
+    const defer=clockOnly&&cfg.mode==='github';
+    if(!defer)localStorage.removeItem(key+'.due');
+    else if(sequence()===cur.ack)localStorage.setItem(key+'.due',String(Date.now()+180000));
     localStorage.setItem(key+'.seq',String(Math.max(Date.now(),Number(localStorage.getItem(key+'.seq')||0)+1)));
-    show('待同步');schedule(800);
+    if(!defer){show(conflict?'进度不同，已暂停上传':'待同步');schedule(800)}
   }
 
   try{
@@ -144,9 +218,10 @@
     if(params.has('ghsync')){
       history.replaceState(null,'',location.pathname+location.search);
       const repo=String(params.get('ghsync')||'').trim();
-      const token=String(params.get('t')||'').trim();
+      const token=String(params.get('t')||prompt('请输入家长单独提供的学习专用令牌，已有配对可取消。')||'').trim();
       if(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)&&token.length>=20&&
-        confirm('家长云同步配对 · 请确认这是家里发来的专属链接\n私有仓库：'+repo+'\n\n本机累计作答 '+(state?.totalAnswered||0)+' 次。开启后，你的学习进度和答题记录会自动加密同步给家长，并接收家里的学习留言。\n确认开启吗？')){
+        confirm('家长云同步配对 · 请确认这是家里发来的专属链接\n私有仓库：'+repo+'\n\n本机累计作答 '+(state?.totalAnswered||0)+' 次。开启后，你的学习进度和答题记录会通过 HTTPS 同步给家长，并接收家里的学习留言。\n确认开启吗？')){
+        localStorage.removeItem(key+'.due');
         cfg={mode:'github',repo,token,ack:0,plan:{}};
         localStorage.setItem(key,JSON.stringify(cfg));
         localStorage.setItem(key+'.seq',String(Date.now()));
@@ -162,12 +237,13 @@
       }
     }
     if(!cfg)return;
+    if(cfg.mode==='github'&&!cfg.sha){cfg.ack=cfg.ack||0;localStorage.setItem(key+'.seq',String(Date.now()));localStorage.removeItem(key+'.due')}
     window.familyPriority=cfg.plan?.priority;
     window.familySaved=changed;
     show('正在连接');
     addEventListener('online',flush);
     addEventListener('storage',e=>{if(e.key===STORAGE_KEY)schedule()});
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)flush()});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden){nextPlan=0;flush()}else if(cfg.mode==='github'){localStorage.removeItem(key+'.due');flush()}});
     setInterval(()=>{if(!document.hidden)flush()},cfg.mode==='github'?30000:15000);
     flush();
   }catch{if(box){box.hidden=false;box.textContent='家庭同步未启动，请检查链接和浏览器存储'}}
