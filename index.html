@@ -679,6 +679,12 @@
       display: none;
       line-height: 1.55;
     }
+    .hint-box.reading {background:var(--primary-bg); border:1px solid var(--primary); color:var(--text); font-size:15px;}
+    .read-guide b {color:var(--primary); margin-right:6px;}
+    .read-guide div {padding:4px 0; overflow-wrap:anywhere;}
+    .read-guide p {margin:8px 0; font-weight:600;}
+    .reading summary {padding:10px 0; cursor:pointer; font-weight:600;}
+    .read-guide small {display:block; margin-top:8px;}
     .hint-box.show { display: block; animation: fadeUp 0.18s ease; }
     .backup-textarea {
       width: 100%;
@@ -1769,11 +1775,11 @@ ${wear?petAccessories():""}        </g></svg>`;
       {
         id: "d1_en", day: 1, subj: "en", title: "补全对话：道歉/感谢/邀请", tag: "交际用语", mins: 8, xp: 60,
         lesson: {
-          summary: "广东3+证书英语开篇就是补全对话，考的都是固定礼貌回应，记住对应搭配就能秒选。",
+          summary: "先读第一句，只判断对方在道歉、道谢，还是约你出去。读不懂就点「看不懂？拆开读」，看完收起中文，再试着接话。",
           mnemonic: "道歉回 Never mind / That's all right；感谢回 You're welcome / My pleasure；委婉拒绝用 I'd love to, but...",
           exampleQ: "【例题】— I'm terribly sorry for breaking your cup. — ______.",
           exampleSteps: "① 看到 sorry（道歉），立刻锁定“没关系”类表达。\n② 选 Never mind（没关系），不能选 You're welcome（那是回应感谢的）。",
-          pitfall: "⚠️ 避坑提醒：委婉拒绝邀请一定先说 I'd love to（我很想去），再接 but...，直接说 No 太生硬！",
+          pitfall: "⚠️ 避坑提醒：委婉拒绝邀请可以先说 I'd love to（我很想去），再接 but...，直接说 No 太生硬！",
           audioText: "I'm terribly sorry. Never mind. Would you like to join us? I'd love to, but I'm busy."
         },
         questions: [
@@ -5654,6 +5660,7 @@ ${wear?petAccessories():""}        </g></svg>`;
         : `📝 ${session.title||"实战做题"} (${session.idx+1}/${total})`;
       const parentLvl = LEVELS.find(l => l.id === q.levelId);
       const hints=studyHints(q);
+      const guide=englishGuide(q);
 
       let answerAreaHtml = "";
       if (q.type === "fill") {
@@ -5693,11 +5700,11 @@ ${wear?petAccessories():""}        </g></svg>`;
           <div class="q-text">${q.q}</div>
             ${session.early?'<small>提前巩固不改变进度。请在 '+state.mistakes[q.id].reviewDate+' 再独立作答。</small>':""}
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-            <button  id="giveHint" class="btn btn-outline btn-sm" style="color:#C2410C; border-color:#FDBA74; background:var(--orange-bg);" onclick="toggleHintBox()">💡 第一步提示</button>
+            <button  id="giveHint" class="btn btn-outline btn-sm" style="color:#C2410C; border-color:#FDBA74; background:var(--orange-bg);" aria-expanded="false" aria-controls="qHintBox" onclick="toggleHintBox()">${guide?"看不懂？拆开读":"💡 第一步提示"}</button>
             ${q.subj === "en" && englishOnly(q.q) ? `<button class="btn btn-outline btn-sm" style="color:var(--primary); border-color:#93C5FD; background:var(--primary-bg);" onclick="speakSessionAudio('q')">🔊 朗读英文</button>` : ''}
           </div>
-          <div class="hint-box" id="qHintBox">
-              <strong>先试一步</strong><br/>${escapeText(hints[0])}
+          <div class="hint-box${guide?" reading":""}" id="qHintBox">
+              ${guide?readingCard(q,guide,session.currentShuffledOpts):"<strong>先试一步</strong><br/>"+escapeText(hints[0])}
               <details><summary>再给一点提示</summary>${escapeText(hints[1])}</details>
               <button class="btn btn-outline btn-sm" onclick="teachMe()">查看完整解析 · 记为不会</button>
           </div>
@@ -6050,7 +6057,12 @@ ${wear?petAccessories():""}        </g></svg>`;
       if(session.answered)return;
       session.hinted=true;
       const box = document.getElementById("qHintBox");
-      if (box) box.classList.toggle("show");
+      if (box) {
+        const open=box.classList.toggle("show");
+        const btn=document.getElementById("giveHint");
+        btn.setAttribute("aria-expanded",String(open));
+        if(box.classList.contains("reading"))btn.textContent=open?"收起中文，自己试试":"看不懂？拆开读";
+      }
     }
 
     // =========================================================================
@@ -7291,6 +7303,168 @@ ${wear?petAccessories():""}        </g></svg>`;
         .replace(/[^\x20-\x7e’\n]+/g," ").replace(/\s+/g," ").trim();
       return /[a-z]{2}/i.test(text.replace(/\bblank\b/gi,""))?text:"";
     }
+    // 每行依次为题号、词块、读题任务、可选的原始选项释义。
+    const readingNotes = new Map(`fill_ex_e1|Thank you for 谢谢你为我做某事 / help me with my math 帮我学数学|看看空前的 for，后面的动作要用什么形式？
+fill_ex_e2|Guangzhou 广州 / one of … ……之一 / cities in China 中国的城市|广州是中国最大的城市之一。big 变最高级时，末尾哪个字母要双写？
+fill_ex_e3|a sports meeting 一场运动会 / in our school 在我们学校 / next Friday 下周五|这件事发生了没有？用一个词让 be 表示将来。
+fill_ex_e4|me 20 minutes 我用二十分钟 / to finish the homework 做完作业 / every day 每天|每天都做，主语是 It，表示花费时间的动词要用什么形式？
+fill_ex_e5|The box 这个箱子 / heavy 重 / for me to carry 让我搬|箱子太重，我搬不动。找一个和后面 to 搭配的词。
+fill_ex_e6|Never 千万别 / when you face difficulties 当你遇到困难时|把“放弃”这个短语补完整。劝别人做事，动词用原形。
+fill_ex_e7|We should 我们应该 / attention 注意力 / our health 我们的健康|注意某事是一个固定搭配。should 后用动词原形。
+fill_ex_e8|I am glad to 我很高兴能 / you 你 / our school party 我们的校园派对|写信请对方来参加派对。想一想“邀请某人参加”的动词。
+fill_ex_e9|we will 我们将会 / play games 做游戏 / together 一起|又补充了一项活动。想想表示“更多”的词。
+fill_ex_e10|Don't miss 不要错过 / this wonderful 这次难得的|别错过这次好机会。this 后面用单数名词。
+fill_ex_e11|Here are 这里有 / some useful 一些有用的 / for you 给你的|are 提醒你要找能数出一条、两条的“建议”。
+fill_ex_e12|Best 最美好的 / 这是写在信末的祝福语|先想“祝愿”的单数，再想以 sh 结尾的名词怎样变复数。
+q_d0_2|I'm sorry 对不起 / I'm late 我迟到了 / Come in, please 请进|对方为什么要说对不起？|没关系/不客气/祝好运/我很想去
+q_d1e_1|I'm sorry 对不起 / keep you waiting 让你等 / so long 这么久 / I just arrived too 我也刚到|一个人怕让朋友等久了。另一个人是要安慰他，还是感谢他？|没关系/不用谢/乐意效劳/听起来不错
+q_d1e_2|Would you like to… 你愿不愿意…… / go to the movies 去看电影 / with me tonight 今晚和我一起 / but 但是 / have to finish my homework first 得先做完作业|朋友约你看电影。把空和“但是我得先做完作业”连起来读。|我很想去/不，我不愿意/好的，请给我吧/没关系
+q_d1e_3|Thank you very much 非常感谢你 / for helping me 谢谢你帮我 / carry the box 搬箱子|你刚帮别人搬了箱子，听到谢谢，你会怎么回？|乐意效劳/没错/祝你好运/没关系
+q_d2e_1|Where 在哪里 / return their books 还书 / on Saturday 星期六 / drop box 还书箱|先在通知里找还书箱，再看它放在哪儿。|大门外/图书馆里/老师办公室/二楼
+q_d2e_2|How much 多少钱 / a 17-year-old student 一名17岁的学生 / pay for the ticket 买票要付 / under 18 不满18岁|先判断这名学生属于哪一类，再找对应票价。
+q_d2e_3|When 什么时候 / museum 博物馆 / closed 闭馆|找写着 closed 的那一句，别把开馆和闭馆看反。|每周一/每周二/每周六/每周日
+q_d3e_1|She 她 / very good 很拿手 / playing the piano 弹钢琴|她弹钢琴很拿手。空里填哪个小词能把两边连起来？
+q_d3e_2|Thank you 谢谢你 / for 因为 / me with my English 在英语学习上帮我|四个选项都跟“帮助”有关。看 for 后面动词要怎么变。
+q_d3e_3|My little brother 我弟弟 / interested 感兴趣 / science 科学|弟弟对科学很感兴趣。想想 interested 后面怎么接。
+q_d4e_1|My brother 我哥哥 / in Guangzhou 在广州 / since 2020 从2020年起|他是只在那一年住过，还是一直住到现在？
+q_d4e_2|raining heavily 下大雨 / still 仍然 / arrived at school on time 按时到校|下大雨，学生仍准时到了。两件事是因果关系吗？|虽然/因为/如果/除非
+q_d4e_3|a very interesting movie 一部很有趣的电影 / with my friends 和朋友一起 / yesterday 昨天|看电影这件事发生在什么时候？
+q_d5e_1|Do you mind 你介意吗 / open the window 开窗 / a bit hot 有点热|他觉得热。想想他介不介意开窗。|一点也不/好的，请吧/最好别/不客气
+q_d5e_2|May I speak to… 我能和……通话吗 / Mr. Wang 王先生|这是打电话。接电话的人怎么介绍自己？
+q_d5e_3|How much 多少钱 / this jacket 这件夹克 / 200 yuan 两百元|顾客听完价格决定买下，该怎么对店员说？|我要这件/对我来说太贵了/我只是看看/我不想要
+q_d6e_1|write 写信 / tell you 告诉你 / about 关于|要说“我正在写信，目的是告诉你……”。先看“正在写”的部分。
+q_d6e_2|first 首先 / and 而且 / but 但是 / because 因为|想想哪一组能按先后顺序列出三个理由。
+q_d6e_3|I am looking forward to 我正盼着 / early 早日 / reply 回复|信快写完了，想说“盼望你的早日回复”。找表示一件事的词组。
+q_d7e_1|To make 为了让 / school life 校园生活 / more colorful 更丰富 / hold a basketball match 举办篮球赛 / this Saturday 本周六|我们打算办比赛。注意是“我们”一起办。
+q_d7e_2|All students 全体学生 / are welcome to 欢迎来 / the activity 这次活动|试着说“欢迎所有同学参加这次活动”。
+q_d7e_3|Please remember 请记得 / arrive 到达 / don't miss 别错过 / wonderful chance 好机会|通知提醒大家准时到。空和 time 合起来表示“准时”。
+fill_d1_e1|I'm sorry 对不起 / I'm late 我迟到了|对方迟到了。补全两词回应，第二个词已经给了。
+fill_d1_e2|Thank you very much 非常感谢 / You're 你是|回想别人向你道谢时，你常听到哪句英文？
+fill_d2_e1|for students 面向学生 / under 18 不满18岁|票价是零元，想想标价牌上会写什么词。
+fill_d2_e2|It is 它处于某种状态 / on Mondays 每周一|要填的是开门的相反状态。
+fill_d3_e1|very good 很拿手 / playing the piano 弹钢琴|她擅长弹琴。看 good 后缺哪个小词。
+fill_d3_e2|My brother 我兄弟 / interested 感兴趣 / science 科学|空把“感兴趣”和“科学”连在一起。
+fill_d4_e1|He 他 / lived 居住 / since 2020 从2020年起|看看这里说的是一个人还是好几个人。
+fill_d4_e2|it was raining 天在下雨 / arrived on time 按时到达|结果跟预计的一样吗？
+fill_d5_e1|May I speak to Tom 我能和汤姆通话吗 / speaking 正在说话|汤姆接了自己的电话，要用电话中的自我介绍。
+fill_d5_e2|I'll 我会 / it 它|你决定买下这件东西。补出表示买下的动作。
+fill_d6_e1|looking forward to 盼望 / your early 你的早日……|写信的人盼着收到什么？
+fill_d6_e2|to tell you 为了告诉你 / something about 关于……的一些事|I am 后要表示正在做的动作。
+fill_d7_e1|All students 所有学生 / are welcome to 欢迎来|表示参加的短语有三个词，中间少了一个。
+fill_d7_e2|Please remember 请记得 / arrive 到达 / time 时间|把“准时”这个短语补完整。
+ext_en_1|very tired 很累 / didn't stop 没停下 / finish line 终点线|累了却一直跑，两句是什么关系？
+ext_en_2|meet difficulties 遇到困难 / never 绝不 / Keep trying 继续尝试|后一句鼓励你坚持，前一句提醒你别怎样？
+ext_en_3|raining outside 外面在下雨 / umbrella 伞 / with me 随身|妈妈会提醒你出门对伞做什么？
+ext_en_4|math problem 数学题 / almost every student 几乎每位同学 / worked it out 解出来了 / in one minute 一分钟内|这道题难度如何？
+ext_en_5|ready to help 乐于助人 / classmates 同学|她和同学们的关系怎么样？
+ext_en_6|attention 注意 / health 健康 / exercise 运动|每天运动，说明我们要更重视什么？
+ext_en_7|basketball match 篮球赛 / gym 体育馆 / tomorrow afternoon 明天下午|说的是未来有一场比赛。
+ext_en_8|mobile phone 手机 / in China 在中国 / popular 受欢迎|手机是制造东西的一方，还是被制造出来的？
+ext_en_9|one of 其中一个 / cities 城市|要在一群城市里挑出最大的那一批。
+ext_en_10|If 如果 / tomorrow 明天 / stay at home 待在家|如果明天下雨，我们就留在家里复习。留意空在 if 这一边。
+ext_en_11|asked us 要求我们 / loudly 大声地 / library 图书馆|老师希望大家在图书馆保持怎样的音量？
+ext_en_12|go to the school library 去校图书馆 / Twice a week 每周两次|答的是多久去一次，还是每次待多久？
+ext_en_13|How much 多少钱 / waiter 服务员 / earn 挣 / in one hour 一小时内|找每小时的工资。
+ext_en_14|What 什么 / must 必须 / players 队员 / wear 穿戴|找规定里要求穿戴的东西。
+ext_en_15|nearest subway station 最近的地铁站 / turn right 右转 / second crossing 第二个路口|问路的人需要听到方向。|直走/没关系/我要这件/祝你好运
+ext_en_16|passed 通过了 / driving test 驾照考试 / yesterday 昨天|朋友刚告诉你好消息，你会怎么回应？|恭喜/真可惜/没关系/放轻松
+ext_en_17|Have a nice weekend 祝你周末愉快|收到周末祝福，怎样也祝福对方？|也祝你一样/没关系/乐意效劳/给你
+ext_en_18|Can I help you 需要帮忙吗 / I'll call you 我会叫你 / if I need help 如果需要帮忙|顾客现在想不想要帮助？|只是看看，谢谢/好，我很乐意/不用谢/请稍等
+ext_en_19|excited 兴奋 / couldn't fall asleep 睡不着 / school trip 学校旅行|兴奋到睡不着，注意 that 前面表示程度的词。
+ext_en_20|lights 灯 / leave 离开 / save electricity 节电|离开教室要怎样处理灯？
+ext_en_21|new word 生词 / dictionary 词典|遇到生词，你会用词典做什么？
+ext_en_22|Hurry up 快点 / miss 赶不上 / early train 早班火车|后半句说的是不快点会有什么后果。
+ext_en_23|sports meeting 运动会 / because of 因为 / heavy rain 大雨|下大雨，比赛时间可能要往后挪。
+ext_en_24|didn't go 没去 / yesterday 昨天 / rained heavily all day 一整天下大雨|哪一半解释了没去的原因？
+ext_en_25|about 大约 / walk to school 走路上学 / every morning 每天早上|句子说一件事花了我多长时间。
+ext_en_26|spent two hours 花了两小时 / broken bike 坏自行车|父亲花时间修车。看 spent 后面动作怎么写。
+ext_en_27|cross 穿过 / busy street 车很多的街道|过马路时应该保持怎样的状态？
+ext_en_28|Don't worry 别担心 / pet dog 宠物狗 / while you are away 你不在时|主人外出时你可以为狗做什么？
+ext_en_29|English 英语 / by millions of people 被数百万人 / all over the world 世界各地|人说英语。换成英语放在开头，该怎样说？
+ext_en_30|Look 快看 / football 足球 / playground 操场|男孩们的动作正发生在眼前。
+ext_en_31|bridge 桥 / built 建造 / five years ago 五年前|一座桥，已经建好了。看数量和时间。
+ext_en_32|useful 有用的 / advice 建议 / gave us 给了我们|感叹老师给的建议多有用。注意 advice 是名词。
+ext_en_33|Must I 我必须吗 / finish the report 完成报告 / hand it in tomorrow 明天交|明天可以交，今天是否非做完不可？
+ext_en_34|boy 男孩 / wearing 穿着 / blue jacket 蓝夹克|穿夹克的是谁？
+ext_en_35|runs 跑 / than 比 / any other student 其他任何同学|比较跑步速度，注意 than。
+ext_en_36|enjoys 喜欢 / light music 轻音乐 / stressed 有压力的|他有压力时喜欢听音乐。enjoys 后面的动作怎么写？
+ext_en_37|parents 父母 / decide 决定 / new computer 新电脑|父母决定买电脑。看 decide 后怎么接动作。
+ext_en_38|honest 诚实的 / trusts him 信任他|读 honest 时开头的 h 不发音，听第一个音。
+ext_en_39|Not only 不仅 / but also 而且 / visit the museum 参观博物馆|看看紧挨空格前的是谁。
+ext_en_40|Could you tell me 能告诉我……吗|后面接一件想打听的事。看看谁在前、动作在后。
+ext_en_41|How much 多少钱 / a bowl of 一碗 / Chicken Noodles 鸡肉面|只看鸡肉面对应的价格。
+ext_en_42|Where 哪里 / Speech Contest 演讲比赛 / be held 举行|找表示场地的那一栏。
+ext_en_43|What color 什么颜色 / lost 丢失的 / backpack 背包|先找到背包，再看它前面的描述。
+ext_en_44|How many glasses 几杯 / advise 建议 / teenagers 青少年 / every day 每天|找医生建议的饮水量。
+ext_en_45|How 怎样 / go to 前往 / Science Park 科技园|问用什么交通工具。
+ext_en_46|apply for 申请 / volunteer 志愿者 / job 工作|找报名时要怎么联系对方。
+ext_en_47|avoid 避免 / drinking 喝 / after 在……之后|找下午四点以后不该喝的东西。
+ext_en_48|famous for 因……出名 / today 如今|找现在的深圳，别选过去的情况。
+ext_en_49|How long 多久 / Departure 出发 / Arrival 到达|用到达时刻减出发时刻。
+ext_en_50|class 班级 / most 最多 / recycled paper 回收的纸 / get 得到|问第一名能得到什么。
+ext_en_51|weather 天气 / today 今天 / What's ... like ……怎么样|问的是广州今天的天气。|晴朗温暖/今天周一/八点了/你真好
+ext_en_52|What's wrong 怎么了 / can't stop coughing 不停咳嗽|对方在问身体状况。|我重感冒了/我很好，谢谢/好主意/回头见
+ext_en_53|Why don't we 不如我们 / go for a walk 散步 / after dinner 晚饭后 / Let's go 走吧|说“走吧”的人同意这个提议吗？|听起来不错/没关系/听到这消息我很难过/给你
+ext_en_54|failed 没通过 / feel really sad 很难过 / next time 下次|朋友很伤心，先怎么安慰？|听到这消息我很难过/恭喜/干得好/乐意效劳
+ext_en_55|tea or coffee 茶还是咖啡 / Just 只要 / a glass of water 一杯水|那两种饮料，他想喝几种？|两种都不要，谢谢/两种都要/是的，我愿意/当然
+ext_en_56|take an important exam 参加重要考试 / tomorrow 明天|考试还没开始，怎么祝福朋友？|祝你好运/不用谢/一点也不/真可惜
+ext_en_57|box 箱子 / heavy 重 / carry 搬|注意“太……而不能”的两处空。
+ext_en_58|play basketball 打篮球 / after dinner 晚饭后|这是过去的习惯。
+ext_en_59|teacher 老师 / improved a lot 进步很大|句首要表达在谁的帮助下。
+ext_en_60|our great country 我们伟大的祖国|找“感到自豪”的搭配。
+ext_en_61|important 重要的 / memorize 记住 / every day 每天|要表达做一件事对你很重要。
+ext_en_62|keep working hard 坚持努力 / dream 梦想|后半句说梦想将会怎样。
+enp_r1_1|When 什么时候 / Open Day 开放日 / start 开始|找活动开始的时刻。
+enp_r1_2|Where 哪里 / visitors 访客 / free snacks 免费点心 / green tea 绿茶|找到点心和茶，再看地点。
+enp_r1_3|How 怎样 / advised 建议 / get to the school 到学校|找建议使用的交通方式。
+enp_r1_4|Which activity 哪项活动 / NOT 没有 / mentioned 提到|划掉文中出现过的活动，留下没提到的。
+enp_c1_1|classmate 同学 / offered to 主动提出 / review every evening 每晚复习|同学主动提出为他做什么？
+enp_c1_2|careless mistakes 粗心造成的错误 / very patient 很耐心|一人常犯错，另一人仍耐心，前后什么关系？
+enp_c1_3|became 变得 / confident 自信 / than before 和以前比|比较现在和以前。
+enp_c1_4|nothing is impossible 一切皆有可能 / if 如果 / never 从不|想想遇到困难还坚持的人不会做什么。
+enp_g1_1|Last Sunday 上周日 / our class 我们班 / visit 参观|这是一次已经结束的参观。
+enp_g1_2|one of 其中之一 / popular 受欢迎 / teenagers 青少年|它是最受欢迎的地方之一。
+enp_g1_3|interested 感兴趣 / AI robots 智能机器人|空格连接感兴趣和感兴趣的对象。
+enp_g1_4|spent two hours 花了两小时 / watch 观察 / how robots worked 机器人如何工作|花时间做某事，动作怎么变形？`.split(/\r?\n/).map(row=>{
+      const [id,...fields]=row.split("|");
+      return [id,fields];
+    }));
+
+    function englishGuide(q){
+      if(q.subj!=="en")return null;
+      const n=q.v%5, item=["书","地图","钥匙","卡片","徽章"][n];
+      switch(q.k){
+        case 6: case 7:
+          return [q.k===6?"Where 在哪里 / shall we meet 我们见面":"When 什么时候 / shall we meet 我们见面",
+            "先说说对方想知道什么。两个 At 开头的选项，要读到最后。",
+            q.opts.map(x=>x.replace(/the library|the museum|the gym|the park|the station|By bus|On foot|With my sister|With John|At | am| pm|\./g,w=>({
+              "the library":"图书馆","the museum":"博物馆","the gym":"体育馆","the park":"公园","the station":"车站","By bus":"坐公交","On foot":"步行","With my sister":"和我姐妹一起","With John":"和约翰一起","At ":"在"," am":"点（上午）"," pm":"点（下午）",".":""
+            })[w])).join("/")];
+        case 8:return ["I'm sorry 对不起 / "+["I'm late 我迟到了","I broke your cup 我打碎了你的杯子","I forgot your book 我忘了带你的书","I stepped on your foot 我踩了你的脚","I kept you waiting 让你久等了"][n],"他在道歉还是道谢？","没关系/不用谢/很高兴认识你/恭喜"];
+        case 9:return [["Lisa 莉萨","Tom 汤姆","The twins 这对双胞胎","My friends 我的朋友们","Jack 杰克"][n]+" / since 从……起 / still 仍然 / here today 现在还在这里","住到现在的是一个人还是几个人？"];
+        case 10:return ["Please return 请归还 / box 箱子 / Where 在哪里 / inside 里面 / outside 外面","题目问箱子在哪儿。留意箱子后面的方位词。"];
+        case 11:return ["How long 多久 / students 学生 / keep 保留 / "+["books","maps","keys","cards","badges"][n]+" "+item,"学生能借多久？区分开门时刻和能借的天数。"];
+        case 21:return [["bridge 桥 / by local workers 由当地工人","Two schools 两所学校 / here 这里","library 图书馆 / every year 每年","parks 公园 / every year 每年","museum 博物馆 / next year 明年"][n],"建筑物是被建造的。先看时间，再数有几座。"];
+        case 22:return [["girl 女孩 / helped me 帮了我 / lives next door 住在隔壁","book 书 / on the desk 在桌上 / mine 我的","boy 男孩 / father 父亲 / doctor 医生","town 小镇 / I was born 我出生","remember 记得 / day 日子 / first met 初次相遇"][n],"把两部分连成中文，想想后面补充说明了谁、谁的东西、什么地方或哪一天。"];
+        case 23:return [["box 箱子 / carry 搬动","play basketball 打篮球 / after dinner 晚饭后","our great country 我们伟大的祖国","keep working hard 坚持努力 / dream 梦想","should 应该 / health 健康"][n],"划掉中文里已经译出的部分。剩下的意思用两个英文词表达。"];
+        default:return readingNotes.get(q.id);
+      }
+    }
+
+    function readingCard(q,guide,options){
+      const [chunks,task,meanings]=guide;
+      const gloss=meanings?.split("/");
+      const rows=chunks.split(" / ").map(chunk=>{
+        const i=chunk.search(/[\u4e00-\u9fff]/);
+        return '<div><b lang="en">'+escapeText(chunk.slice(0,i))+'</b> '+escapeText(chunk.slice(i))+'</div>';
+      }).join("");
+      const showOptions=options && gloss?.length===q.opts?.length && gloss && options.every(o=>q.opts.includes(o.text));
+      return '<div class="read-guide">'+rows+'<p>'+escapeText(task)+'</p>'+
+        (showOptions?'<details><summary>选项也看不懂？看中文</summary>'+options.map((o,i)=>
+        '<div>'+String.fromCharCode(65+i)+' · '+escapeText(o.text)+'　'+escapeText(gloss[q.opts.indexOf(o.text)])+'</div>').join("")+'</details>':"")+
+        '<small>读懂后收起，试着用自己的话说一遍。已记为用提示。</small></div>';
+    }
+
     function studyHints(q){
       const desc=(q.tag||"")+" "+q.q;
       const rules={
