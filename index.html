@@ -5588,7 +5588,7 @@ ${wear?petAccessories():""}        </g></svg>`;
 
           <div class="q-card">
             <div style="font-size:12px; font-weight:700; color:var(--primary); margin-bottom:6px;">第 ${session.idx + 1} 题 · ${q.tag}${q.type === 'fill' ? '（填空）' : ''}</div>
-            ${session.coach?'<small style="color:var(--muted)">'+(q.stage||'精灵同行')+' · 第 '+(state.coachToday.index+1)+' / '+coachSize(state.coachToday)+' 题</small>'+(q.lesson?'<p style="padding:12px;background:#71bc9826;border-radius:12px">一起学 · '+escapeText(q.lesson)+'</p>':''):''}
+            ${session.coach?'<small style="color:var(--muted)">'+(q.stage||'精灵同行')+' · 第 '+(activeCoach().index+1)+' / '+coachSize(activeCoach())+' 题</small>'+(q.lesson?'<p style="padding:12px;background:#71bc9826;border-radius:12px">一起学 · '+escapeText(q.lesson)+'</p>':''):''}
           <div class="q-text">${q.q}</div>
             ${q.subj === "en" && englishOnly(q.q) ? `<button class="btn btn-outline btn-sm" style="margin-top:10px; color:var(--primary); border-color:#93C5FD;" onclick="speakSessionAudio('q')">🔊 朗读英文</button>` : ''}
           </div>
@@ -5652,13 +5652,13 @@ ${wear?petAccessories():""}        </g></svg>`;
 
       // 7. 普通做题 / 回马枪阶段（支持选择题 + 填空题）
       const q = session.queue[session.idx];
-      const total = session.coach?coachSize(state.coachToday):session.queue.length;
-      const pct = Math.round(((session.coach?state.coachToday.index:session.idx) / total) * 80) + 15;
+      const total = session.coach?coachSize(activeCoach()):session.queue.length;
+      const pct = Math.round(((session.coach?activeCoach().index:session.idx) / total) * 80) + 15;
       document.getElementById("engProgFill").style.width = Math.min(95, pct) + "%";
 
       const badgeTxt = session.phase === "retry"
         ? `⚡ 回马枪重做 (${session.idx + 1}/${total})`
-        : `📝 ${session.title||"实战做题"} (${session.coach?state.coachToday.index+1:session.idx+1}/${total})`;
+        : `📝 ${session.title||"实战做题"} (${session.coach?activeCoach().index+1:session.idx+1}/${total})`;
       const parentLvl = LEVELS.find(l => l.id === q.levelId);
       const hints=studyHints(q);
       const guide=englishGuide(q);
@@ -5698,7 +5698,7 @@ ${wear?petAccessories():""}        </g></svg>`;
 
         <div class="q-card">
           ${q.passage ? `<div class="passage-box">${escapeText(q.passage)}</div>` : ''}
-          ${session.coach?'<small style="color:var(--muted)">'+(q.stage||'精灵同行')+' · 第 '+(state.coachToday.index+1)+' / '+coachSize(state.coachToday)+' 题</small>'+(q.lesson?'<p style="padding:12px;background:#71bc9826;border-radius:12px">一起学 · '+escapeText(q.lesson)+'</p>':''):''}
+          ${session.coach?'<small style="color:var(--muted)">'+(q.stage||'精灵同行')+' · 第 '+(activeCoach().index+1)+' / '+coachSize(activeCoach())+' 题</small>'+(q.lesson?'<p style="padding:12px;background:#71bc9826;border-radius:12px">一起学 · '+escapeText(q.lesson)+'</p>':''):''}
           <div class="q-text">${q.q}</div>
             ${session.early?'<small>提前巩固不改变进度。请在 '+state.mistakes[q.id].reviewDate+' 再独立作答。</small>':""}
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
@@ -5752,10 +5752,10 @@ ${wear?petAccessories():""}        </g></svg>`;
       const solo = isRight && !session.unsure && !session.hinted && !session.unknown;
       document.querySelectorAll(".confidence button,#giveHint,#qHintBox button").forEach(btn=>btn.disabled=true);
       const log = logAttempt(q,isRight,solo);
-      if(session.coach)coachAdvance(q,solo,log);
+      if(session.evening)advanceEvening(q,solo,log);else if(session.coach)coachAdvance(q,solo,log);
       if(session.mode==="focus") recordFocus(q,solo,log);
       else if(session.early){ /* 提前练习不改变原排期 */ }
-      else if(isRight && !solo){
+      else if(isRight && !solo && !(session.evening&&q.lesson)){
         ensureQuestionStored(q);
         state.mistakes[q.id]={qId:q.id,wrongCount:state.mistakes[q.id]?.wrongCount||0,streakCorrect:0,reviewDate:getTodayDateKey(1)};
       }
@@ -7005,6 +7005,42 @@ function coachQuestion(k,v,step){
   const q=focusQuestion(k,n);
   return {...q,id:base.id,skill:k};
 }
+function activeCoach(){return session.evening?state.eveningCoach:state.coachToday}
+function eveningAvailable(c){
+  return getTodayDateKey()==="2026-12-26"&&c?.index===10&&c.queue.length===10&&c.route!==2;
+}
+function eveningQuestions(){
+  const items=[
+    [23,"enjoy 的用法","I enjoy ____ music.（我喜欢听音乐。）",["listening to","listen to","to listen to","listened to"],"enjoy 是喜欢。喜欢跑步说 enjoy running。换成听音乐，listen to 也要把动词变成 -ing 形式。","listen 变成 listening，后面的 to 还要留着。"],
+    [23,"表达兴趣","Li is interested ____ robots.（小李对机器人感兴趣。）",["in","at","for","on"],"把 is interested in 连起来读，意思是对……感兴趣。比如 She is interested in art. 她对美术感兴趣。","is interested in robots 表示对机器人感兴趣。"],
+    [11,"读懂票价","Students under 16 enter free. 小林是 15 岁的学生，他要买票吗？",["不用","必须买全票","必须买半票","不能入场"],"students 是学生，under 16 是未满 16 岁，free 在票价通知里表示免费。先比年龄。","15 小于 16，小林符合免费条件。"],
+    [2,"对数相加","log₂4 + log₂8 = ____",["5","12","6","32"],"log₂8 就是问 2 的几次方等于 8。2×2×2＝8，所以是 3。再数一数 4 需要几个 2 相乘。","2²＝4，2³＝8，两个指数相加得 2＋3＝5。"],
+    [23,"表达兴趣","We are interested ____ science.（填一个介词）","in","","主语换成 we，are interested in 里的介词仍然是 in。"],
+    [11,"读懂票价","Art club: Students under 14 enter free. All other students pay 8 yuan. 小陈今天刚满 14 岁，他要付多少元？（填数字）","8","","under 14 不包括刚满 14 岁。其他学生付 8 元。"],
+    [23,"enjoy 的用法","My friends enjoy ____ basketball after school.（用 play 的适当形式填空）","playing","","enjoy 后面接动词的 -ing 形式，play 变成 playing。"],
+    [2,"对数相加","log₃9 + log₃81 = ____","6","","3²＝9，3⁴＝81，所以 2＋4＝6。"]
+  ];
+  return items.map(([skill,tag,q,value,lesson,exp],i)=>({
+    id:"evening1226_"+i,subj:skill===2?"math":"en",skill,tag,q,lesson,exp,
+    stage:lesson?"跟着练":"换题自己试",tip:lesson?"等会儿换个情境再试。":"把这一步讲给自己听。",
+    ...(Array.isArray(value)?{opts:value,ans:0}:{type:"fill",answer:value,accept:[value]})
+  }));
+}
+function startEvening(){
+  if(!eveningAvailable(currentCoach()))return;
+  const c=state.eveningCoach ||= {date:getTodayDateKey(),queue:eveningQuestions(),index:0,testSolo:0,testCount:0};
+  if(c.index>=c.queue.length)return;
+  const queue=c.queue.slice(c.index);
+  session=createBaseSession({mode:"random",coach:true,evening:true,title:"今晚补强",queue,totalFirstTry:queue.length});
+  openEngine();
+}
+function advanceEvening(q,solo,log){
+  const c=state.eveningCoach;
+  c.index++;
+  if(!q.lesson){c.testCount++;c.testSolo+=Number(solo)}
+  log.boost={done:c.index,solo:c.testSolo,test:c.testCount};
+  if(c.index===c.queue.length)state.tickets++;
+}
 function freshCoach(c,k,step,stage){
   const key=q=>JSON.stringify([q.q,q.type==="fill"?q.answer:q.opts[q.ans]]);
   const recent=new Set((state.attempts||[]).slice(-80).map(a=>JSON.stringify([a.question,a.correct])));
@@ -7112,6 +7148,7 @@ function coachCard(){
 }
     function renderDashboard(){
       const c=currentCoach(),active=!c||c.index<c.queue.length;
+      const bonus=eveningAvailable(c),e=state.eveningCoach,offer=bonus&&(!e||e.index<e.queue.length);
       const todo=dueNew().length,due=dueNew()[0]<15?0:focusDue().length, next=focusNext(),log=journal();
       const advanced=dueNew()[0]>=15;
       const headline=due?"换题复习":advanced?"进阶冲刺":todo?"二次摸底":"自主练习";
@@ -7144,9 +7181,9 @@ function coachCard(){
             <g fill="#104747"><use href="#fir" transform="translate(509 89) scale(1.45)"/><use href="#fir" x="479" y="112"/><use href="#fir" x="269" y="168"/><use href="#fir" transform="translate(295 175) scale(.7)"/><path d="M390 276q80-17 150-84v84Z"/><use href="#fir" transform="translate(518 157) scale(1.9)"/><use href="#fir" x="481" y="200"/></g>
             <path fill="url(#mist)" d="M0 0h252v276H0z"/><path filter="url(#grain)" opacity=".095" d="M0 0h540v276H0z"/>
           </svg>
-          <div class="heroCopy"><div class="eyebrow">精灵同行　/　${active?"自动保存进度":"今日已完成"}</div>
-          <h1>${active?"今天一起练":"今日通关"}</h1><p>${active?(c?.queue[c.index]?.stage||"三科练习 · 按需补强"):"明天再来试试新题"}</p>
-          <button class="mainAction" onclick="${active?'startCoach()':"switchTab('report')"}">${active?(c?"继续第 "+(c.index+1)+" 题":"开始今日学习"):"查看今日战报"}　→</button></div>
+          <div class="heroCopy"><div class="eyebrow">精灵同行　/　${offer?"主线已完成":active?"自动保存进度":"今日已完成"}</div>
+          <h1>${offer?"今晚补强":active?"今天一起练":"今日通关"}</h1><p>${offer?"跟练 4 题 · 换题自测 4 题":bonus?"补强完成 · 自测独立答对 "+e.testSolo+"/4 · 星果 +1":active?(c?.queue[c.index]?.stage||"三科练习 · 按需补强"):"明天再来试试新题"}</p>
+          <button class="mainAction" onclick="${offer?'startEvening()':active?'startCoach()':"switchTab('report')"}">${offer?(e?.index?"继续补强 · 第 "+(e.index+1)+" 题":"开始补强 · 8 题"):active?(c?"继续第 "+(c.index+1)+" 题":"开始今日学习"):"查看今日战报"}　→</button></div>
         </article>
         ${coachCard()}
         ${petStrip()}
