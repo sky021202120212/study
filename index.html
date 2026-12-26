@@ -1239,7 +1239,7 @@
     <!-- TAB 1: 今日闯关（首页） -->
     <section id="view-home" class="tab-view active">
 <div id="family" hidden style="padding:4px 2px;color:#397163;font-size:13px;line-height:1.6"></div>
-<div id="dashboard"></div>
+<div id="dashboard"></div><details style="padding:12px"><summary style="cursor:pointer;font-weight:700">选练 · 分天计划与套卷</summary>
       <div class="section-title">
 <span>16 天冲刺计划</span>
         <span class="tag tag-blue" id="phaseBadge">核心提分阶段</span>
@@ -1249,7 +1249,7 @@
       <div class="day-strip" id="dayStrip"></div>
 
       <!-- 当日任务内容区 -->
-      <div id="dayContent" style="margin-top: 8px;"></div>
+      <div id="dayContent" style="margin-top: 8px;"></div></details>
     </section>
 
     <!-- TAB 2: 错题回炉 -->
@@ -5588,7 +5588,7 @@ ${wear?petAccessories():""}        </g></svg>`;
 
           <div class="q-card">
             <div style="font-size:12px; font-weight:700; color:var(--primary); margin-bottom:6px;">第 ${session.idx + 1} 题 · ${q.tag}${q.type === 'fill' ? '（填空）' : ''}</div>
-            ${session.coach?'<small style="color:var(--muted)">'+(session.recall?'隔天换题':state.coachToday.index<3?'热身':'精灵同行')+' · 第 '+(state.coachToday.index+1)+' / '+state.coachToday.queue.length+' 题</small>':''}
+            ${session.coach?'<small style="color:var(--muted)">'+(q.stage||'精灵同行')+' · 第 '+(state.coachToday.index+1)+' / '+coachSize(state.coachToday)+' 题</small>'+(q.lesson?'<p style="padding:12px;background:#71bc9826;border-radius:12px">一起学 · '+escapeText(q.lesson)+'</p>':''):''}
           <div class="q-text">${q.q}</div>
             ${q.subj === "en" && englishOnly(q.q) ? `<button class="btn btn-outline btn-sm" style="margin-top:10px; color:var(--primary); border-color:#93C5FD;" onclick="speakSessionAudio('q')">🔊 朗读英文</button>` : ''}
           </div>
@@ -5652,13 +5652,13 @@ ${wear?petAccessories():""}        </g></svg>`;
 
       // 7. 普通做题 / 回马枪阶段（支持选择题 + 填空题）
       const q = session.queue[session.idx];
-      const total = session.queue.length;
-      const pct = Math.round((session.idx / total) * 80) + 15;
+      const total = session.coach?coachSize(state.coachToday):session.queue.length;
+      const pct = Math.round(((session.coach?state.coachToday.index:session.idx) / total) * 80) + 15;
       document.getElementById("engProgFill").style.width = Math.min(95, pct) + "%";
 
       const badgeTxt = session.phase === "retry"
         ? `⚡ 回马枪重做 (${session.idx + 1}/${total})`
-        : `📝 ${session.title||"实战做题"} (${session.idx+1}/${total})`;
+        : `📝 ${session.title||"实战做题"} (${session.coach?state.coachToday.index+1:session.idx+1}/${total})`;
       const parentLvl = LEVELS.find(l => l.id === q.levelId);
       const hints=studyHints(q);
       const guide=englishGuide(q);
@@ -5698,7 +5698,7 @@ ${wear?petAccessories():""}        </g></svg>`;
 
         <div class="q-card">
           ${q.passage ? `<div class="passage-box">${escapeText(q.passage)}</div>` : ''}
-          ${session.coach?'<small style="color:var(--muted)">'+(session.recall?'隔天换题':state.coachToday.index<3?'热身':'精灵同行')+' · 第 '+(state.coachToday.index+1)+' / '+state.coachToday.queue.length+' 题</small>':''}
+          ${session.coach?'<small style="color:var(--muted)">'+(q.stage||'精灵同行')+' · 第 '+(state.coachToday.index+1)+' / '+coachSize(state.coachToday)+' 题</small>'+(q.lesson?'<p style="padding:12px;background:#71bc9826;border-radius:12px">一起学 · '+escapeText(q.lesson)+'</p>':''):''}
           <div class="q-text">${q.q}</div>
             ${session.early?'<small>提前巩固不改变进度。请在 '+state.mistakes[q.id].reviewDate+' 再独立作答。</small>':""}
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
@@ -5748,6 +5748,7 @@ ${wear?petAccessories():""}        </g></svg>`;
         if (isRight) state.subjStats[q.subj].c++;
       }
       let triggerClinic = false;
+      if(session.coach&&q.lesson)session.hinted=true;
       const solo = isRight && !session.unsure && !session.hinted && !session.unknown;
       document.querySelectorAll(".confidence button,#giveHint,#qHintBox button").forEach(btn=>btn.disabled=true);
       const log = logAttempt(q,isRight,solo);
@@ -6948,9 +6949,9 @@ function coachStats(s,date){
   return {first,again,weak};
 }
 function coachGoal(){
-  let goal=30;
+  let goal=15;
   for(const d of Object.keys(state.dailyStudySeconds||{}).sort()){
-    if(d<getTodayDateKey()&&state.dailyStudySeconds[d]>=goal*60)goal=Math.min(120,goal+30);
+    if(d<getTodayDateKey()&&state.dailyStudySeconds[d]>=goal*60)goal=({15:25,25:40,40:60,60:90})[goal]||90;
   }
   return goal;
 }
@@ -6994,7 +6995,7 @@ function coachQuestion(k,v,step){
   if(k===11){
     base.tag="英语 · 通知阅读";
     const age=14+n,price=20+5*n;
-    if(step===0)return pick("Tickets are free. 这里的 free 是什么意思？",["免费的","昂贵的","售完的"],"说到票价，free 表示免费。","想想这个词在票价表里的意思。","tickets 门票 / are 是");
+    if(step===0)return pick(["Tickets","Museum tickets","Student tickets","Bus tickets","Park tickets"][n]+" are free. 这里的 free 是什么意思？",["免费的","昂贵的","售完的"],"说到票价，free 表示免费。","想想这个词在票价表里的意思。","tickets 门票 / are 是");
     if(step===1)return pick("谁符合 under "+age+" 的条件？",[age-1+" 岁",age+" 岁",age+1+" 岁"],"under 指低于，不包含刚好 "+age+" 岁。","留意年龄边界。","under 低于");
     const place=["museum","park","club","zoo","pool"][n];
     const text="Visit our "+place+"! Tickets are ¥"+price+". Students under "+age+" get in free. Meet outside the gate at 9 am. ";
@@ -7004,31 +7005,63 @@ function coachQuestion(k,v,step){
   const q=focusQuestion(k,n);
   return {...q,id:base.id,skill:k};
 }
-function buildCoach(){
-  const seed=coachSeed(),date=getTodayDateKey(),y=getTodayDateKey(-1);
-  const today=coachStats(state,date),prev=coachStats(state,y);
-  const priority=window.familyPriority;
-  const score=k=>Number(subjectOf(k)===priority)*20+(prev.weak[k]||0)*2+(today.weak[k]||0);
-  const order=ks=>ks.sort((a,b)=>score(b)-score(a));
-  const queue=[],tested=new Set();
-  function add(k,step,v=seed){
-    const q=coachQuestion(k,v,step);
-    const prior=prev.weak[k]&&!tested.has(k)&&!today.first.some(a=>skillOf(a)===k);
-    if(prior&&prev.first.some(a=>a.question===q.q))Object.assign(q,coachQuestion(k,v+1,step));
-    q.recall=!!prior&&!prev.first.some(a=>a.question===q.q);
-    tested.add(k);queue.push(q);
+function freshCoach(c,k,step,stage){
+  const key=q=>JSON.stringify([q.q,q.type==="fill"?q.answer:q.opts[q.ans]]);
+  const recent=new Set((state.attempts||[]).slice(-80).map(a=>JSON.stringify([a.question,a.correct])));
+  const seen=new Set(c.queue.map(key));
+  let best,rank=-1;
+  for(let i=0;i<5;i++){
+    const q=coachQuestion(k,coachSeed()+c.queue.length+i,step);
+    const score=2*Number(!seen.has(key(q)))+Number(!recent.has(key(q)));
+    if(score>rank){best=q;rank=score}
   }
-  const cn=order([24,12,13,14].map((_,i)=>[24,12,13,14][(seed+i)%4]))[0];
-  for(const k of order([cn,8,1]))add(k,1);
-  for(const k of order([0,2,11])){
-    const ready=prev.first.some(a=>skillOf(a)===k&&a.solo)&&!prev.weak[k];
-    add(k,ready?2:1);
-    add(k,ready?3:2,seed+1);
-  }
-  const extra=order([...new Set([23,3,6,7,10,...Object.keys(prev.weak).map(Number),...Object.keys(today.weak).map(Number)])].filter(k=>!tested.has(k)))[0];
-  add(extra,3,seed+2);
-  return {date,index:0,solo:0,queue,help:[]};
+  return {...best,stage};
 }
+function buildCoach(){
+  const seed=coachSeed(),date=getTodayDateKey(),prev=coachStats(state,getTodayDateKey(-1)),today=coachStats(state,date);
+  const c={date,route:2,index:0,solo:0,queue:[],help:[],errors:{},testSolo:0,testCount:0};
+  const score=k=>2*(prev.weak[k]||0)+(today.weak[k]||0)+Number(subjectOf(k)===window.familyPriority);
+  const order=ks=>Array.from(new Set(ks)).sort((a,b)=>score(b)-score(a));
+  const rotate=ks=>ks.slice(seed%ks.length).concat(ks.slice(0,seed%ks.length));
+  const add=(k,step,stage)=>{
+    const q=freshCoach(c,k,step,stage);
+    q.recall=!!prev.weak[k]&&!prev.first.some(a=>a.question===q.q&&a.correct===(q.type==="fill"?q.answer:q.opts[q.ans]));
+    c.queue.push(q);
+    return q;
+  };
+  const due=focusDue().filter(k=>state.focus[k].lastDate<date).sort((a,b)=>state.focus[a].due.localeCompare(state.focus[b].due));
+  const review=Array.from(new Set([...due,...order([...Object.keys(prev.weak).map(Number),0,2,11,8,3,5,6,7])])).slice(0,5);
+  for(const pool of [[12,13,14,24,25],[1,5,4,3,0],[6,7,8,10,11]])add(rotate(pool).find(k=>!review.includes(k))??pool[0],1,"热身");
+  for(const k of review){
+    const q=add(k,k===11?3:2,"换题复习");
+    q.dueReview=due.includes(k);
+  }
+  for(const [k,step] of [[8,0],[8,1],[11,1],[11,2]])add(k,step,"英语 · 读词到读句");
+  const math=order(rotate([0,2,3,5,4,1])),cn=order(rotate([12,13,14,24,25,26]));
+  for(const k of [math[0],math[1],cn[0]])add(k,2,"数学与语文");
+  c.targets=[8,11,math[0],math[1],cn[0]];
+  return c;
+}
+function finishCoachPlan(c){
+  const weak=Object.keys(c.errors).map(Number).sort((a,b)=>c.errors[b]-c.errors[a]);
+  c.help=weak.slice(0,2);
+  const start=c.queue.length;
+  for(const k of c.help){
+    const guided=freshCoach(c,k,0,"专属补强 · 跟着做");
+    guided.lesson=({0:"绝对值表示距离。比如 −2 和 2 到原点都是 2 格。",2:"对数是在找指数。比如 7 × 7 = 49，所以 log₇49 = 2。",8:"先辨认语气。thank 在道谢，sorry 在道歉，再选回应。",11:"读票价通知，先找年龄限制，再找价格。under 表示低于，free 表示免费。"})[k]||guided.tip;
+    c.queue.push(guided);
+    c.queue.push(freshCoach(c,k,1,"专属补强 · 自己试"));
+  }
+  for(const k of Array.from(new Set([...c.help,...c.targets])).slice(0,5)){
+    c.queue.push(freshCoach(c,k,3,"独立小测"));
+  }
+  const tail=c.queue.slice(start);
+  session.queue.push(...tail);
+  session.totalFirstTry+=tail.length;
+  session.bridge=!!c.help.length;
+  c.planned=true;
+}
+function coachSize(c){return c?c.queue.length+(c.route===2&&!c.planned?5:0):20}
 function currentCoach(){return state.coachToday?.date===getTodayDateKey()?state.coachToday:null}
 function startCoach(){
   const c=state.coachToday=currentCoach()||buildCoach();
@@ -7041,7 +7074,17 @@ function coachAdvance(q,solo,log){
   const c=state.coachToday;
   c.index++;c.solo+=Number(solo);
   const k=q.skill;
-  if(!solo&&[0,2,8,11].includes(k)&&!c.help.includes(k)&&c.help.length<2){
+  if(c.route===2){
+    if(q.dueReview && !state.attempts.slice(0,-1).some(a=>studyDay(a)===c.date&&skillOf(a)===k) && state.focus?.[k]?.due<=c.date && state.focus[k].lastDate<c.date){
+      session.results ||= [];
+      recordFocus({...q,k},solo,log);
+    }
+    if(q.stage==="独立小测"){c.testCount++;c.testSolo+=Number(solo)}
+    if(!c.planned){
+      if(!solo)c.errors[k]=(c.errors[k]||0)+1;
+      if(c.index===c.queue.length)finishCoachPlan(c);
+    }
+  }else if(!solo&&[0,2,8,11].includes(k)&&!c.help.includes(k)&&c.help.length<2){
     const recent=state.attempts.filter(a=>skillOf(a)===k).slice(-2);
     if(recent.length===2&&recent.every(a=>!a.solo)){
       c.help.push(k);
@@ -7053,17 +7096,17 @@ function coachAdvance(q,solo,log){
     }
   }
   if(c.index===c.queue.length&&!log.trail){
-    log.trail=true;state.tickets=(state.tickets||0)+1;
+    log.trail=true;state.tickets=(state.tickets||0)+(c.route===2?3:1);
   }
 }
 function coachCard(){
-  const c=currentCoach(),done=c?.index||0,total=c?.queue.length||10;
+  const c=currentCoach(),done=c?.index||0,total=coachSize(c);
   const stamps=Object.values(state.journals||{}).filter(j=>j.trail).length;
   const sheet=coachSheet();
   return `<section style="margin:12px 0;padding:16px;border-radius:20px;background:var(--card,#fff);border:1px solid #7eae9a55">
     <div style="display:flex;justify-content:space-between;align-items:center"><strong>🌱 精灵同行 · ${done}/${total}</strong><small>足迹章 × ${stamps}</small></div>
     <div style="display:flex;gap:4px;margin:12px 0">${Array.from({length:total},(_,i)=>'<i style="flex:1;height:6px;border-radius:6px;background:'+(i<done?'#269977':'#93abac40')+'"></i>').join("")}</div>
-    <div style="font-size:14px;line-height:1.65">${escapeText(petName())} · ${done===total?"今天一起走完了！独立答对 "+c.solo+" 题，收下 1 颗星果。":done?"接下来练"+escapeText(focusNames[c.queue[done].skill])+"，进度已保存。":"先做 3 道热身题，再试试昨天卡住的地方。"} </div>
+    <div style="font-size:14px;line-height:1.65">${escapeText(petName())} · ${done===total?"今天一起走完了！独立答对 "+c.solo+" 题。"+(c.route===2?"小测独立答对 "+c.testSolo+"/5，收下 3 颗星果。":"收下 1 颗星果。"):done?"接下来练"+escapeText(focusNames[c.queue[done].skill])+"，进度已保存。":"先热身，再复习和练三科。基础 15 题，按需补 0～4 题，最后小测 5 题。"} </div>
     <details style="margin-top:10px;font-size:14px;line-height:1.8"><summary style="cursor:pointer;font-weight:700">英语随身卡　10 个词 · 3 个短语</summary>${sheet[0]}<br><b>${sheet[1]}</b></details>
   </section>`;
 }
@@ -7101,24 +7144,25 @@ function coachCard(){
             <g fill="#104747"><use href="#fir" transform="translate(509 89) scale(1.45)"/><use href="#fir" x="479" y="112"/><use href="#fir" x="269" y="168"/><use href="#fir" transform="translate(295 175) scale(.7)"/><path d="M390 276q80-17 150-84v84Z"/><use href="#fir" transform="translate(518 157) scale(1.9)"/><use href="#fir" x="481" y="200"/></g>
             <path fill="url(#mist)" d="M0 0h252v276H0z"/><path filter="url(#grain)" opacity=".095" d="M0 0h540v276H0z"/>
           </svg>
-          <div class="heroCopy"><div class="eyebrow">${active?"今日小目标　/　"+coachGoal()+" 分钟":due?"今日到期":advanced?"第二阶段　/　12 考点":todo?"入门自测　/　约 20 分钟":"今日推荐　/　专项练习"}</div>
-          <h1>${active?"精灵同行":headline}</h1><p>${active?"热身 · 补弱 · 换题挑战":detail}</p>
-          <button class="mainAction" onclick="${active?'startCoach()':action}">${active?(c?"继续第 "+(c.index+1)+" 题":"先练 10 题"):cta}　→</button></div>
+          <div class="heroCopy"><div class="eyebrow">精灵同行　/　${active?"自动保存进度":"今日已完成"}</div>
+          <h1>${active?"今天一起练":"今日通关"}</h1><p>${active?(c?.queue[c.index]?.stage||"三科练习 · 按需补强"):"明天再来试试新题"}</p>
+          <button class="mainAction" onclick="${active?'startCoach()':"switchTab('report')"}">${active?(c?"继续第 "+(c.index+1)+" 题":"开始今日学习"):"查看今日战报"}　→</button></div>
         </article>
-      ${coachCard()}
-      ${active?'<button class="btn btn-outline btn-full" onclick="'+action+'">'+cta+' →</button>':""}
-      ${due&&todo?'<button class="btn btn-outline btn-full" onclick="startFocus()">'+(advanced?"进入进阶冲刺":"继续二次摸底")+' · '+todo+' 题 →</button>':""}
+        ${coachCard()}
         ${petStrip()}
         <div class="todayStats">
           <button onclick="switchTab('report')">今日学习<b>${minutes}<small> / ${coachGoal()} 分钟</small></b></button>
           <button onclick="switchTab('report')">独立答对<b>${log.solo}<small> / ${log.all} 次</small></b></button>
           <button onclick="switchTab('mistakes')">到期复习<b>${focusDue().length+getDueMistakesForDay().length}<small> 题 ›</small></b></button>
         </div>
+        <details style="margin:14px 0"><summary style="cursor:pointer;font-weight:700;padding:12px">选练 · 复测与专项</summary>
+          <button class="btn btn-outline btn-full" onclick="${action}">${cta} →</button>
+          ${due&&todo?'<button class="btn btn-outline btn-full" onclick="startFocus()">继续复测</button>':""}
         <div class="quick-strip">
           <button onclick="startMathStepDrill(0)">📐 数学大题<small>分步抢步骤分</small></button>
           <button onclick="startEnPassage(0)">📖 英语整篇<small>阅读/完形脱敏</small></button>
           <button onclick="openPocketGuide('en_essay')">✍️ 作文口袋书<small>100分万能模板</small></button>
-        </div>`;
+        </div></details>`;
     }
 
     function escapeText(s){const span=document.createElement("span");span.textContent=String(s);return span.innerHTML;}
