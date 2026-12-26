@@ -1184,7 +1184,17 @@
     .quick-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
     .quick-strip button{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:9px 6px;font-size:12px;font-weight:700;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:var(--shadow)}
     .quick-strip button small{font-size:10.5px;font-weight:600;color:var(--muted)}
-  </style>
+
+.feedback-panel.tutorOpen{background:var(--primary-bg);border-color:var(--primary);scroll-margin-top:68px}
+.tutorOpen .fb-title{color:var(--primary)}
+.tutorBox{font-size:16px;color:var(--text);line-height:1.65;overflow-wrap:anywhere;margin-bottom:14px}
+.tutorBox :is(p,strong,small,details){display:block;margin:9px 0}
+.tutorBox small{color:var(--primary);font-weight:700}
+.tutorBox :is(button,input){display:block;width:100%;border:1px solid #89afa5;border-radius:13px;margin:9px 0;padding:11px;background:var(--card);color:var(--text);font:inherit;cursor:pointer;box-sizing:border-box}
+.tutorBox button.tutorMain{background:#095951;color:white;font-weight:700}
+.tutorBox [hidden],.tutorOpen [hidden]{display:none!important}
+.tutorOpen #fbNextBtn:not(.btn-green){background:transparent;color:var(--primary);box-shadow:none;font-size:14px}
+</style>
 </head>
 <body>
 
@@ -5837,6 +5847,7 @@ ${wear?petAccessories():""}        </g></svg>`;
       nextBtn.className = `btn btn-full ${isRight ? 'btn-green' : 'btn-red'}`;
       nextBtn.textContent = session.idx + 1 < session.queue.length ? "下一题 →" : "查看结果 →";
       fb.scrollIntoView({block:"nearest"});
+      if(!solo)offerTutor(q);
     }
 
     function selectOption(optIdx) {
@@ -6928,6 +6939,150 @@ function studyDay(a){
   const d=new Date(a.at);
   return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
 }
+
+// Each row contains a short lesson, a simpler example, a guided step and a transfer check.
+const tutorRows=[["先找让括号变成 0 的两个数。两个数之间，一正一负相乘为负。外面同号相乘为正。","拿 (x−1)(x−5) 试一试。把 x 换成 3，得到 2×(−2)＝−4。严格大于或小于 0 都不取端点。","(x−1)(x−5) 中取 x＝3，乘积是？","负数/正数","若 (x−2)(x−8) < 0，选哪段？","2 < x < 8/x < 2 或 x > 8/2 ≤ x ≤ 8","代入 5 得 3×(−3)＝−9。两端乘积是 0，要去掉。"],
+["右上角的 0 读作零次方。只要下面的数不为 0，它的零次方就是 1。括号里的负号也算在底数里。","2³ 是 3 个 2 相乘，等于 8。每少一个 2，就除以 2。2²＝4，2¹＝2，再除一次，2⁰＝1。别把 2⁰ 看成 2×0。0⁰ 不套这条。","把 (−5) 整体看成底数，(−5)⁰ 等于几？","1/0/−5","计算 (−12)⁰ + 6","7","括号里的 −12 不为 0，把整块 (−12)⁰ 换成 1，剩下 1＋6＝7。"],
+["log₂8 要倒过来读。2 的几次方等于 8？2×2×2＝8，数出 3 个 2，所以答案是 3。","小小的 ₂ 告诉你用 2 连乘。先写 2，再乘 2 得 4，再乘 2 得 8。遇到两个同底对数相加，还可以把后面两个数相乘再取对数。","2×2＝4，所以 log₂4 是几？","2/4/8","log₃27 = ____","3","3×3×3＝27，一共用了 3 个 3。"],
+["等差就是每次增加同一个数。第 4 项只走 3 步。求总和，用首尾的平均数乘项数。","排开 2、4、6、8。首尾 2＋8＝10，中间 4＋6 也等于 10，共 20。","2、4、6、8，第 4 项是 8，前 4 项的和呢？","20/8","首项 3，公差 2，求前 5 项和。","35","3、5、7、9、11，平均是 7，五项共 35。"],
+["∩ 读交集。两张名单上都出现，才能留下。","甲有 1、2，乙有 2、3。1 只在甲，3 只在乙，剩下 2。","甲有 1、2，乙有 2、3。两边都有谁？","2/1/3","{4,7,9} ∩ {7,8} 中唯一的数是？","7","逐个核对，4 和 9 在右边都找不到。"],
+["向量可以看成走路指令。第一个数管左右，第二个数管上下。同一位置的数才相加。","向右 5 步，再向左 2 步。向左记负数，所以 5＋(−2)＝3。","向右 5 步再向左 2 步，最后往右走了几步？","3/7","向量 (8,2)＋(−3,4) 的第一坐标是？","5","只取两个括号的第一个数，8−3＝5。"],
+["Where 问在哪里。meet 是见面。Where shall we meet? 就是我们在哪儿见？","at 后面可以跟时间也可以跟地点。park 是公园，nine 是九点。","哪里能见面？","At the park./At nine.","Where is Tom? ","At school./At noon./By bus.","school 是学校。noon 是中午，by bus 是乘公交车。"],
+["When 问什么时候。start 是开始。When do we start? 就是我们几点开始？","Friday 是星期五，library 是图书馆。先辨认哪一个说的是时间。","哪一个能回答 When？","On Friday./At the library.","When will the game begin?","At ten./At the gate./With Li.","begin 是开始，ten 是十，at ten 表示十点。"],
+["先听对方在说谢谢还是对不起。Thank you 配 You’re welcome（不客气），Sorry 配 Never mind（没关系）。","想象同桌踩到你的鞋，说 Sorry。你原谅他，就说没关系。","Sorry 是在做什么？","道歉/道谢","— Sorry I lost your pencil. — ____（表示谅解）","Never mind./You're welcome./Good night.","lost 是弄丢了。对方在道歉，回答没关系。"],
+["since 2019 表示从 2019 年起。一直住到现在，英语用 have 或 has 加 lived。","He、She 或一个人名配 has。I、you、we、they 或多个人配 have。","Tom 一个人搭配哪个？","has/have","They ____ here since 2020 and still live here.","have lived/has lived/will live","They 是他们，用 have。since 和 still 提示从过去持续到现在。"],
+["return 是归还，box 是箱子。先找 box，紧跟它的词告诉你箱子在哪里。","inside 是里面，outside 是外面。看见 out 就想走出去。","outside the gate 在哪边？","门外/门内","Return keys to the box inside the office. Where is the box?","Inside the office./Outside the office./At the gate.","office 是办公室。inside the office 就是办公室里。"],
+["How long 问多长时间。天数看 days，前面常有 for。","at 9 是九点，for 3 days 是三天。借多久要看一段时间。","哪一组表示借多久？","for 3 days/at 9","We open at 8. You can keep a book for 6 days. How long can you keep it?（填天数）","6","keep 是保留。for 6 days 表示能借六天。"],
+["贬义就是带着批评。先用普通话讲出这个人做了什么，再看值得夸吗。","助人为乐是喜欢帮人。弄虚作假是造假骗人。","哪一个在批评人？","弄虚作假/助人为乐","选一个含贬义的词。","自私自利/勤学好问/乐于助人","自私自利指只顾自己，不顾别人。"],
+["作品和作者配对记。朱自清写父亲的《背影》，鲁迅写回乡见闰土的《故乡》。","先记一个画面。父亲爬月台买橘子，儿子看着他的背影。儿子就是作者朱自清。","谁写了《背影》？","朱自清/鲁迅","写到闰土的《故乡》是谁写的？","鲁迅/朱自清/老舍","鲁迅写《故乡》，朱自清写《背影》，老舍写《骆驼祥子》。"],
+["看见“不符合”，要找跟原文打架的那句话。先把时间、地点、条件一项项对上。","写着周一闭馆，有人说周一开门，这两句不能同时成立。","哪句跟周一闭馆矛盾？","周一开放/周一不开门","通知说周三休息，其余每天九点开门。选不符合的一句。","周三九点开门/周四九点开门/周三休息","周三休息，九点开门只适用于其余日子。"],
+["问甲是乙的什么条件，把两个方向分开。甲能推出乙叫充分，乙能推出甲叫必要。两个方向都行叫充要。","甲是“它是苹果”，乙是“它是水果”。苹果一定是水果，但梨也是水果，所以反过来推不出苹果。","只从甲推到乙，甲是什么条件？","充分不必要/必要不充分","实数范围内，x＝5 是 x²＝25 的什么条件？","充分不必要/必要不充分/充要","5 的平方一定是 25，反过来还有 −5 这个可能。"],
+["一个数乘自己最小是 0。把 x²−6x＋11 写成 (x−3)²＋2，就能看到最低是 2。","把 −6 分一半得 −3。展开 (x−3)² 会多出 9，所以 11 还剩 2。x＝3 时平方那块为 0。若限制范围，先检查这个 x 能不能取。","平方那块最小是多少？","0/−3","实数 x 任取，x²−4x＋9 的最小值是？","5","(x−2)²＋5 在 x＝2 时最小，问的是 5。"],
+["周期就是图形重复一轮要走多远。sin、cos 原来一轮 2π。括号里 x 变快几倍，一轮就缩短到几分之一。","sin(2x) 里走到 x＝π，里面已经是 2π。括号外的倍数只改变高度。","sin(2x) 一轮走多远？","π/2π","3cos(4x) 的最小正周期是？","π÷2/2π/π","看里面的 4。2π÷4＝π÷2。"],
+["把圆心当路口，cos 管左右，正向右。sin 管上下，正向上。从右上开始逆时针数一、二、三、四。","右上是一，左上是二，左下是三，右下是四。tan 等于 sin 除以 cos，异号时为负。","左上是第几象限？","二/四","sin α < 0，cos α > 0，在第几象限？","四/三/二/一","sin 负往下，cos 正往右，右下是第四象限。"],
+["斜率说的是向右走 1 格，高度改变多少。用高度差除以横向距离，两次相减方向一致。","从 (1,2) 到 (3,8)，向右 2 格，上升 6 格。平均每格升 6÷2＝3。","哪个数放在除号前？","高度差 6/横向差 2","过 (2,1) 和 (5,7) 的直线斜率是多少？","2","纵坐标 7−1＝6，横坐标 5−2＝3，6÷3＝2。"],
+["点到直线量最短的垂直距离。直线写成 Ax＋By＋C＝0，代入点的坐标取绝对值，再除以 √(A²＋B²)。","3x＋4y−10＝0，点 (1,3)。把 x 换成 1，y 换成 3，得到 3＋12−10＝5。分母是 √(9＋16)＝5。","5 除以 5，距离是？","1/5","点 (2,1) 到 3x＋4y−20＝0 的距离是？","2","6＋4−20＝−10，去掉负号得 10，再除以 5 得 2。"],
+["桥不会自己造自己。想说桥被建造，用 be 加 built。先看时间，再看有几座。","last year 是去年。过去的一座桥用 was built，多座桥用 were built。every year 是每年，用 is 或 are 加 built。","one bridge 去年建成，用哪个？","was built/were built","Two schools ____ in 2018.","were built/was built/will be built","two schools 是两所学校，2018 是过去，选 were built。"],
+["给前面的名词补一句说明。缺做事的人用 who，缺物作主语可用 which。表示谁的用 whose。","the girl who sings 是唱歌的女孩。who 代替女孩去唱。句子完整只缺地点或时间时，再考虑 where 或 when。","会唱歌的女孩指人还是物？","人/物","The bike ____ is near the door is mine.","which/who/where","bike 是自行车。空格代替车作 is 的主语，用 which。"],
+["先把中文里连在一起的意思圈出来。比如“关注”对应 pay attention to，注意题里已经给了哪些词。","pay attention to health 是关注健康。若空格后已有 to，前面只写 pay attention。","已经给了 to，还缺几个词？","2/3","Please ____ ____ to the signs.（请注意标志，填两个词）","pay attention","注意是 pay attention to，题里已经有 to。"],
+["把修饰的话暂时拿掉，读读还剩谁做了什么。检查有没有缺人、意思重复或词语搭错。","“通过阅读，使我进步”里找不到谁使我进步。删掉“通过”，变成“阅读使我进步”。","哪句能直接找到主语？","阅读使我进步。/通过阅读，使我进步。","哪句有语病？","他大约跑了三公里左右。/他跑了三公里。/他大约跑了三公里。","大约和左右都表示估计，留一个就够了。"],
+["标点跟着意思走。三四个人表示大约，数字贴在一起。三、四组是分别列出两个组。","“和”已经把最后两项连起来，普通并列词之间不用再挤一个顿号。转述别人问了什么，整句是陈述就用句号。","大约五六天怎么写？","五六天/五、六天","选标点合适的一句。","我带了纸、笔和尺子。/我带了纸、笔、和尺子。/我带了纸，笔、和尺子。","纸和笔之间用顿号，最后用和连接。"],
+["古文里一个字常有几个意思。把每种意思放回句子，读一遍，看哪个能讲通。","学不可以已。已若读成已经，学习不能已经，说不通。换成停止，学习不能停止，就顺了。","“学不可以已”里的已是什么意思？","停止/已经","“学而不厌，诲人不倦”中，厌是什么意思？","满足/讨厌别人/厌恶老师","学而不厌说学习永不满足，厌在这里指满足。"],
+["两条竖线表示距离。｜x−1｜ 是 x 离 1 多远。小于就选中间，大于就选两边。","把 1 当家，往左走 3 格到 −2，往右走 3 格到 4。离家不到 3 格就在这两个数中间。","−6 离 0 几格？","6/−6","哪个数满足 ｜x−2｜ > 4？","−3/6/2","−3 离 2 有 5 格。6 只离 2 有 4 格，刚好相等不算。"],
+["Students 是学生。under 16 是未满 16 岁。enter free 是免费入场。","把 under 想成小于号。15＜16，免费。刚过 16 岁生日就不满足这个条件了。","under 12 包括刚满 12 岁吗？","不包括/包括","Students under 15 enter free. Others pay 9 yuan. 学生今天满 15 岁，付几元？","9","15 不小于 15。看 Others（其他人）的价格，付 9 元。"],
+["Where 问地点。meet 是集合。gate 是大门。找 meet 后面表示位置的词。","inside 是里面，outside 是外面。at nine 是九点，跟位置无关。","outside the gate 是哪里？","门外/门内","Meet inside the park at ten. Where do we meet?","Inside the park./Outside the park./At ten.","inside the park 是公园里面，ten 是时间。"],
+["enjoy 是喜欢。喜欢做某件事，后面的动作要加 ing。","play 是玩，playing 是玩的这个动作。I enjoy playing games 就是我喜欢玩游戏。听音乐用 listen to，只改 listen。","enjoy 后面选哪一个？","reading/read/to read","I enjoy ____ pictures.（用 draw 的适当形式）","drawing","draw 是画。直接加 ing，写成 drawing。"],
+["把 be interested in 当成一整块，表示对某事感兴趣。","I am、he is、we are 会变，后面的 interested in 不变。music 是音乐，interested in music 就是对音乐有兴趣。","She is interested ____ art.","in/on","They are interested ____ cooking.（填介词）","in","换成他们也保留 in。cooking 是做饭。"],
+["log₂4＋log₂8 可以分开算。2×2＝4，用了两个 2。2×2×2＝8，用了三个 2。最后加的是次数。","也能合起来算。同底的对数相加，里面的数相乘。4×8＝32，2 连乘五个就是 32。","log₂4＋log₂8 等于哪一个？","log₂32/log₂12","log₃3＋log₃27＝？","4","3¹＝3，3³＝27。次数相加，1＋3＝4。"],
+["平方就是自己乘自己。右上角的 2 表示用两个相同的数相乘。","3² 写开是 3×3，三排，每排三个，共九个。","4² 要怎么算？","4×4/4×2","8² 是几？","64","8 个 8 相加就是 8×8＝64。"],
+["先算加号左边的对数，再看右边的零次方。","log₂8 问几个 2 连乘得到 8。2×2×2＝8，用了三个。非零数的零次方等于 1。","7⁰ 等于几？","1/7/0","log₂16＋9⁰＝？","5","2×2×2×2＝16。左边 4，右边 1，加起来是 5。"],
+["too 表示太，heavy 是重。too heavy to carry 就是太重了，搬不动。","先找“太……”，再找做不到的事。too hot to drink 就是太烫了喝不了。","哪个词是太？","too/to","The bag is ____ ____ to lift.（太重，填两个词）","too heavy","lift 是提起来。题里已有 to，填 too heavy。"],
+["used to 表示过去常常，后面接动作原形。","I used to run 是我以前常跑步。把 run 换成 play 就是以前常玩。","过去常常怎么说？","used to/use to","I ____ ____ swim here.（过去常常）","used to","swim 已给出，只补 used to。"],
+["be proud of 是为……自豪。proud 是自豪，of 接让你自豪的人或事。","I am proud of you 就是我为你自豪。am 已经在句子里了。","proud 后接什么？","of/in","We are ____ ____ our team.（为……自豪）","proud of","are 已经给了，后面补 proud of。"],
+["dream 是梦想，come true 是实现。will 表示将来，后面用原形。","true 是真的。梦想变成真的，就是实现。","梦想实现用哪个？","come true/come back","My wish will ____ ____.（实现）","come true","wish 是愿望。will 后面用 come true。"]];
+function tutorIndex(q){
+  const k=q.skill??q.k, line=q.q||"";
+  if(/enjoy\s+_/i.test(line))return 30;
+  if(/interested\s+_/i.test(line))return 31;
+  if(k===23)return /太重/.test(line)?35:/过去常常/.test(line)?36:/自豪/.test(line)?37:/实现/.test(line)?38:/关注/.test(line)?23:-1;
+  if(k===11&&/Where do we meet/i.test(line))return 29;
+  if(k===11&&/free|under/i.test(line))return 28;
+  if(k===0&&/[|]|数轴上/.test(line))return 27;
+  if(k===2&&/² =/.test(line))return 33;
+  if(/log.*log/i.test(line)&&/\+/.test(line))return 32;
+  if(/log.*⁰/.test(line))return 34;
+  if(/⁰/.test(line)&&!line.includes("log"))return 1;
+  return Number.isInteger(k)&&k>=0&&k<27?k:-1;
+}
+function offerTutor(q){
+  const k=tutorIndex(q);
+  if(k<0)return;
+  const [plain,easy,step,choices,test,answers,reason]=tutorRows[k];
+  const name=focusNames[k]||["绝对值","票价与年龄","集合地点","enjoy 用法","表达兴趣","对数相加","平方","对数与零次幂","太重了","过去常常","为……自豪","梦想实现"][k-27];
+  const panel=document.getElementById("fbPanel"),next=document.getElementById("fbNextBtn");
+  const box=document.createElement("section");
+  box.className="tutorBox";
+  panel.insertBefore(box,next);
+  const original=["fbExp","fbTip"].map(id=>document.getElementById(id));
+  const heading=document.getElementById("fbTitle");
+  const focus=()=>panel.scrollIntoView({block:"start"});
+  function line(text,tag="p"){
+    const el=document.createElement(tag);
+    el.textContent=text;box.append(el);return el;
+  }
+  function button(text,action,primary=false){
+    const el=line(text,"button");el.type="button";
+    el.onclick=action;if(primary)el.className="tutorMain";
+    return el;
+  }
+  function pick(values,done){
+    for(const value of shuffle(values.split("/")))button(value,()=>done(value===values.split("/")[0]));
+  }
+  function stats(){
+    return journal().tutor ||= {opened:0,guided:0,helped:0,tests:0,passed:0,seen:[],weak:[]};
+  }
+  function begin(){
+    stats().opened++;saveState();
+    panel.classList.add("tutorOpen");
+    heading.textContent="一起拆开看 · "+name;
+    original.forEach(el=>el.hidden=true);
+    box.replaceChildren();
+    line(plain);
+    if(k===1){line("2³＝8  →  2²＝4  →  2¹＝2  →  2⁰＝1","strong");line("往右走一步，右上角减 1，结果就除以 2。最后一步是 2÷2＝1。")}
+    const simpler=button("再简单一点",()=>{detail.hidden=false;detail.open=true;simpler.hidden=true;focus()});
+    const detail=line("","details");
+    const label=document.createElement("summary");label.textContent="看一个小例子";detail.append(label,easy);
+    detail.hidden=true;
+
+    const recap=line("","details");
+    const caption=document.createElement("summary");caption.textContent="对照原题解析";recap.append(caption,original[0].textContent);
+    line("跟我做一步","small");line(step,"strong");
+    pick(choices,ok=>{
+      const t=stats();t.guided++;if(ok)t.helped++;saveState();
+      box.replaceChildren();
+      line(ok?"这一步对了！":"先看这个例子","strong");
+      if(!ok)line(easy);
+      line(step+"  →  "+choices.split("/")[0]);
+      line("回到原题","small");line(original[0].textContent);
+      button("换一道，自己试",check,true);focus();
+    });
+    focus();
+  }
+  function check(){
+    box.replaceChildren();
+    heading.textContent=stats().seen.includes(k)?"再练一次 · 不重复计分":"自己试一题 · "+name;
+    line(test,"strong");
+    if(answers.includes("/"))pick(answers,finish);
+    else{
+      const field=line("","input");field.placeholder="写下你的答案";field.autocomplete="off";
+      field.setAttribute("aria-label","换题答案");
+      const submit=()=>{if(!field.value.trim()){field.focus();return}finish(cleanAnswer(field.value)===cleanAnswer(answers))};
+      field.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();submit()}};
+      button("确认答案",submit,true);
+    }
+    focus();
+  }
+  function finish(ok){
+    const t=stats(),first=!t.seen.includes(k);
+    let gain=false;
+    if(first){
+      t.seen.push(k);t.tests++;
+      if(ok){t.passed++;if(t.passed<=3){addGrowth(1);gain=true}}
+      else t.weak.push(name);
+      saveState();
+    }
+    heading.textContent=ok?"这题你自己做对了"+(gain?" · 精灵成长 +1":""):"再看一步 · "+name;
+    box.replaceChildren();
+    line(test+"  →  "+answers.split("/")[0],"strong");line(reason);
+    if(!ok)line(easy);
+    line(first?"这次单独记录，不改变原题成绩。":"重复练习，保留今天第一次换题的记录。","small");
+    next.className="btn btn-full btn-green";focus();
+  }
+  if(session.unknown)begin();
+  else button("这一步没懂，带我做",begin,true);
+}
+
+
 function skillOf(a){
   if(Number.isInteger(a.skill))return a.skill;
   const t=a.question+" "+a.topic;
@@ -7316,7 +7471,7 @@ function coachCard(){
     }
     function journalText(){
       const t=journal(),k=t.check??focusDue()[0]??0;
-      return [`今日 ${t.all} 次作答 · 独立答对 ${t.solo} · 独立答错 ${t.wrong}`,
+      return [...(t.tutor?[`跟练答对 ${t.tutor.helped}/${t.tutor.guided} · 换题首答正确 ${t.tutor.passed}/${t.tutor.tests}`]:[]),`今日 ${t.all} 次作答 · 独立答对 ${t.solo} · 独立答错 ${t.wrong}`,
         `不确定 ${t.unsure} · 用提示 ${t.hinted} · 不会或空白 ${t.unknown}`,
         `其中复习 ${t.reviews} 次 · 新掌握 ${t.mastered.join("、")||"暂无"}`,
         "基础摸底 "+Object.keys(state.focus||{}).filter(k=>+k<15).length+"/15 · 进阶 "+Object.keys(state.focus||{}).filter(k=>+k>=15).length+"/12",
