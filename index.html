@@ -4636,7 +4636,7 @@ ${wear?petAccessories():""}        </g></svg>`;
     function ensureQuestionStored(q) {
       if (!QUESTION_MAP[q.id]) {
         if (!state.customQuestions) state.customQuestions = {};
-        state.customQuestions[q.id] = q;
+        state.customQuestions[q.id] = {...q,lesson:undefined};
       }
     }
 
@@ -5762,10 +5762,10 @@ ${wear?petAccessories():""}        </g></svg>`;
       const solo = isRight && !session.unsure && !session.hinted && !session.unknown;
       document.querySelectorAll(".confidence button,#giveHint,#qHintBox button").forEach(btn=>btn.disabled=true);
       const log = logAttempt(q,isRight,solo);
-      if(session.evening)advanceEvening(q,solo,log);else if(session.coach)coachAdvance(q,solo,log);
+      if(session.round)advanceRound(q,solo,log);else if(session.evening)advanceEvening(q,solo,log);else if(session.coach)coachAdvance(q,solo,log);
       if(session.mode==="focus") recordFocus(q,solo,log);
       else if(session.early){ /* 提前练习不改变原排期 */ }
-      else if(isRight && !solo && !(session.evening&&q.lesson)){
+      else if(isRight && !solo && !(session.coach&&q.lesson)){
         ensureQuestionStored(q);
         state.mistakes[q.id]={qId:q.id,wrongCount:state.mistakes[q.id]?.wrongCount||0,streakCorrect:0,reviewDate:getTodayDateKey(1)};
       }
@@ -5845,7 +5845,7 @@ ${wear?petAccessories():""}        </g></svg>`;
       session.bridge=false;
       const nextBtn = document.getElementById("fbNextBtn");
       nextBtn.className = `btn btn-full ${isRight ? 'btn-green' : 'btn-red'}`;
-      nextBtn.textContent = session.idx + 1 < session.queue.length ? "下一题 →" : "查看结果 →";
+      nextBtn.textContent = session.idx + 1 < session.queue.length ? "下一题 →" : session.coach?"回到今日安排 →":"查看结果 →";
       fb.scrollIntoView({block:"nearest"});
       if(!solo)offerTutor(q);
     }
@@ -6980,7 +6980,143 @@ const tutorRows=[["先找让括号变成 0 的两个数。两个数之间，一�
 ["used to 表示过去常常，后面接动作原形。","I used to run 是我以前常跑步。把 run 换成 play 就是以前常玩。","过去常常怎么说？","used to/use to","I ____ ____ swim here.（过去常常）","used to","swim 已给出，只补 used to。"],
 ["be proud of 是为……自豪。proud 是自豪，of 接让你自豪的人或事。","I am proud of you 就是我为你自豪。am 已经在句子里了。","proud 后接什么？","of/in","We are ____ ____ our team.（为……自豪）","proud of","are 已经给了，后面补 proud of。"],
 ["dream 是梦想，come true 是实现。will 表示将来，后面用原形。","true 是真的。梦想变成真的，就是实现。","梦想实现用哪个？","come true/come back","My wish will ____ ____.（实现）","come true","wish 是愿望。will 后面用 come true。"]];
+
+// Keep the daily warm-up intact. Later rounds are created only when opened.
+tutorRows.push(
+ ["good at 是擅长。说擅长做某件事，at 后面的动作要变成 -ing 形式。","I am good at drawing. 我擅长画画。先把 good at 圈在一起，再读 drawing。","擅长唱歌：good ___ singing","at/in","Ben is good at ____ (cook).","cooking/cook","good at 后接动作，cook 加 ing。"],
+ ["Thank you for 表示因为某件事谢谢你。for 后面如果是动作，就用 -ing 形式。","Thank you for calling me. 谢谢你打电话给我。call 加 ing 变成 calling。","谢谢你帮助我：Thank you for ___ me.","helping/help","Thank you for ____ (wait).","waiting/wait","for 后接动作，wait 变成 waiting。"]
+);
+const patternNames=["擅长做某事","感谢别人做某事","对某事感兴趣"];
+function patternKey(text){
+  if(/good\s+_+/i.test(text))return 39;
+  if(/thank you for\s+_+/i.test(text))return 40;
+  if(/interested\s+_+/i.test(text))return 41;
+}
+function patternQuestion(k,n){
+  const sport=["singing","drawing","cooking","running","dancing","swimming","reading","skating"][n];
+  const verb=["help","call","wait","listen","come","join","share","teach"][n];
+  const action=["helping me","calling us","waiting for me","listening to me","coming today","joining us","sharing your lunch","teaching us"][n];
+  const who=["I am","We are","Ann is","My friends are","Tom is","You are","My sister is","They are"][n];
+  const row=tutorRows[k===41?31:k], word=action.split(" ")[0];
+  const opts=k===40?[word,verb,"to "+verb,verb+"s"]:k===39?["at","in","on","for"]:["in","at","on","for"];
+  const q=k===40?"Thank you for ____ "+action.slice(word.length+1)+". ("+verb+")":who+(k===39?" good ":" interested ")+"____ "+sport+".";
+  return {id:"phrase_"+k+"_"+n,subj:"en",pattern:k,q,opts,ans:0,tag:patternNames[k-39],exp:q.replace("____",opts[0])+" "+row[0],tip:"先看横线左边的词。想想它跟谁搭配。"};
+}
+function roundKey(a){return patternKey(a.question)??skillOf(a)}
+function roundPlan(stage){
+  const rank=new Map(),seen=new Set(),today=getTodayDateKey(),yesterday=getTodayDateKey(-1);
+  for(const a of state.attempts||[]){
+    const day=studyDay(a),k=roundKey(a);
+    if(day!==today&&day!==yesterday)continue;
+    if(day===today)seen.add(a.question);
+    if(k<0||a.result==="用提示"&&a.guided)continue;
+    rank.set(k,(rank.get(k)||0)+(a.solo?-1:day===today?4:1));
+  }
+  function order(pool){
+    const i=coachSeed()%pool.length;
+    return pool.slice(i).concat(pool.slice(0,i)).sort((a,b)=>(rank.get(b)||0)-(rank.get(a)||0));
+  }
+  const en=order([39,40,41,6,7,8,9,10,11,21,22,23]),math=order([0,1,2,3,4,5,15,16,17,18,19,20]),cn=order([12,13,14,24,25,26]);
+  const queue=[];
+  function add(k,guided=false){
+    const step=guided?1:stage===2?3:2;
+    for(let i=0;i<(k>=39?8:5);i++){
+      const n=(coachSeed()+i+queue.length)%(k>=39?8:5);
+      let q=k>=39?patternQuestion(k,n):k===0?{...focusQuestion(k,n),skill:k}:coachQuestion(k,n,step);
+      if(seen.has(q.q))continue;
+      seen.add(q.q);
+      q.stage=guided?"拆开学":stage===1?"换题试一试":stage===2?"独立挑战":"晚间回想";
+      if(guided){
+        const row=tutorRows[tutorIndex(q)];
+        q.lesson=row?row[0]+" "+row[1]:q.tip;
+      }
+      queue.push(q);
+      return true;
+    }
+    return false;
+  }
+  function take(pool,count,guided=false){
+    const chosen=[];
+    if(!count)return chosen;
+    for(const k of pool){
+      if(add(k,guided))chosen.push(k);
+      if(chosen.length===count)break;
+    }
+    return chosen;
+  }
+  if(stage===1||stage===4){
+    const short=stage===4;
+    const keys=[...take(short?[39,40,41]:en,short?3:4,true),...take(math,short?1:3,true),...take(cn,short?0:1,true)];
+    for(const k of keys)if(!add(k))take(k>=39?en:subjectOf(k)==="math"?math:subjectOf(k)==="en"?en:cn,1);
+  }else if(stage===2){
+    take(en,9);take(math,7);take(cn,4);
+  }else{
+    take(en,3);take(math,3);take(cn,1);
+  }
+  return {date:today,stage,queue,index:0,solo:0,checks:0};
+}
+function currentRound(){return state.dayRound?.date===getTodayDateKey()?state.dayRound:null}
+function dailyStage(){
+  const c=currentCoach(),r=currentRound();
+  if(!c||c.index<c.queue.length)return 0;
+  if(r)return r.index<r.queue.length?r.stage:r.stage===4?5:r.stage===1?2:r.stage===2?(journal().paper?3:6):5;
+  if(eveningAvailable(c)){
+    const e=state.eveningCoach;
+    return e?e.index<e.queue.length?7:5:4;
+  }
+  return 1;
+}
+function startDaily(){
+  const s=dailyStage();
+  if(s===0)return startCoach();
+  if(s===7)return startEvening();
+  if(s===5)return switchTab("report");
+  if(s===6){
+    const card=document.getElementById("paperWork");
+    card.open=true;card.scrollIntoView({block:"center"});return;
+  }
+  const r=state.dayRound=currentRound()?.stage===s?currentRound():roundPlan(s);
+  saveState();
+  const queue=r.queue.slice(r.index);
+  session=createBaseSession({mode:"random",coach:true,round:true,title:roundTitles[s],queue,totalFirstTry:queue.length});
+  openEngine();
+}
+function advanceRound(q,solo,log){
+  const r=state.dayRound;
+  r.index++;
+  if(!q.lesson)r.checks++;
+  if(solo)r.solo++;
+  log.rounds ||= {};
+  const done=r.index===r.queue.length;
+  log.rounds[r.stage]={done:r.index,total:r.queue.length,solo:r.solo,checks:r.checks};
+  if(done){
+    state.tickets+=r.stage===2?2:1;
+    if(r.stage===1&&r.solo>0)addGrowth(1);
+  }
+}
+const roundTitles=["今天一起练","专属补强","独立挑战","晚间巩固","今晚补强","今日收工","纸笔实战","今晚补强"];
+function roundSummary(t){
+  return Object.entries(t.rounds||{}).map(([s,r])=>roundTitles[s]+" "+r.done+"/"+r.total+(r.checks?" · 自测独立答对 "+r.solo+"/"+r.checks:" · 跟练中")).concat(t.paper?["纸笔练习 · "+t.paper]:[]);
+}
+function paperDone(done){
+  if(dailyStage()!==6)return;
+  journal().paper=done?"自报已完成":"今天跳过";
+  saveState();renderDashboard();window.scrollTo(0,0);
+}
+function paperWork(){
+  const n=coachSeed()%6+2,b=n+1;
+  return `<details id="paperWork" style="margin:15px 0"><summary>拿出纸和笔 · 建议 60 分钟</summary>
+  <p>① 数学 20 分钟　等差数列首项 ${n}，公差 ${b}。写出第 6 项和前 6 项和，保留算式。</p>
+  <p>② 英语 15 分钟　读下面的通知。用完整英文句子回答，在哪集合、几点集合、${n+9} 岁学生要不要买票？</p>
+  <p>Meet outside the library at 9:${n%6}0 am. Students under ${n+10} can enter the museum for free.</p>
+  <p>③ 语文 25 分钟　以「一次从不会到会的经历」为题写 200 字。写清困难、尝试和变化。</p>
+  <details><summary>写完再核对</summary>第 6 项 = ${n} + 5 × ${b} = ${n+5*b}。前 6 项和 = 6 × (${n} + ${n+5*b}) ÷ 2 = ${3*(2*n+5*b)}。<br>We meet outside the library at 9:${n%6}0 am. The student can enter for free. 年龄小于 ${n+10} 岁。<br>检查作文里有没有一个具体动作、一处细节和前后变化。</details>
+  <button class="btn btn-primary btn-full" onclick="paperDone(true)">我已写完并核对</button><button class="btn btn-outline btn-full" onclick="paperDone(false)">今天跳过纸笔</button></details>`;
+}
+
 function tutorIndex(q){
+  const pattern=q.pattern??patternKey(q.q);
+  if(pattern)return pattern===41?31:pattern;
   const k=q.skill??q.k, line=q.q||"";
   if(/enjoy\s+_/i.test(line))return 30;
   if(/interested\s+_/i.test(line))return 31;
@@ -6998,7 +7134,7 @@ function offerTutor(q){
   const k=tutorIndex(q);
   if(k<0)return;
   const [plain,easy,step,choices,test,answers,reason]=tutorRows[k];
-  const name=focusNames[k]||["绝对值","票价与年龄","集合地点","enjoy 用法","表达兴趣","对数相加","平方","对数与零次幂","太重了","过去常常","为……自豪","梦想实现"][k-27];
+  const name=focusNames[k]||["绝对值","票价与年龄","集合地点","enjoy 用法","表达兴趣","对数相加","平方","对数与零次幂","太重了","过去常常","为……自豪","梦想实现","擅长做某事","感谢别人做某事"][k-27];
   const panel=document.getElementById("fbPanel"),next=document.getElementById("fbNextBtn");
   const box=document.createElement("section");
   box.className="tutorBox";
@@ -7084,6 +7220,7 @@ function offerTutor(q){
 
 
 function skillOf(a){
+  if(patternKey(a.question))return -1;
   if(Number.isInteger(a.skill))return a.skill;
   const t=a.question+" "+a.topic;
   for(const [k,re] of [[2,/log|对数/i],[1,/零次幂|⁰/],[0,/不等式|绝对值|\|x\|/],[23,/used to|give up|完成句子/i],[8,/thank|sorry|道歉|应答/i],[10,/归还地点/],[11,/阅读通知|阅读证据|free|under 18|outside/i],[24,/病句|语病/],[3,/等差/],[12,/成语/],[13,/作品与作者/],[6,/where/i],[7,/when/i]]){
@@ -7094,7 +7231,7 @@ function skillOf(a){
 function coachStats(s,date){
   const seen=new Set(),first=[],again=[],weak={};
   for(const a of s.attempts||[]){
-    if(studyDay(a)!==date)continue;
+    if(studyDay(a)!==date||a.guided)continue;
     const key=JSON.stringify([a.question,a.correct]);
     if(seen.has(key)){again.push(a);continue;}
     seen.add(key);first.push(a);
@@ -7160,7 +7297,7 @@ function coachQuestion(k,v,step){
   const q=focusQuestion(k,n);
   return {...q,id:base.id,skill:k};
 }
-function activeCoach(){return session.evening?state.eveningCoach:state.coachToday}
+function activeCoach(){return session.round?state.dayRound:session.evening?state.eveningCoach:state.coachToday}
 function eveningAvailable(c){
   return getTodayDateKey()==="2026-12-26"&&c?.index===10&&c.queue.length===10&&c.route!==2;
 }
@@ -7290,20 +7427,34 @@ function coachAdvance(q,solo,log){
     log.trail=true;state.tickets=(state.tickets||0)+(c.route===2?3:1);
   }
 }
+function dailyHero(){
+  const s=dailyStage(),r=s===0?currentCoach():s===7?state.eveningCoach:currentRound()?.stage===s?currentRound():null;
+  const label=["第一轮","第二轮","第三轮","睡前回想","今日加练","已保存","离屏练习","今日加练"][s];
+  const desc=["20～24 题 · 先找出哪里卡住","先看例子，再换题自己做","先休息 10 分钟，再试 20 题","隔一会儿再来练 7 题","今天已练过三科，再练 8 题","明天换题再试试","拿出纸笔，三科各练一项","跟练 4 题 · 自测 4 题"][s];
+  const button=["开始今日学习","开始补强","开始挑战","开始巩固","开始补强","查看今日战报","查看纸笔任务","开始补强"][s];
+  return `<div class="heroCopy"><div class="eyebrow">精灵同行　/　${label}</div>
+    <h1>${roundTitles[s]}</h1><p>${r?.index?"进度已保存 · "+r.index+"/"+coachSize(r):desc}</p>
+    <button class="mainAction" onclick="startDaily()">${r?.index?"继续第 "+(r.index+1)+" 题":button}　→</button></div>`;
+}
 function coachCard(){
-  const c=currentCoach(),done=c?.index||0,total=coachSize(c);
-  const stamps=Object.values(state.journals||{}).filter(j=>j.trail).length;
-  const sheet=coachSheet();
-  return `<section style="margin:12px 0;padding:16px;border-radius:20px;background:var(--card,#fff);border:1px solid #7eae9a55">
-    <div style="display:flex;justify-content:space-between;align-items:center"><strong>🌱 精灵同行 · ${done}/${total}</strong><small>足迹章 × ${stamps}</small></div>
-    <div style="display:flex;gap:4px;margin:12px 0">${Array.from({length:total},(_,i)=>'<i style="flex:1;height:6px;border-radius:6px;background:'+(i<done?'#269977':'#93abac40')+'"></i>').join("")}</div>
-    <div style="font-size:14px;line-height:1.65">${escapeText(petName())} · ${done===total?"今天一起走完了！独立答对 "+c.solo+" 题。"+(c.route===2?"小测独立答对 "+c.testSolo+"/5，收下 3 颗星果。":"收下 1 颗星果。"):done?"接下来练"+escapeText(focusNames[c.queue[done].skill])+"，进度已保存。":"先热身，再复习和练三科。基础 15 题，按需补 0～4 题，最后小测 5 题。"} </div>
-    <details style="margin-top:10px;font-size:14px;line-height:1.8"><summary style="cursor:pointer;font-weight:700">英语随身卡　10 个词 · 3 个短语</summary>${sheet[0]}<br><b>${sheet[1]}</b></details>
+  const s=dailyStage(),c=currentCoach(),t=journal(),sheet=coachSheet();
+  const short=eveningAvailable(c),steps=short?[0,4]:[0,1,2,6,3];
+  const pos=s===5?steps.length:s===7?1:steps.indexOf(s);
+  const labels=["热身","补强","挑战","晚练","补强","","纸笔"];
+  const note=s===0?"首轮完成后，按今天的错题安排补强。":s===1?"首轮完成 · 星果已到账。跟着做不计独立答对。":s===2?"补强结束 · 换题独立试试，做完得 2 颗星果。":s===3?"完成最后一组，领 1 颗星果。":s===5?"今天的练习已保存，早点休息。":s===6?"挑战结束 · 纸笔由你自己核对，线上单独计时。":"先拆开学，再换一句试试。";
+  return `<section style="margin:12px 0;padding:16px;border-radius:20px;background:var(--card);border:1px solid #7eae9a55;font-size:14px;line-height:1.8">
+    <strong>${escapeText(petName())} · 今日足迹</strong>
+    <div style="display:flex;gap:6px;margin:12px 0">${steps.map((k,i)=>`<div style="flex:1;text-align:center;font-size:13px;border-top:5px solid ${i<pos?'#29997c':i===pos?'#eba342':'#93abac45'};padding-top:5px">${i<pos&&!(k===6&&t.paper==="今天跳过")?'✓ ':''}${labels[k]}</div>`).join("")}</div>
+    <div>${note}</div>
+    ${s===6?paperWork():""}
+    ${c?.index?`<small>首轮 · 独立答对 ${c.solo}/${c.index}</small>`:""}
+    ${roundSummary(t).map(x=>"<div><small>"+escapeText(x)+"</small></div>").join("")}
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">英语随身卡　10 个词 · 3 个短语</summary>${sheet[0]}<br><b>${sheet[1]}</b></details>
   </section>`;
 }
+
     function renderDashboard(){
-      const c=currentCoach(),active=!c||c.index<c.queue.length;
-      const bonus=eveningAvailable(c),e=state.eveningCoach,offer=bonus&&(!e||e.index<e.queue.length);
+
       const todo=dueNew().length,due=dueNew()[0]<15?0:focusDue().length, next=focusNext(),log=journal();
       const advanced=dueNew()[0]>=15;
       const headline=due?"换题复习":advanced?"进阶冲刺":todo?"二次摸底":"自主练习";
@@ -7336,9 +7487,7 @@ function coachCard(){
             <g fill="#104747"><use href="#fir" transform="translate(509 89) scale(1.45)"/><use href="#fir" x="479" y="112"/><use href="#fir" x="269" y="168"/><use href="#fir" transform="translate(295 175) scale(.7)"/><path d="M390 276q80-17 150-84v84Z"/><use href="#fir" transform="translate(518 157) scale(1.9)"/><use href="#fir" x="481" y="200"/></g>
             <path fill="url(#mist)" d="M0 0h252v276H0z"/><path filter="url(#grain)" opacity=".095" d="M0 0h540v276H0z"/>
           </svg>
-          <div class="heroCopy"><div class="eyebrow">精灵同行　/　${offer?"主线已完成":active?"自动保存进度":"今日已完成"}</div>
-          <h1>${offer?"今晚补强":active?"今天一起练":"今日通关"}</h1><p>${offer?"跟练 4 题 · 换题自测 4 题":bonus?"补强完成 · 自测独立答对 "+e.testSolo+"/4 · 星果 +1":active?(c?.queue[c.index]?.stage||"三科练习 · 按需补强"):"明天再来试试新题"}</p>
-          <button class="mainAction" onclick="${offer?'startEvening()':active?'startCoach()':"switchTab('report')"}">${offer?(e?.index?"继续补强 · 第 "+(e.index+1)+" 题":"开始补强 · 8 题"):active?(c?"继续第 "+(c.index+1)+" 题":"开始今日学习"):"查看今日战报"}　→</button></div>
+          ${dailyHero()}
         </article>
         ${coachCard()}
         ${petStrip()}
@@ -7423,7 +7572,7 @@ function coachCard(){
       const result=skip?"不会或空白":session.hinted?"用提示":session.unsure?"不确定":solo?"独立答对":"独立答错";
       const correct=q.type==="fill"?q.answer:q.opts?.[q.ans]??q.shuffledOpts?.find(o=>o.isCorrect)?.text;
       state.attempts ||= [];
-      state.attempts.push({at:Date.now(),skill:q.skill??q.k,subj:q.subj,topic:q.tag||subjectLabel[q.subj]||q.id,question:String(q.q).slice(0,200),given:skip?"":String(given??"").slice(0,100),correct:String(correct??"").slice(0,120),result,solo,right});
+      state.attempts.push({at:Date.now(),guided:!!q.lesson,skill:q.skill??q.k,subj:q.subj,topic:q.tag||subjectLabel[q.subj]||q.id,question:String(q.q).slice(0,200),given:skip?"":String(given??"").slice(0,100),correct:String(correct??"").slice(0,120),result,solo,right});
       if(state.attempts.length>200)state.attempts.shift();
       session.petGain = creditStudy(q,solo,log);
       if(["mistake","warmup","retry"].includes(session.mode)||session.phase==="retry"||session.review||session.recall||state.mistakes[q.id]?.streakCorrect<2)log.reviews++;
@@ -7471,7 +7620,10 @@ function coachCard(){
     }
     function journalText(){
       const t=journal(),k=t.check??focusDue()[0]??0;
-      return [...(t.tutor?[`跟练答对 ${t.tutor.helped}/${t.tutor.guided} · 换题首答正确 ${t.tutor.passed}/${t.tutor.tests}`]:[]),`今日 ${t.all} 次作答 · 独立答对 ${t.solo} · 独立答错 ${t.wrong}`,
+      const english=(state.attempts||[]).filter(a=>studyDay(a)===getTodayDateKey()&&a.subj==="en"&&!a.guided);
+      return [...roundSummary(t),
+        ...(english.length?["今日英语独立答对 "+english.filter(a=>a.solo).length+"/"+english.length+"（最近 200 条记录内，排除带讲解跟练）"]:[]),
+        ...(t.delayed?["隔天复习独立答对 "+t.delayedSolo+"/"+t.delayed]:[]),...(t.tutor?[`跟练答对 ${t.tutor.helped}/${t.tutor.guided} · 换题首答正确 ${t.tutor.passed}/${t.tutor.tests}`]:[]),`今日 ${t.all} 次作答 · 独立答对 ${t.solo} · 独立答错 ${t.wrong}`,
         `不确定 ${t.unsure} · 用提示 ${t.hinted} · 不会或空白 ${t.unknown}`,
         `其中复习 ${t.reviews} 次 · 新掌握 ${t.mastered.join("、")||"暂无"}`,
         "基础摸底 "+Object.keys(state.focus||{}).filter(k=>+k<15).length+"/15 · 进阶 "+Object.keys(state.focus||{}).filter(k=>+k>=15).length+"/12",
