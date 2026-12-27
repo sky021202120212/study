@@ -5673,6 +5673,7 @@ ${wear?petAccessories():""}        </g></svg>`;
       const pct = Math.round(((session.coach?activeCoach().index:session.idx) / total) * 80) + 15;
       document.getElementById("engProgFill").style.width = Math.min(95, pct) + "%";
 
+      if(session.coach)showDayCount();
       const badgeTxt = session.phase === "retry"
         ? `⚡ 回马枪重做 (${session.idx + 1}/${total})`
         : `📝 ${session.title||"实战做题"} (${session.coach?activeCoach().index+1:session.idx+1}/${total})`;
@@ -5757,6 +5758,9 @@ ${wear?petAccessories():""}        </g></svg>`;
     }
 
     function handleAnswerResult(q, isRight) {
+      if(session.coach&&activeCoach()?.date!==getTodayDateKey()){
+        closeEngine();showToast("新的一天到了，请打开今天的任务");return;
+      }
       state.totalAnswered++;
       if (!state.seenQuestions) state.seenQuestions = {};
       state.seenQuestions[q.id] = true;
@@ -5854,13 +5858,20 @@ ${wear?petAccessories():""}        </g></svg>`;
       session.bridge=false;
       const nextBtn = document.getElementById("fbNextBtn");
       nextBtn.className = `btn btn-full ${isRight ? 'btn-green' : 'btn-red'}`;
-      nextBtn.textContent = session.idx + 1 < session.queue.length ? "下一题 →" : session.coach?"回到今日安排 →":"查看结果 →";
+      nextBtn.textContent = session.idx + 1 < session.queue.length ? "下一题 →" : session.coach?"继续学习 →":"查看结果 →";
       fb.scrollIntoView({block:"nearest"});
       if(!solo)offerTutor(q);
       else if(learningCard(q)){
         const more=document.createElement("details");
         more.innerHTML="<summary>再看一遍怎么想</summary>"+learningCard(q);
         fb.insertBefore(more,nextBtn);
+      }
+      if(session.coach){
+        showDayCount();
+        if(session.idx+1===session.queue.length){
+          continueDay(nextBtn);
+          if(solo)nextBtn.scrollIntoView({block:"nearest"});
+        }
       }
     }
 
@@ -5910,7 +5921,7 @@ ${wear?petAccessories():""}        </g></svg>`;
     }
 
     function nextQuestion() {
-      if (!session) return;
+      if (!session || (session.coach&&!session.answered)) return;
       session.answered = false;
       session.unknown=session.unsure=session.hinted=false; session.given="";
       session.currentShuffledOpts = null;
@@ -5929,7 +5940,7 @@ ${wear?petAccessories():""}        </g></svg>`;
         return;
       }
       // 若本次做题有做错且未达2次的题，触发「错题回马枪」
-      if(session.coach){closeEngine();return;}
+      if(session.coach){closeEngine();startDaily();return;}
       if (session.missedInSession && session.missedInSession.length > 0) {
         session.phase = "retry_intro";
         renderEngine();
@@ -6880,7 +6891,7 @@ ${wear?petAccessories():""}        </g></svg>`;
       const report = [
         `【2027 广东3+证书 · 冲刺每日战报】`,
         `📅 日期：${todayStr}（当前进度 ${state.selectedDay === 0 ? '12/23破冰日' : 'Day ' + state.selectedDay}）`,
-        `⏱️ 今日专注：${todayMins} / ${coachGoal()} 分钟 ｜ 累计：${mins} 分钟（均 ${avgSec} 秒/题）`,
+        `⏱️ 今日在线：${todayMins} 分钟 ｜ 累计：${mins} 分钟（均 ${avgSec} 秒/题）`,
         lastPaper, journalText(),
         state.pet ? "学习伙伴　"+petName()+" · "+petInfo().form+" · 成长 "+state.growth : "尚未领养精灵",
         `🎯 核心微课通关：${clearedCount} / ${coreLevels.length} 关`,
@@ -7251,6 +7262,44 @@ function roundPlan(stage){
   return {date:today,stage,queue,index:0,solo:0,checks:0};
 }
 function currentRound(){return state.dayRound?.date===getTodayDateKey()?state.dayRound:null}
+// Shared by student and parent. Count only scheduled work, never extra drills.
+function dayPath(s,d){
+  const c=s.coachToday?.date===d?s.coachToday:null;
+  const r=s.dayRound?.date===d?s.dayRound:null;
+  const log=s.journals?.[d]||{};
+  const pending=!c||c.route===2&&!c.planned;
+  const steps=[[0,"热身",pending?20:c.queue.length],[1,"补强",16],[2,"挑战",20],[6,"纸笔",0],[3,"晚练",7]].map(([id,name,size])=>{
+    const n=id===0?c?.index:r?.stage===id?r.index:log.rounds?.[id]?.done;
+    const done=Math.min(size,Math.max(0,Number(n)||0));
+    const text=id===6?(log.paper==="今天跳过"?"已跳过":log.paper?"自报完成":"待确认"):done+"/"+(pending&&!id?"20～24":size);
+    return {id,name,size,done,text,ended:id===6?!!log.paper:done===size};
+  });
+  const total=steps[0].size+43,done=steps.reduce((a,b)=>a+b.done,0);
+  const current=steps.find(x=>!x.ended);
+  return {steps,current,done,total,score:done+" / "+(pending?"63～67":total),pending,
+    percent:Math.round(100*done/(pending?67:total)),left:pending?"按热身表现定题量":"线上还剩 "+(total-done)+" 题"};
+}
+function pathMeter(p){
+  return `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px"><b>全天线上　${p.score} 题</b><span>${p.pending?p.left:p.percent+"%"}</span></div>
+  <div style="height:8px;background:#cfe4dc;border-radius:9px;margin:9px 0 12px"><div style="border-radius:9px;height:100%;background:#168269;width:${p.percent}%"></div></div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:12px;gap:2px">${p.steps.map(x=>`<div style="padding:6px 0;border-radius:9px;${p.current===x?"background:#ffedc7;color:#764509;font-weight:bold":x.ended&&x.text!=="已跳过"?"background:#def3e9;color:#11574a":""}">${x.name}<br>${x.text}</div>`).join("")}</div>`;
+}
+
+function todayPath(){return dayPath(state,getTodayDateKey())}
+function showDayCount(){
+  const p=todayPath();
+  document.getElementById("engStreakPill").textContent="全天 "+p.score;
+  document.getElementById("engProgFill").style.width=p.percent+"%";
+}
+function continueDay(btn){
+  const p=todayPath(),s=dailyStage();
+  const text={1:"热身完成！刚才卡住的地方，接下来我陪你练。",2:"补强完成！建议休息 10 分钟，再独立试一试。",6:"挑战完成！拿出纸笔，写完再回来。",5:"线上任务完成！"+(p.steps[3].text==="已跳过"?"今天跳过了纸笔。":"今天辛苦啦。")};
+  btn.insertAdjacentHTML("beforebegin",`<div style="padding:12px 0;font-size:14px;line-height:1.8">${pathMeter(p)}<p>${escapeText(petName())} · ${text[s]||"接下来一起练。"}</p></div>`);
+  btn.textContent=({1:"继续补强 · 16 题",2:"准备好了，开始挑战 · 20 题",6:"打开纸笔任务",5:"看今日战报"})[s]||"继续学习";
+  btn.textContent+=" →";
+  btn.className="btn btn-full btn-primary";
+  if(s!==5)btn.insertAdjacentHTML("afterend",'<button class="btn btn-full btn-outline" style="margin-top:9px" onclick="closeEngine()">休息一下，稍后继续</button>');
+}
 function dailyStage(){
   const c=currentCoach(),r=currentRound();
   if(!c||c.index<c.queue.length)return 0;
@@ -7267,8 +7316,13 @@ function startDaily(){
   if(s===7)return startEvening();
   if(s===5)return switchTab("report");
   if(s===6){
-    const card=document.getElementById("paperWork");
-    card.open=true;card.scrollIntoView({block:"center"});return;
+    const dialog=document.createElement("dialog");
+    dialog.style.cssText="width:min(92vw,540px);max-height:86dvh;border:0;border-radius:20px;padding:20px;line-height:1.8;color:#194d44;background:#f9fffc;overflow:auto";
+    dialog.id="paperDialog";
+    dialog.innerHTML=paperWork()+'<button class="btn btn-full btn-outline" onclick="this.parentElement.close()">稍后再写</button>';
+    document.body.append(dialog);
+    dialog.onclose=()=>dialog.remove();
+    dialog.showModal();return;
   }
   const r=state.dayRound=currentRound()?.stage===s?currentRound():roundPlan(s);
   saveState();
@@ -7297,10 +7351,15 @@ function paperDone(done){
   if(dailyStage()!==6)return;
   journal().paper=done?"自报已完成":"今天跳过";
   saveState();renderDashboard();window.scrollTo(0,0);
+  const dialog=document.getElementById("paperDialog");
+  if(dialog){
+    dialog.innerHTML='<h3>'+(done?"纸笔已记为自报完成":"纸笔已记为跳过")+'</h3><p>还剩 7 题，晚些时候再来回想，看看自己记住了多少。</p><button class="btn btn-full btn-primary" onclick="this.parentElement.close();startDaily()">开始晚练 · 7 题 →</button><button class="btn btn-full btn-outline" onclick="this.parentElement.close()">休息一下，晚点继续</button>';
+    dialog.scrollTop=0;
+  }
 }
 function paperWork(){
   const n=coachSeed()%6+2,b=n+1;
-  return `<details id="paperWork" style="margin:15px 0"><summary>拿出纸和笔 · 建议 60 分钟</summary>
+  return `<details open id="paperWork" style="margin:15px 0"><summary>拿出纸和笔 · 建议 60 分钟</summary>
   <p>① 数学 20 分钟　等差数列首项 ${n}，公差 ${b}。写出第 6 项和前 6 项和，保留算式。</p>
   <p>② 英语 15 分钟　读下面的通知。用完整英文句子回答，在哪集合、几点集合、${n+9} 岁学生要不要买票？</p>
   <p>Meet outside the library at 9:${n%6}0 am. Students under ${n+10} can enter the museum for free.</p><p>再写三句英文邮件，${["介绍中秋的季节、食品和活动","告诉老师学习困难、请教方法并道谢","告诉朋友放假时间、原因并送祝福"][coachSeed()%3]}。核对有没有漏要点、主语和动词。</p>
@@ -7691,9 +7750,10 @@ function coachSize(c){return c?c.queue.length+(c.route===2&&!c.planned?5:0):20}
 function currentCoach(){return state.coachToday?.date===getTodayDateKey()?state.coachToday:null}
 function startCoach(){
   const c=state.coachToday=currentCoach()||buildCoach();
+  saveState();
   if(c.index>=c.queue.length)return;
   const queue=c.queue.slice(c.index);
-  session=createBaseSession({mode:"random",coach:true,title:"精灵同行",queue,totalFirstTry:queue.length});
+  session=createBaseSession({mode:"random",coach:true,title:"第一轮 · 热身",queue,totalFirstTry:queue.length});
   openEngine();
 }
 function coachAdvance(q,solo,log){
@@ -7727,26 +7787,20 @@ function coachAdvance(q,solo,log){
 }
 function dailyHero(){
   const s=dailyStage(),r=s===0?currentCoach():s===7?state.eveningCoach:currentRound()?.stage===s?currentRound():null;
-  const label=["第一轮","第二轮","第三轮","睡前回想","今日加练","已保存","离屏练习","今日加练"][s];
-  const desc=["20～24 题 · 先找出哪里卡住","先看例子，再换题自己做","先休息 10 分钟，再试 20 题","隔一会儿再来练 7 题","今天已练过三科，再练 8 题","明天换题再试试","拿出纸笔，三科各练一项","跟练 4 题 · 自测 4 题"][s];
-  const button=["开始今日学习","开始补强","开始挑战","开始巩固","开始补强","查看今日战报","查看纸笔任务","开始补强"][s];
-  return `<div class="heroCopy"><div class="eyebrow">精灵同行　/　${label}</div>
-    <h1>${roundTitles[s]}</h1><p>${r?.index?"进度已保存 · "+r.index+"/"+coachSize(r):desc}</p>
-    <button class="mainAction" onclick="startDaily()">${r?.index?"继续第 "+(r.index+1)+" 题":button}　→</button></div>`;
+  const p=todayPath();
+  const label=["第 1 步","第 2 步","第 3 步","第 5 步","今日加练","线上完成","第 4 步","今日加练"][s];
+  const button=["开始今日学习","继续补强 · 16 题","开始挑战 · 20 题","开始晚练 · 7 题","开始补强","查看今日战报","打开纸笔任务","开始补强"][s];
+  const desc=["先做 5 题，慢慢来","先跟我练，再自己试","休息 10 分钟再开始","回想今天学过的内容","一起再练练","今天辛苦啦","准备纸笔，约 60 分钟","一起再练练"][s];
+  return `<div class="heroCopy"><div class="eyebrow">全天线上 ${p.score} 题</div>
+  <h1>${s===5?"线上完成":roundTitles[s]}</h1><p>${label} · ${r?.index?"接着上次练":desc}</p>
+  <button class="mainAction" onclick="startDaily()">${r?.index?"继续第 "+(r.index+1)+" 题":button}　→</button></div>`;
 }
 function coachCard(){
-  const s=dailyStage(),c=currentCoach(),t=journal(),sheet=coachSheet();
-  const short=eveningAvailable(c),steps=short?[0,4]:[0,1,2,6,3];
-  const pos=s===5?steps.length:s===7?1:steps.indexOf(s);
-  const labels=["热身","补强","挑战","晚练","补强","","纸笔"];
-  const note=s===0?"首轮完成后，按今天的错题安排补强。":s===1?"首轮完成 · 星果已到账。跟着做不计独立答对。":s===2?"补强结束 · 换题独立试试，做完得 2 颗星果。":s===3?"完成最后一组，领 1 颗星果。":s===5?"今天的练习已保存，早点休息。":s===6?"挑战结束 · 纸笔由你自己核对，线上单独计时。":"先拆开学，再换一句试试。";
-  return `<section style="margin:12px 0;padding:16px;border-radius:20px;background:var(--card);border:1px solid #7eae9a55;font-size:14px;line-height:1.8">
-    <strong>${escapeText(petName())} · 今日足迹</strong>
-    <div style="display:flex;gap:6px;margin:12px 0">${steps.map((k,i)=>`<div style="flex:1;text-align:center;font-size:13px;border-top:5px solid ${i<pos?'#29997c':i===pos?'#eba342':'#93abac45'};padding-top:5px">${i<pos&&!(k===6&&t.paper==="今天跳过")?'✓ ':''}${labels[k]}</div>`).join("")}</div>
-    <div>${note}</div>
-    ${s===6?paperWork():""}
-    ${c?.index?`<small>首轮 · 独立答对 ${c.solo}/${c.index}</small>`:""}
-    ${roundSummary(t).map(x=>"<div><small>"+escapeText(x)+"</small></div>").join("")}
+  const s=dailyStage(),c=currentCoach(),t=journal(),sheet=coachSheet(),p=todayPath();
+  const note=["热身后还有补强和挑战。随时可以停，下次从没做完的地方继续。","热身完成！先练 8 题，再换 8 题自己试。","补强完成！这次试着独立做。","最后 7 题，看看今天记住了什么。","再练一组。","线上已完成，纸笔"+p.steps[3].text+"。","挑战完成！写完纸笔还有 7 题晚练。","再练一组。"][s];
+  return `<section style="margin:12px 0;padding:14px;border-radius:20px;background:var(--card);border:1px solid #7eae9a55;font-size:14px;line-height:1.8">
+  ${pathMeter(p)}
+  <div style="margin-top:10px">${escapeText(petName())} · ${note}</div>
     <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">英语随身卡　10 个词 · 3 个短语</summary>${sheet[0]}<br><b>${sheet[1]}</b></details>
   </section>`;
 }
@@ -7790,7 +7844,7 @@ function coachCard(){
         ${coachCard()}
         ${petStrip()}
         <div class="todayStats">
-          <button onclick="switchTab('report')">今日学习<b>${minutes}<small> / ${coachGoal()} 分钟</small></b></button>
+          <button onclick="switchTab('report')">今日在线<b>${minutes}<small> 分钟</small></b></button>
           <button onclick="switchTab('report')">独立答对<b>${log.solo}<small> / ${log.all} 次</small></b></button>
           <button onclick="switchTab('mistakes')">到期复习<b>${focusDue().length+getDueMistakesForDay().length}<small> 题 ›</small></b></button>
         </div>
