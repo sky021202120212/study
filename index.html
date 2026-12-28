@@ -4551,6 +4551,7 @@ ${wear?petAccessories():""}        </g></svg>`;
     function defaultState() {
       return {
         selectedDay: 0,
+        attempts: [], // 初次访问也能直接执行补学与判重；不依赖先做过一道题。
         xp: 0,
         coins: 20,
         tickets: 1,
@@ -4585,6 +4586,7 @@ ${wear?petAccessories():""}        </g></svg>`;
       return {
         ...def,
         ...parsed,
+        attempts: Array.isArray(parsed.attempts) ? parsed.attempts : [],
         legacyGift:gift, growth:(parsed.growth||0)+(parsed.legacyGift==null?gift:0),
         subjStats: {
           math: { ...def.subjStats.math, ...((parsed.subjStats && parsed.subjStats.math) || {}) },
@@ -5400,11 +5402,8 @@ ${wear?petAccessories():""}        </g></svg>`;
       closeScratchpad();
       document.getElementById("engineOverlay").classList.remove("open");
       session = null;
-      renderTopBar();
-      renderHome();
-      renderMistakes();
-      renderReport();
-      if (document.getElementById("view-pet").classList.contains("active")) renderPetTab();
+      window.dispatchEvent(new Event("family-session-ended"));
+      refreshVisibleStudyPage();
     }
 
     function speakSessionAudio(kind) {
@@ -8083,7 +8082,10 @@ function coachCard(){
     }
     function journal(){
       state.journals ||= {};
-      return state.journals[getTodayDateKey()] ||= {all:0,solo:0,unsure:0,hinted:0,unknown:0,wrong:0,reviews:0,mastered:[]};
+      const j=state.journals[getTodayDateKey()] ||= {};
+      for(const key of ["all","solo","unsure","hinted","unknown","wrong","reviews"])j[key]??=0;
+      if(!Array.isArray(j.mastered))j.mastered=[];
+      return j;
     }
     function logAttempt(q,right,solo,skip=session.unknown,given=session.given){
       const log=journal();
@@ -8104,7 +8106,8 @@ function coachCard(){
       const result=skip?"不会或空白":session.hinted?"用提示":session.unsure?"不确定":solo?"独立答对":"独立答错";
       const correct=q.type==="fill"?q.answer:q.opts?.[q.ans]??q.shuffledOpts?.find(o=>o.isCorrect)?.text;
       state.attempts ||= [];
-      state.attempts.push({at:Date.now(),seconds:Math.max(0,Math.floor((Date.now()-session.startedAt)/1000)),repair:q.repair,later:q.later,pid:q.pid,guided:!!q.lesson,skill:q.skill??q.k,subj:q.subj,topic:q.tag||subjectLabel[q.subj]||q.id,question:String(q.q).slice(0,200),given:skip?"":String(given??"").slice(0,100),correct:String(correct??"").slice(0,120),result,solo,right});
+      const eventId=globalThis.crypto?.randomUUID?.() ?? (Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2));
+      state.attempts.push({eventId,at:Date.now(),seconds:Math.max(0,Math.floor((Date.now()-session.startedAt)/1000)),repair:q.repair,later:q.later,pid:q.pid,guided:!!q.lesson,skill:q.skill??q.k,subj:q.subj,topic:q.tag||subjectLabel[q.subj]||q.id,question:String(q.q).slice(0,200),given:skip?"":String(given??"").slice(0,100),correct:String(correct??"").slice(0,120),result,solo,right});
       session.evidence=evidenceRows(state).at(-1);
       session.evidence.a.repeat=session.evidence.repeat;
 
@@ -8658,14 +8661,24 @@ enp_g1_4|spent two hours 花了两小时 / watch 观察 / how robots worked 机�
         }).join("")}</div></details></div>`;
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
-      updateCountdown();
-      renderHome();
-      renderMistakes();
-      renderPetTab();
-      renderReport();
+    function refreshVisibleStudyPage(){
+      const id=document.querySelector(".tab-view.active")?.id;
+      if(!id||id==="view-home"){renderHome();return;}
+      renderTopBar();
+      if(id==="view-mistakes")renderMistakes();
+      if(id==="view-pet")renderPetTab();
+      if(id==="view-report")renderReport();
+    }
+    // 只刷新当前阅读的页签。答题区由当前 session 驱动，异步恢复不得盖掉题目或输入。
+    window.addEventListener("family-restored",()=>{
+      if(session)return;
+      state=loadState();
+      refreshVisibleStudyPage();
     });
+    // 页面元素已就绪，不等待下一段家庭同步脚本下载才能开始学习。
+    updateCountdown();
+    refreshVisibleStudyPage();
   </script>
-  <script src="family-client.js?v=8"></script>
+  <script src="family-client.js?v=9"></script>
 </body>
 </html>
