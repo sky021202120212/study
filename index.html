@@ -1569,6 +1569,7 @@
     </button>
   </nav>
 
+  <script defer src="adaptive-question-bank.js?v=1"></script>
   <script>
     // =========================================================================
     // 0. 游戏化即时反馈引擎：零依赖 Web Audio 合成音效 + 彩带粒子爆发
@@ -5605,7 +5606,7 @@ ${wear?petAccessories():""}        </g></svg>`;
 
           <div class="q-card">
             <div style="font-size:12px; font-weight:700; color:var(--primary); margin-bottom:6px;">第 ${session.idx + 1} 题 · ${q.tag}${q.type === 'fill' ? '（填空）' : ''}</div>
-            ${session.coach?'<small style="color:var(--muted)">'+(q.stage||'精灵同行')+' · 第 '+(activeCoach().index+1)+' / '+coachSize(activeCoach())+' 题</small>'+(q.lesson?'<p style="padding:12px;background:#71bc9826;border-radius:12px">一起学 · '+escapeText(q.lesson)+'</p>':''):''}
+            ${session.coach?'<small style="color:var(--muted)">'+(q.stage||'精灵同行')+(q.adaptiveLevel!=null?' · '+['基础变式','迁移练习','综合挑战'][q.adaptiveLevel]:'')+' · 第 '+(activeCoach().index+1)+' / '+coachSize(activeCoach())+' 题</small>'+(q.lesson?'<p style="padding:12px;background:#71bc9826;border-radius:12px">一起学 · '+escapeText(q.lesson)+'</p>':''):''}
           <div class="q-text">${q.q}</div>
             ${q.subj === "en" && englishOnly(q.q) ? `<button class="btn btn-outline btn-sm" style="margin-top:10px; color:var(--primary); border-color:#93C5FD;" onclick="speakSessionAudio('q')">🔊 朗读英文</button>` : ''}
           </div>
@@ -5716,7 +5717,7 @@ ${wear?petAccessories():""}        </g></svg>`;
 
         <div class="q-card">
           ${q.passage ? `<div class="passage-box">${escapeText(q.passage)}</div>` : ''}
-          ${session.coach?'<small style="color:var(--muted)">'+(q.stage||'精灵同行')+' · 第 '+(activeCoach().index+1)+' / '+coachSize(activeCoach())+' 题</small>'+(q.lesson?'<p style="padding:12px;background:#71bc9826;border-radius:12px">一起学 · '+escapeText(q.lesson)+'</p>':''):''}
+          ${session.coach?'<small style="color:var(--muted)">'+(q.stage||'精灵同行')+(q.adaptiveLevel!=null?' · '+['基础变式','迁移练习','综合挑战'][q.adaptiveLevel]:'')+' · 第 '+(activeCoach().index+1)+' / '+coachSize(activeCoach())+' 题</small>'+(q.lesson?'<p style="padding:12px;background:#71bc9826;border-radius:12px">一起学 · '+escapeText(q.lesson)+'</p>':''):''}
           <div class="q-text">${q.q}</div>
             ${session.early?'<small>提前巩固不改变进度。请在 '+state.mistakes[q.id].reviewDate+' 再独立作答。</small>':""}
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
@@ -6981,6 +6982,7 @@ function evidenceTopic(t){
 const pointList={"cn1":["cn","字音、多音字、形近字","放回词语读，给同一个字各组两个读音不同的词，如“处理、住处”。","先练","语言基础"],"cn2":["cn","字形、同音字、形近字、成语错字","遮住选项默写，按意思辨“再接再厉”的“厉”。","先练","语言基础"],"cn3":["cn","标点、引号、省略号、顿号、冒号","找出并列层级和提示范围，检查省略号与“等”是否重复。","先练","语言基础"],"cn4":["cn","近义词辨析、搭配、关联词","先看宾语，再看前后是转折、条件、递进还是因果。","先练","语言基础"],"cn5":["cn","成语对象、褒贬、语境","把成语换成大白话，检查说的是谁、语气合不合。","先练","语言基础"],"cn6":["cn","病句、搭配、赘余、主客颠倒","先缩成“谁做什么”，再检查逻辑方向和重复词。","先练","语言基础"],"cn7":["cn","成分残缺、语序、结构混乱、歧义、否定","单查介词开头的句子有没有主语，数清否定次数。","巩固","语言基础"],"cn8":["cn","比喻、拟人、设问、双关","圈证据，写出把什么比作什么，或一个词包含哪两层意思。","巩固","语言基础"],"cn9":["cn","排比、对偶、反问、夸张、借代、反复","先比较句式，再说强调了什么。设问自问自答，反问已有立场。","巩固","语言基础"],"cn10":["cn","语句排序、衔接、指代、过渡","找能独立开头的句子，再用代词、时间和重复词配对。","先练","语言基础"],"cn11":["cn","概念、范围、筛选信息、比较异同","每项回原文画证据，盯住“部分、全部、可能、一定”。","先练","信息阅读"],"cn12":["cn","论点、论据、论证方法、标题","按“作者想证明什么、用什么证明、怎样证明”拆段。","巩固","信息阅读"],"cn13":["cn","观点迁移、推断、材料匹配","先用一句话概括观点，再判断新事例是否满足全部条件。","巩固","信息阅读"],"cn14":["cn","说明顺序、下定义、分类、列数字、作比较、图表","说清对象和特征，图表先核单位与比较基准。","巩固","信息阅读"],"cn15":["cn","实词、一词多义、古今异义","先看谁对谁做什么，再选词义。“走”在古文中常指跑。","先练","文言文"],"cn16":["cn","虚词、通假、词类活用","为之、其、而、以、于、乃分别积累短句，结合位置判作用。","巩固","文言文"],"cn17":["cn","断句、对话、并列、句末语气","标人名和动作，找“曰、也、矣”，读通再断，别见字就切。","先练","文言文"],"cn18":["cn","人物、事件、做法对比","两人各写“遇到什么、怎么做、结果如何”，防止张冠李戴。","巩固","文言文"],"cn19":["cn","翻译、关键词、补出省略成分","先逐词对应，再调成现代语序，复查人名、否定词和数量。","先练","文言文"],"cn20":["cn","判断句、被动句、倒装句、省略句","圈“为…所…”等标志，找出动作发出者和承受者。","巩固","文言文"],"cn21":["cn","多材料互证、观点与事实对应","逐篇标人物和立场，再给每个观点找一件能证明它的事。","巩固","文言文"],"cn22":["cn","景物、画面、色彩、视听、动静","先把诗句描成一幅画，写清看见什么、听到什么、氛围怎样。","先练","古诗文"],"cn23":["cn","对比、借景抒情、情感判断","抓前后景物变化，用一个关键字支撑情绪判断。","巩固","古诗文"],"cn24":["cn","意象、炼字、用典、虚实、托物言志","替换一个动词再读，比较画面和情绪。结合题目与注释。","巩固","古诗文"],"cn25":["cn","名篇名句默写、易错字","从《陈情表》《赤壁赋》《锦瑟》《书愤》抽句遮写，次日重测。这里只列当年例子。","先练","古诗文"],"cn26":["cn","细节描写、人物形象、情感变化","找一个动作或一句话，说明它体现人物什么心情或性格。","先练","文学阅读"],"cn27":["cn","对照、描写手法、表达效果","写清哪两处形成反差，突出了谁的什么特点。","巩固","文学阅读"],"cn28":["cn","物象、象征、深层含义、主旨","列出物件每次出现的场景，由实物推到人物经历和主题。","巩固","文学阅读"],"cn29":["cn","叙述角度、顺叙倒叙插叙、线索、伏笔照应、环境","问删掉这段后情节、人物、气氛分别损失什么。","巩固","文学阅读"],"cn30":["cn","通知、对象、格式、时间地点","拟一则班级通知，核对标题、称呼、事项、署名、日期。","先练","语言运用"],"cn31":["cn","活动信息、报名方式、截止时间、得体表达","替班长发活动消息，让同学看完知道去哪、做什么、怎么报名。","先练","语言运用"],"cn32":["cn","请假条、书信、倡议、启事、邀请、概括与改写","按指定身份和读者写，注意敬辞、谦辞、字数及落款。","巩固","语言运用"],"cn33":["cn","材料作文、审题、立意、标题","圈出行为、困难和结果，用一句完整的话提出自己的主张。","先练","作文"],"cn34":["cn","论点、事例、分析、扣题","用一次技能训练写“哪里出错、怎样改、结果如何”，补一句为什么能支持观点。","先练","作文"],"cn35":["cn","记叙、议论、段落衔接、修改","按当卷要求选文体。先列提纲再计时成文，检查题目、字数、错字和材料呼应。","巩固","作文"],"math1":["math","集合表示、元素与集合、子集、空集","区分 1∈{1,2} 和 {1}⊆{1,2}，练列举法与描述法。","先练","集合与逻辑"],"math2":["math","交集、并集、补集","画两条数轴，交取重叠，并取全部，补集先确定全集。","先练","集合与逻辑"],"math3":["math","充分条件、必要条件、充要条件","从 A 能推出 B，A 就是 B 的充分条件。再反推一次。","巩固","集合与逻辑"],"math4":["math","区间、端点、一次不等式","小于用空心点，小于等于用实心点。两边同乘负数要反向。","先练","不等式"],"math5":["math","绝对值不等式、距离","把 ∣x−2∣＜3 读成离 2 不到 3 格，得 −1＜x＜5。","先练","不等式"],"math6":["math","一元二次方程、因式分解、判别式","先解零点。x²−5x+6=(x−2)(x−3)，两根为 2、3。","先练","不等式"],"math7":["math","二次函数图像、一元二次不等式","开口向上且有两个不同零点时，中间低于横轴。练等号、开口向下和重根。","先练","不等式"],"math8":["math","指数不等式、图像交点","2ˣ＞4 时改写成 2ˣ＞2²，底数大于 1，得 x＞2。底数介于 0 和 1 时方向相反。","巩固","不等式"],"math9":["math","实际问题建模、二次函数最值","设未知量、列限制、写目标式，比较区间内顶点和可取端点。","巩固","不等式"],"math10":["math","分式不等式、基本不等式","分式分区间判号，分母零点剔除。用均值不等式前检查非负和等号条件。","巩固","不等式"],"math11":["math","定义域、函数值、分段函数","根号内非负，分母不为零，对数真数为正。分段函数先定区间。","先练","函数"],"math12":["math","一次与二次函数、配方、顶点、对称轴","把 x²−4x+5 写成 (x−2)²+1，读出最低点 (2,1)。","先练","函数"],"math13":["math","奇偶性、对称、单调区间","先查定义域关于零对称，再比 f(−x) 与 f(x)、−f(x)。图像从左往右看升降。","巩固","函数"],"math14":["math","值域、最值、构造函数","用换元或配方简化，保留新变量范围，验最值能否取到。","拓展","函数"],"math15":["math","零次幂、负指数、根式、分数指数","同底幂相除，3²÷3²=3⁰=1。底数不能为零。2⁻²=1/4。","先练","指数对数"],"math16":["math","幂的乘除、乘方、指对互化","同底相乘指数相加。2³=8 与 log₂8=3 说的是同一件事。","先练","指数对数"],"math17":["math","对数运算、积商幂、换底","正数相乘取对数可拆成相加。先算 log₂8+log₂4，再用 log₂32 核对。","先练","指数对数"],"math18":["math","指数函数、对数函数图像、比较大小","底数大于 1 时递增，介于 0 和 1 时递减。标出 (0,1) 或 (1,0)。","巩固","指数对数"],"math19":["math","角度弧度、象限、特殊角、单位圆","180°=π 弧度。单位圆上横坐标为余弦，纵坐标为正弦。先记 30°、45°、60°。","先练","三角"],"math20":["math","诱导公式、同角关系、平方求值","sin²x+cos²x=1，开方前看象限决定符号。","先练","三角"],"math21":["math","两角和差、二倍角、构造角","把 75° 拆成 45°+30°，展开时核对正负号。练 sin2x=2sin x cos x。","巩固","三角"],"math22":["math","正弦、余弦、正切图像与周期","画一个周期，标零点和最高最低点。正切另标无定义的位置。","巩固","三角"],"math23":["math","解三角形、正弦定理、余弦定理、面积","先标边角对应。两边夹角用余弦定理求第三边，面积用两边乘夹角正弦再除以 2。","巩固","三角"],"math24":["math","等差数列、公差、通项、前 n 项和","从 3 到 11 每次加 2，共 5 项。首尾平均 7，乘 5 得 35。","先练","数列"],"math25":["math","等比数列、公比、通项、求和","首项乘公比的 n−1 次方得第 n 项，求和先单独处理公比 1。","先练","数列"],"math26":["math","递推关系、由前 n 项和求通项","先列三项看规律。n≥2 时用相邻两个前 n 项和相减，首项单算。","巩固","数列"],"math27":["math","裂项相消","将 1/[n(n+1)] 拆成 1/n−1/(n+1)，展开前三项看谁抵消。","拓展","数列"],"math28":["math","错位相减","等差乘等比时，把和式乘公比，按幂对齐相减，单查首尾。","拓展","数列"],"math29":["math","坐标、加减、数乘、模","终点减起点得向量。(3,4) 的长度用勾股定理得 5。","先练","平面向量"],"math30":["math","数量积、夹角、垂直、平行","非零向量垂直看点积为零，平行看交叉乘积相等，避免除以零。","巩固","平面向量"],"math31":["math","中点、两点距离、斜率、直线方程","斜率看纵差除以横差，横差为零就写竖直线 x=常数。","先练","解析几何"],"math32":["math","平行垂直、点到直线距离","一般式 Ax+By+C=0，代入点坐标，取绝对值后除以 √(A²+B²)。","巩固","解析几何"],"math33":["math","圆的标准式、一般式、圆心半径","横纵坐标分别配方。注意右边是半径的平方。","先练","解析几何"],"math34":["math","直线与圆、交点、切线、弦长","圆心到直线距离与半径比较，过弦中点画垂线，用勾股定理求半弦长。","巩固","解析几何"],"math35":["math","椭圆、焦点、长短轴、离心率","标准式看大分母对应长轴，c²=a²−b²，离心率 c/a。","巩固","解析几何"],"math36":["math","双曲线、渐近线","标准式 x²/a²−y²/b²=1 右边换成 0，解得 y=±(b/a)x。","巩固","解析几何"],"math37":["math","抛物线、焦点、准线、开口","y²=4ax 中 a＞0 时焦点 (a,0)，准线 x=−a，开口向右。","巩固","解析几何"],"math38":["math","曲线联立、几何最值","先画图，再将条件化成一个变量，最后检查对应的点是否存在。","拓展","解析几何"],"math39":["math","分类加法、分步乘法、排列、组合","选两人值日看组合，分别当正副班长看排列。","先练","概率统计"],"math40":["math","等可能事件、概率性质、对立、互斥","先列出等可能结果。“至少一次”可用 1 减一次也没有的概率。","先练","概率统计"],"math41":["math","独立事件、频率、树状图","每条路径按条件乘，互斥路径相加。无放回时第二次总数会变。","巩固","概率统计"],"math42":["math","均值、众数、中位数、加权平均","先排序，再区分出现最多的数与排在中间的数。","先练","概率统计"],"math43":["math","分层抽样、样本、总体","按比例抽取时，某层人数占总体三成，就分到样本的三成。","巩固","概率统计"],"math44":["math","方差、标准差、频率分布图","各值减均值，平方后求平均得到这组数据的方差，再开平方。","巩固","概率统计"],"math45":["math","正态分布、对称性","画钟形曲线，中心两边各占一半。已知中心区间概率时，两侧余量平分。","巩固","概率统计"],"math46":["math","实部虚部、共轭、模、四则运算","i²=−1，3−2i 的虚部为 −2。分母有虚数单位时同乘分母的共轭复数。","先练","复数"],"en1":["en","主语、谓语、宾语、时间地点","I read books at night. 我 / 读 / 书 / 在晚上。先找动作，再找谁做、做什么。","先练","拆句"],"en2":["en","主系表、be 动词、形容词","She is tired. 她 / 是…状态 / 累的。中文说“她累了”。对比 She works. 她工作。","先练","拆句"],"en3":["en","疑问词、助动词、否定、题干指令","Who 找人，when 找时间，why 找原因，how 找方式。圈 NOT、except、according to。","先练","拆句"],"en4":["en","be good at doing、be interested in doing","He is good at cooking. 他 / 擅长 / 做饭。换成“她对做饭感兴趣”说 She is interested in cooking.","先练","拆句"],"en5":["en","Thank you for doing、enjoy doing","Thank you for helping me. 谢谢你 / 帮我。I enjoy reading. 我喜欢 / 阅读。enjoy 后接动作也用 ing。","先练","拆句"],"en6":["en","动词不定式、动名词、动词原形","对读 want to swim、enjoy swimming、can swim。遮掉动词形式，换成 dance 重做。","先练","拆句"],"en7":["en","请求、确认、答复、赞同、鼓励","先判对方在求助还是征求意见。Can you help me? 可答 Sure. 当然可以。","先练","情景交际"],"en8":["en","问候、祝贺、建议","听到获奖先祝贺，听到困难再给建议。Why not try again? 为什么不再试一次？","先练","情景交际"],"en9":["en","道歉、感谢、邀请、问路、购物、电话、就医","每个场景练一问一答。区分回应道歉和回应感谢的表达。","巩固","情景交际"],"en10":["en","名词、动词、形容词、副词、语境词义","先判断空格要填人或物、动作、性质还是方式，再回句子选词。","先练","词汇"],"en11":["en","动词短语、形容词搭配、习惯用语","set off 出发，provide 提供，be responsible for 对…负责，safe and sound 平安。各换一个场景造句。","先练","词汇"],"en12":["en","构词法、前后缀、拼写、常用主题词","happy → unhappy，care → careful。按校园、职业、环保、购物、健康、科技、节日记词组。","巩固","词汇"],"en13":["en","上下文、前后复现、动作链","先读首尾找事件。看见地上有垃圾，推想哪个动作能接上，如 pick up 捡起。","先练","完形填空"],"en14":["en","感情色彩、转折因果、比较级、搭配","先猜中文，再比选项。but 后常转向，than 提醒比较，最后通读。","巩固","完形填空"],"en15":["en","细节题、定位、同义替换","圈题干人名和关键词，回原文找一句能支持答案的话，再查否定和范围。","先练","阅读理解"],"en16":["en","推理判断、人物态度","先写出原文事实，再选只需一步推断的选项，删掉凭常识猜的结论。","巩固","阅读理解"],"en17":["en","主旨、段意、标题","把每段压成几个中文字，找能覆盖全文的共同话题。","巩固","阅读理解"],"en18":["en","文章出处、写作目的、说明文","看作者给谁看、用什么证据。研究结果和实验过程可提示科普文章。","巩固","阅读理解"],"en19":["en","词义猜测、代词指代、长句","先遮掉修饰部分读主干。用上文名词替换 it、they，再检查单复数和逻辑。","巩固","阅读理解"],"en20":["en","句间衔接、代词、举例、对比、主题句","空前空后各读一句。for example 前找概括，however 前找反差，代词往前找对象。","先练","七选五"],"en21":["en","段落结构、排除干扰句","先填线索最明显的空，再把整段连读。只重复单词却接不上意思的句子要排除。","巩固","七选五"],"en22":["en","形容词变副词、词性转换","final 最后的 → finally 最后。修饰动作常用副词，系动词后注意形容词。","先练","语法填空"],"en23":["en","宾语从句、what、连接词","I know what he needs. 我知道 / 他需要什么。needs 后缺宾语，what 表示需要的东西。","巩固","语法填空"],"en24":["en","冠词 a、an、the、零冠词","首次提到一个可数事物常用 a 或 an，听开头的音，如 an hour、a university。","先练","语法填空"],"en25":["en","一般过去时、规则与不规则变化","yesterday 提醒过去。decide → decided，go → went。用了 did 后主要动词还原。","先练","时态"],"en26":["en","并列连词、and、or、but","并列相加用 and，选择用 or，意思转折用 but。找前后同类结构。","先练","语法填空"],"en27":["en","时间介词、for 与 since","for two days 持续两天，since Monday 从周一开始。先分时长与起点。","先练","语法填空"],"en28":["en","人称代词、物主代词、反身代词","she 她，her book 她的书，hers 她的东西，herself 她自己。先看后面有没有名词。","先练","语法填空"],"en29":["en","可数与不可数、名词复数、所有格","one order 一份订单，two orders 两份订单。再练 child → children 和 a piece of advice。","先练","语法填空"],"en30":["en","介词后接动名词","by making models 通过制作模型。by 是介词，后面接动作时 make 去 e 加 ing。","先练","语法填空"],"en31":["en","形容词 + enough to do","old enough to work 年龄足够大，可以工作。enough 放在形容词后。","先练","语法填空"],"en32":["en","宾语从句陈述语序","Where is he? 他在哪？变成 I know where he is. 我知道他在哪。主语回到动词前。","巩固","完成句子"],"en33":["en","过去进行时","I was reading at eight last night. 昨晚八点我正在看书。过去某一刻正在做，用 was/were + ing。","巩固","时态"],"en34":["en","had better do、情态动词","You had better rest. 你最好休息。否定用 had better not rest，后接动词原形。","先练","完成句子"],"en35":["en","be proud of、介词搭配","We are proud of you. 我们 / 为…骄傲 / 你。换主语 I 时 are 换成 am。","先练","完成句子"],"en36":["en","too…to、不定式","too tired to walk 太累了，走不动。对照 strong enough to walk。","巩固","完成句子"],"en37":["en","定语从句、关系词、need doing","The bike that I bought needs repairing. 我买的自行车需要修。也可用 needs to be repaired。","巩固","完成句子"],"en38":["en","现在完成时、否定、过去分词","I haven't finished yet. 我还没做完。have/has 后用过去分词。","巩固","时态"],"en39":["en","一般现在、主谓一致、现在进行、一般将来","对照 He works、He is working、He will work，分别说习惯、正在做、将要做。","先练","时态"],"en40":["en","被动语态、过去分词、情态动词被动","The room is cleaned daily. 房间每天被打扫。先判断主语是否承受动作。","巩固","语法补充"],"en41":["en","比较级、最高级、原级、数词、数量表达","taller than 比…高，as tall as 和…一样高。练日期、价格、序数、分数。","巩固","语法补充"],"en42":["en","时间、条件、原因、让步状语从句","If it rains, I will stay home. 如果下雨，我就待在家。此处条件从句用一般现在时。","巩固","语法补充"],"en43":["en","祈使句、感叹句、there be、反意疑问句","There is a desk. 有一张桌子。换成两张桌子用 are。各写一句通知或提醒。","巩固","语法补充"],"en44":["en","邮件、传统节日、喜欢的原因","约 40 词练节日名、活动、喜欢的理由。核对称呼和落款，字数按试卷要求。","先练","应用写作"],"en45":["en","求助邮件、说明学习困难、请求建议","写清哪一项学不会，举例，再问 Could you give me some advice? 能给我一些建议吗？","先练","应用写作"],"en46":["en","告知放假、时间与原因、感谢与祝福","分别写一封通知和一封感谢信。逐项勾掉题干要求，用短句把信息说全。","巩固","应用写作"]};
 const pointLegacy={"下列各组中，括号前一个字的读音都正确的是（ ）":"cn1","下列词语中，加点字读音完全正确的一项是（ ）":"cn1","下列词语中，加点字读音完全相同的一项是（ ）":"cn1","【语文·送分热身】下列词语书写完全正确的一项是（ ）":"cn2","下列各组词语中，没有错别字的一项是（ ）":"cn2","写出正确汉字：迫不______待（急迫得来不及等待）":"cn2","写出正确汉字：谈笑风______（谈话有说有笑，兴致很高）":"cn2","写出正确汉字：再接再______（比喻继续努力，再加一把劲）":"cn2","写出正确汉字：金榜______名（科举得中或考试考上理想院校）":"cn2","写出正确汉字：不可思______（原有神秘奥妙的意思，现指无法想象）":"cn2","写出正确汉字：一______莫展（一点计策也施展不出）":"cn2","写出正确汉字：名______其实（名声和实际相符合）":"cn2","写出正确汉字：______流不息（像河水一样连绵不断）":"cn2","写出正确汉字：甘______下风（真心佩服，自认不如）":"cn2","写出正确汉字：戒骄戒______（警惕骄傲与急躁）":"cn2","下列句子中，标点符号使用完全正确的一项是（ ）":"cn3","下列句子中，标点符号使用正确的一项是（ ）":"cn3","老师直接提出一个完整问题，哪一句标点正确？":"cn3","下列句子中，表示约数的标点使用正确的一项是？":"cn3","哪一句的并列词语标点使用正确？":"cn3","哪一句的选择问句标点正确？":"cn3","哪一句是标点正确的陈述句？":"cn3","下列句子中，引号内成语使用恰当的一项是（ ）":"cn5","下列句子中，成语使用不正确的一项是（ ）":"cn5","下列句子中，成语使用恰当的一项是（ ）":"cn5","下列句子中，引号内成语使用不正确的一项是（ ）":"cn5","下列成语中，带贬义的是（ ）":"cn5","下列各句中，没有语病的一项是（ ）":"cn6","选出有语病的一句。（围绕“劳动”）":"cn6","选出有语病的一句。":"cn6","下列句子中，存在“两面对一面”语病的一项是（ ）":"cn7","下列句子中，存在“语序不当”语病的一项是（ ）":"cn7","下列句子中，没有使用比喻修辞手法的一项是（ ）":"cn8","句子“油蛉在这里低唱，蟋蟀们在这里弹琴”运用的修辞手法是（ ）":"cn8","“油蛉在这里低唱，蟋蟀们在这里弹琴”运用的修辞手法是______。（填N个字）":"cn8","句子“飞流直下三千尺，疑是银河落九天”同时运用的修辞手法是（ ）":"cn9","句子“青春是清晨的第一缕阳光，青春是奔流不息的大海，青春是永不言败的誓言”运用的修辞手法是（ ）":"cn9","在现代文阅读中，文章中间某一段起到“承上启下”的作用，这种段落在结构上通常叫（ ）":"cn10","填入下面横线处最恰当的一句话是（ ）\n读书就像吃饭一样，不能只挑自己喜欢的口味。______，才能让我们的精神世界营养均衡。":"cn10","把下列句子组成语意连贯的一段话，排序最恰当的一项是（ ）\n① 唯有把每一件小事做到极致  ② 所谓工匠精神  ③ 才能在平凡岗位上成就不凡  ④ 绝不是一句空洞的口号":"cn10","填入下面横线处最恰当的一句话是（ ）\n做错题并不可怕，可怕的是错完就扔在一边。______，错题才能真正变成考场上的提分台阶。":"cn10","把下列句子组成语意连贯的一段话，排序最恰当的一项是（ ）\n① 而是脚踏实地走好今天的每一步  ② 成功从来不是一蹴而就的奇迹  ③ 当你把每天的 N 小时做到极致  ④ 梦想的大门自然会为你敞开":"cn10","现代文阅读中，位于文章中间、连接上文与下文的段落作用必写N个字：承上______。":"cn10","图书馆每周一闭馆，其他日子上午九点开馆，下午五点闭馆。学生凭学生证免费入馆。\n下列哪一项不符合通知内容？":"cn11","体育馆每周二闭馆，其他日子上午九点开馆，下午五点闭馆。学生凭学生证免费入馆。\n下列哪一项不符合通知内容？":"cn11","实验室每周三闭馆，其他日子上午九点开馆，下午五点闭馆。学生凭学生证免费入馆。\n下列哪一项不符合通知内容？":"cn11","美术馆每周四闭馆，其他日子上午九点开馆，下午五点闭馆。学生凭学生证免费入馆。\n下列哪一项不符合通知内容？":"cn11","科技馆每周五闭馆，其他日子上午九点开馆，下午五点闭馆。学生凭学生证免费入馆。\n下列哪一项不符合通知内容？":"cn11","【现代文阅读】短文：“真正拉开差距的，往往不是天赋，而是你在无人督促时依然愿意多做一道题的自律。每天进步 N%，N 天后的复利足以改变命运。”\n这段话最核心的观点是（ ）":"cn12","在说明文阅读中，句子“港珠澳大桥全长 N 公里，是世界上最长的跨海大桥”主要运用了什么说明方法？":"cn14","在说明文阅读中，句子“我国的石拱桥有悠久的历史，其中最著名的例如赵州桥和卢沟桥”运用了什么说明方法？（ ）":"cn14","《劝学》中“学不可以已”的“已”字，最准确的解释是（ ）":"cn15","《劝学》中“君子生非异也，善假于物也”的“假”字意思是（ ）":"cn15","文言文句子“两股战战，几欲先走”中，“走”字的意思是（ ）":"cn15","《师说》中“古之学者必有师”里的“学者”一词，意思是（ ）":"cn15","《陋室铭》“斯是陋室，惟吾德馨”中，“斯”和“惟”的意思分别是（ ）":"cn15","《劝学》“假舟楫者，非能水也，而绝江河”中，“绝”字的意思是（ ）":"cn15","《岳阳楼记》“去国怀乡，忧谗畏讥”中，“去”和“国”的意思分别是（ ）":"cn15","《劝学》中“学不可以已”的“已”字，意思是______。（填N个字）":"cn15","《劝学》中“善假于物也”的“假”字，意思是______。（填N个字）":"cn15","《劝学》“学不可以已”中“已”的意思是？":"cn15","《劝学》“善假于物也”中“假”的意思是？":"cn15","《劝学》“非能水也，而绝江河”中“绝”的意思是？":"cn15","《师说》“古之学者必有师”中“学者”的意思是？":"cn15","《岳阳楼记》“去国怀乡”中“去”的意思是？":"cn15","《劝学》“青，取之于蓝，而青于蓝”中，连词“而”字表示的关系是（ ）":"cn16","《陋室铭》“无丝竹之乱耳，无案牍之劳形”中，“丝竹”指的是（ ）":"cn16","下列诗句书写完全正确的一项是（ ）":"cn25","名句默写：天生我______必有用，千金散尽还复来。（填N个字）":"cn25","名句默写：采菊东______下，悠然见南山。（填N个字）":"cn25","名句默写：但愿人长久，千里共______娟。（填N个字）":"cn25","名句默写：长风破浪会有时，直挂云帆济______海。（填N个字）":"cn25","名句默写：会当______绝顶，一览众山小。（填N个字）":"cn25","名句默写：故不积______步，无以至千里。（《劝学》，填N个字）":"cn25","名句默写：______而不舍，金石可镂。（《劝学》，填N个字）":"cn25","名句默写：师者，所以传道______业解惑也。（《师说》，填N个字）":"cn25","名句默写：先天下之忧而忧，后天下之______而乐。（《岳阳楼记》，填N个字）":"cn25","名句默写：人生自古谁无死？留取丹心照______青。（《过零丁洋》，填N个字）":"cn25","名句默写：无边落木______下，不尽长江滚滚来。（《登高》，填N个叠字）":"cn25","名句默写：出淤泥而不染，______清涟而不妖。（《爱莲说》，填N个字）":"cn25","名句默写：沉舟侧畔千帆过，病树前头万木______。（刘禹锡，填N个字）":"cn25","名句默写：山重水复疑无路，柳暗花明又一______。（陆游，填N个字）":"cn25","名句默写：落红不是无情物，化作春泥更______花。（龚自珍，填N个字）":"cn25","在记叙文阅读中，文章开头描写“窗外寒风凛冽，枯黄的树叶在空中打着旋”，这种环境描写最常见的作用是（ ）":"cn29","写一张“请假条”或“借条”时，最规范的落款位置和顺序应该是（ ）":"cn32","写一张“借条”时，为防止金额被涂改，最规范的做法是（ ）":"cn32","学校学生会要发布一则“寻物启事”，下列标题与正文写法规范的一项是（ ）":"cn32","如果作文材料讲的是“大国工匠精益求精打磨零件”，以下立意最贴切的是（ ）":"cn33","以下哪种议论文提纲能用三个分论点支撑同一个中心论点？":"cn34","如果要做到议论文开篇点题，以下哪种写法合适？":"cn34","如果作文题目考查“突破极限、坚持奋斗”，以下素材最贴切的是（ ）":"cn34","在议论文中举完名人事例后，最关键的提分步骤是（ ）":"cn34","交卷前检查作文，以下哪项做法有助于读者看清文章的内容和结构？":"cn35","本课介绍的一种议论文结构叫：五段______式。（填N个字）":"cn35","【数学·送分热身】已知集合 A = {N, N, N}，集合 B = {N, N, N}，则交集 A ∩ B = （ ）":"math2","已知集合 A = {N, N, N, N}，集合 B = {N, N, N}，则 A ∩ B = （ ）":"math2","A = {N, N, N}，B = {N, N, N}。写出 A ∩ B 中唯一的数。":"math2","实数 x 满足的条件“x = N”是“xN = N”的什么条件？":"math3","实数 x 满足的条件“x > N”是“x > N”的什么条件？":"math3","实数 x 满足的条件“|x| < N”是“−N < x < N”的什么条件？":"math3","实数 x 满足的条件“x > N”是“x < N”的什么条件？":"math3","实数 x 满足的条件“xN = N”是“x = N”的什么条件？":"math3","数轴上，−N 到 N 的距离是多少？":"math5","哪一个数满足 |x| > N ？":"math5","解不等式 |x| > N":"math5","解不等式 |x − N| > N":"math5","解不等式 |x| < N":"math5","解不等式 |x − N| < N":"math5","不等式 xN - Nx + N < N 的解集是（ ）":"math7","不等式 (x + N)(x - N) > N 的解集是（ ）":"math7","(x − N)(x − N) < N 的解集是（ ）":"math7","(x − N)(x − N) > N 的解集是（ ）":"math7","函数 f(x) = √(x - N) 的定义域是（ ）":"math11","函数 f(x) = logN(x + N) 的定义域是（ ）":"math11","实数 x 取任意值，求二次函数 f(x) = xN − Nx + N 的最小值。":"math12","实数 x 取任意值，求二次函数 f(x) = −xN + Nx + N 的最大值。":"math12","【数学填空】二次函数 f(x) = xN -Nx + N 的最小值是 ______":"math12","下列函数中，属于偶函数的是（ ）":"math13","实数 x 取任意值，求 y = (x − N)N + N 的最小值。":"math14","已知 f(x) = xN − Nx + N，当 x ∈ [N, N] 时，求 f(x) 的最小值。":"math14","计算 logN + N 的值等于（ ）":"math15","计算 N⁻N + logN 的值等于（ ）":"math15","计算 (−N)N + N = ____":"math15","已知 log 以 N 为底，真数为 N。这个对数等于多少？":"math16","N = ____":"math16","logN = ____":"math16","计算 logN + logN 的值等于（ ）":"math17","logN + N = ____":"math17","logN + logN = ____":"math17","logN₀N + logN₀N = ____":"math17","【数学填空】计算：log_N(N) + N = ______（填数字）":"math17","计算 sinN° + cosN° 的值等于（ ）":"math19","已知 tanα > N 且 cosα < N，则角 α 所在的象限是（ ）":"math19","若 sin α > N，cos α < N，α 的终边在第几象限？":"math19","若 sin α < N，cos α < N，α 的终边在第几象限？":"math19","若 sin α < N，cos α > N，α 的终边在第几象限？":"math19","若 tan α < N，cos α > N，α 的终边在第几象限？":"math19","若 sin α > N，cos α > N，α 的终边在第几象限？":"math19","已知 α 是第二象限角，且 sinα = N/N，则 cosα = （ ）":"math20","函数 y = Nsin(Nx) 的最小正周期 T = （ ）":"math22","函数 y = Ncos(Nx) 的最小正周期 T = （ ）":"math22","函数 y = sin(x/N) 的最小正周期 T = （ ）":"math22","函数 y = Nsin(x) + N 的最小正周期 T = （ ）":"math22","【第 N 步 · 写公式抢基础分】要求 △ABC 的面积（已知两边 a、b 和夹角 C），第一步应写出哪个公式？":"math23","【第 N 步 · 算特殊角与外接圆】由正弦定理 NR = a / sinA，已知 a = N，A = N°（sinN° = N/N），则 NR = ______（填数字）":"math23","【第 N 步 · 算出最终面积】代入 a = N，b = N，sinC = sinN° = N/N，则面积 S = (N/N)×N×N×(N/N) = ______（填数字）":"math23","在等差数列中，已知首项 aN = N，公差 d = N，则前 N 项和 SN = （ ）":"math24","在等差数列中，已知 aN = N，公差 d = N，则第 N 项 aN = （ ）":"math24","【第 N 步 · 求公差 d】由 aN = aN + Nd，代入 aN = N，aN = N，解得公差 d = ______（填数字）":"math24","【第 N 步 · 求第 N 项 aN】已知 aN = N，公差 d = N，则第 N 项 aN = ______（填数字）":"math24","【第 N 步 · 求前 N 项和 SN】套公式 SN = N(aN + aN)/N（或把 N+N+N+N+N 加起来），得 SN = ______（填数字）":"math24","等差数列的首项为 N，公差为 N。求前 N 项的和。":"math24","【数学填空】若 N，x，N 成等差数列，则 x = ______":"math24","【数学填空】等差数列中，首项 aN = N，公差 d = N，则第 N 项 a_N = ______":"math24","在等比数列中，已知首项 aN = N，公比 q = N，则第 N 项 aN = （ ）":"math25","向量 u = (N, −N)，w = (−N, N)。求 u + w 的第一坐标。":"math29","【数学填空】已知向量 a = (N, N)，则向量的模 |a| = ______":"math29","已知向量 a = (N, N)，向量 b = (N, -N)，则数量积 a · b = （ ）":"math30","已知向量 a = (N, m)，向量 b = (N, -N)，若 a ⊥ b，则 m = （ ）":"math30","【数学填空】已知向量 a = (N, N)，b = (N, N)，则 a · b = ______":"math30","【数学填空】已知向量 a = (N, N)，b = (N, -N)，则 a · b = ______":"math30","过点 (N, N) 与 (N, N) 的直线斜率是多少？":"math31","过点 (N, N) 与 (N, −N) 的直线斜率是多少？":"math31","过点 (−N, N) 与 (N, N) 的直线斜率是多少？":"math31","过点 (N, −N) 与 (N, N) 的直线斜率是多少？":"math31","【第 N 步 · 算圆心到直线距离 d】把 C(N, −N) 代入 d = |Nx + Ny + N| / √(N+N)，算得 d = ______（填数字）":"math32","点 P(N, N) 到直线 Nx + Ny − N = N 的距离是多少？":"math32","点 P(N, −N) 到直线 Nx + Ny + N = N 的距离是多少？":"math32","点 P(−N, N) 到直线 Nx + Ny − N = N 的距离是多少？":"math32","点 P(N, N) 到直线 Nx + Ny + N = N 的距离是多少？":"math32","圆 (x - N)N + (y + N)N = N 的圆心坐标和半径分别是（ ）":"math33","【第 N 步 · 写圆心与半径抢 N 分】圆 (x − N)N + (y + N)N = N 的圆心 C 和半径 r 分别是（ ）":"math33","【第 N 步 · 比较 d 与 r 下结论】因为 d = N < r = N，所以直线 l 与圆 C 的位置关系是（ ）":"math34","【数学填空】从 N 件上衣和 N 条裤子中各选 N 件搭配，共有 ______ 种穿法":"math39","一个袋子里装有 N 个红球和 N 个黑球，从中随机摸出 N 个球，摸到红球的概率是（ ）":"math40","抛掷一枚质地均匀的骰子（N到N点），朝上一面的点数大于 N 的概率是（ ）":"math40","【第 N 步 · 列出全部结果总数】从 N 个球（RN, RN, WN, WN）中任取 N 个，两两配对：(RN,RN), (RN,WN), (RN,WN), (RN,WN), (RN,WN), (WN,WN)，共有 ______ 种等可能结果？（填数字）":"math40","【第 N 步 · 数出符合条件的个数】在这 N 种结果中，N 个球“颜色相同”（都是红球或都是白球）的有 ______ 种？（填数字）":"math40","【第 N 步 · 写出约分后的概率】P = 符合个数 ÷ 总个数 = N/N，约分后填最简分数 ______（如 N/N）":"math40","已知一组数据为 N, N, N, N, N，则这组数据的平均数 x̄ = （ ）":"math42","【语法填空】— ______ do you go to the school library?\n— Twice a week.":"en3","— Where shall we meet?\n— ______":"en3","— When shall we meet?\n— ______":"en3","She is very good ______ playing the piano.":"en4","My little brother is very interested ______ science.":"en4","She is very good ______ playing the piano.（擅长弹钢琴，填N个介词）":"en4","My brother is interested ______ science.（对科学感兴趣，填N个介词）":"en4","第 (N) 空：We were all very interested ______ the AI robots there.（填N个介词）":"en4","I am good ____ singing.":"en4","We are good ____ drawing.":"en4","Ann is good ____ cooking.":"en4","My friends are good ____ running.":"en4","Tom is good ____ dancing.":"en4","You are good ____ swimming.":"en4","My sister is good ____ reading.":"en4","They are good ____ skating.":"en4","I am interested ____ singing.":"en4","We are interested ____ drawing.":"en4","Ann is interested ____ cooking.":"en4","My friends are interested ____ running.":"en4","Tom is interested ____ dancing.":"en4","You are interested ____ swimming.":"en4","My sister is interested ____ reading.":"en4","They are interested ____ skating.":"en4","Thank you for ______ me with my English.":"en5","【语法填空】He enjoys ______ to light music when he feels stressed.":"en5","Thank you for ______ (help) me with my math.（填入正确动词形式）":"en5","Thank you for ____ me. (help)":"en5","Thank you for ____ us. (call)":"en5","Thank you for ____ for me. (wait)":"en5","Thank you for ____ to me. (listen)":"en5","Thank you for ____ today. (come)":"en5","Thank you for ____ us. (join)":"en5","Thank you for ____ your lunch. (share)":"en5","Thank you for ____ us. (teach)":"en5","【语法填空】The teacher asked us ______ loudly in the library.":"en6","【完形填空】It ______ me about N minutes to walk to school every morning.":"en6","【完形填空】My father spent two hours ______ the broken bike yesterday.":"en6","【语法填空】My parents decide ______ a new computer for my study.":"en6","【完成句子】对你来说，每天背 N 个单词很重要。\n______ is very important for you ______ memorize N words every day.":"en6","It ______ me N minutes to finish the homework every day.（花费，填N词）":"en6","第 (N) 空：We spent two hours ______ (watch) how robots worked.（填入正确动词形式）":"en6","— Do you mind if I open the window?\n— ______. It's a bit hot in here.":"en7","— I failed my math test and feel really sad.\n— ______. Keep working hard and you'll do better next time.":"en7","— I am going to take an important exam tomorrow.\n— ______!":"en7","— I passed my driving test yesterday!\n— ______!":"en8","— Have a nice weekend!\n— ______.":"en8","— Why don't we go for a walk after dinner?\n— ______! Let's go.":"en8","【英语·送分热身】— I'm sorry I'm late.\n— ______. Come in, please.":"en9","— I'm sorry to keep you waiting so long.\n— ______. I just arrived too.":"en9","— Would you like to go to the movies with me tonight?\n— ______, but I have to finish my homework first.":"en9","— Thank you very much for helping me carry the box.\n— ______.":"en9","— Hello, may I speak to Mr. Wang?\n— ______.":"en9","【顾客决定买下夹克】\n— How much is this jacket?\n— N yuan.\n— OK, ______.":"en9","— Excuse me, how can I get to the nearest subway station?\n— ______ and turn right at the second crossing.":"en9","— Can I help you, sir?\n— ______. I'll call you if I need help.":"en9","— What's wrong with you, young man?\n— ______. I can't stop coughing.":"en9","— Would you like some tea or coffee?\n— ______. Just a glass of water, please.":"en9","— I'm sorry I'm late.\n— ______ mind.（没关系，填入N个英文词）":"en9","— Thank you very much!\n— You're ______.（不客气，填入N个英文词）":"en9","— May I speak to Tom?\n— ______ is Tom speaking.（我就是，填N个英文词）":"en9","— OK, I'll ______ it.（我买了，填N个英文动词）":"en9","— I'm sorry I'm late.\n— ______ （表示谅解）":"en9","Thank you! 表达什么？":"en9","— Thank you for your help.\n— ____":"en9","— I'm sorry I broke your cup.\n— ______ （表示谅解）":"en9","I'm sorry. 表达什么？":"en9","— Sorry I'm late.\n— ____":"en9","— I'm sorry I forgot your book.\n— ______ （表示谅解）":"en9","— Thanks for the book.\n— ____":"en9","— I'm sorry I stepped on your foot.\n— ______ （表示谅解）":"en9","— I'm sorry I forgot your pen.\n— ____":"en9","— I'm sorry I kept you waiting.\n— ______ （表示谅解）":"en9","— Thank you for showing me the way.\n— ____":"en9","【完形填空】Tom was very tired after the long run, ______ he didn't stop until he crossed the finish line.":"en10","【完形填空】The math problem was so ______ that almost every student in our class worked it out in one minute.":"en10","【完形填空】Lucy is always ready to help others, so she gets ______ well with all her classmates.":"en10","【完形填空】You should be ______ when you cross the busy street.":"en10","【完形填空】When you meet difficulties in your study, never ______ up easily. Keep trying!":"en11","【完形填空】We should ______ more attention to our health and do exercise every day.":"en11","【完形填空】Please ______ the lights when you leave the classroom to save electricity.":"en11","【完形填空】If you don't know the meaning of the new word, you can ______ it up in a dictionary.":"en11","【完形填空】The sports meeting was ______ off because of the heavy rain.":"en11","【完形填空】Don't worry. I will ______ after your pet dog while you are away.":"en11","【完成句子】他过去常常在晚饭后打篮球。\nHe ______ ______ play basketball after dinner.":"en11","【完成句子】在老师的帮助下，我的英语进步很大。\n______ the teacher's ______, my English has improved a lot.":"en11","【完成句子】只要你坚持努力，你的梦想终会实现。\nIf you keep working hard, your dream will ______ ______.":"en11","Never ______ up when you face difficulties!（放弃，填N个动词）":"en11","We should ______ attention to our health.（注意，填N个动词）":"en11","第 (N) 空：nothing is impossible if you never ______ up.":"en11","【完成句子】他过去常常在晚饭后打篮球。\nHe ______ ______ play basketball after dinner.（填N个英文词）":"en11","【完成句子】只要坚持努力，你的梦想终会实现。\nIf you keep working hard, your dream will ______ ______.（填N个英文词）":"en11","【完成句子】我们应该更加关注健康。\nWe should ______ ______ to our health.（填N个英文词）":"en11","【完形填空】It was raining outside, so my mother told me to ______ an umbrella with me.":"en13","第 (N) 空：his classmate Zhang Wei offered to ______ him review every evening.":"en13","第 (N) 空：Li Ming made many careless mistakes, ______ Zhang Wei was very patient.":"en14","第 (N) 空：Li Ming became much ______ confident than before.":"en14","【阅读通知】\"Notice: The school library will be closed this Saturday for cleaning. Students who need to return books may use the drop box outside the main gate. Normal opening hours (N:N AM - N:N PM) will r":"en15","【阅读短文】\"The City Science Museum is open from Tuesday to Sunday, N:N AM to N:N PM. It is closed on Mondays. Ticket price is N yuan for adults and free for students under N.\"\n\nHow much does a N-year-old ":"en15","【阅读短文】\"The City Science Museum is open from Tuesday to Sunday, N:N AM to N:N PM. It is closed on Mondays. Ticket price is N yuan for adults and free for students under N.\"\n\nWhen is the City Science Mu":"en15","【阅读广告】\"Part-time Job: Sunny Cafe needs a waiter on weekends (N:N AM - N:N PM). Pay: N yuan per hour. Call Miss Lin at N-N.\"\n\nHow much can a waiter earn in one hour?":"en15","【阅读通知】\"School Sports Day will be held on Friday, November Nth. All players must wear sports shoes and arrive at the playground before N:N AM.\"\n\nWhat must all players wear?":"en15","【阅读菜单】\"Happy Noodle House: Beef Noodles ¥N, Chicken Noodles ¥N, Tomato Egg Noodles ¥N. Free green tea for all customers! Open: N:N AM - N:N PM.\"\n\nHow much is a bowl of Chicken Noodles?":"en15","【阅读通知】\"English Speech Contest: Time: N:N PM, Friday, Dec N. Place: School Hall (Nrd Floor). Sign up at Room N before Wednesday.\"\n\nWhere will the English Speech Contest be held?":"en15","【阅读失物招领】\"Lost: A black backpack with a math textbook and a student ID card inside. Left in the dining hall at noon. If found, please call Li Hua at N-N-N.\"\n\nWhat color is Li Hua's lost backpack?":"en15","【阅读短文】\"Drinking enough water every day helps keep your body healthy. Doctors advise teenagers to drink about N to N glasses of water daily instead of sweet cola.\"\n\nHow many glasses of water do doctors":"en15","【阅读邮件】\"Hi Jack, Our class will visit the Science Park by school bus at N:N AM next Tuesday. Please bring your own lunch and a bottle of water. — Wang Lin\"\n\nHow will the class go to the Science Park?":"en15","【阅读招聘】\"Weekend Volunteer Needed: City Library needs N volunteers to help put books in order. Must be over N years old and patient. Email us at volunteer@citylib.org.\"\n\nHow can you apply for this volun":"en15","【阅读贴士】\"Tips for Better Sleep: N. Go to bed at the same time every night. N. Turn off your phone N minutes before sleeping. N. Do not drink coffee after N:N PM.\"\n\nWhat should you avoid drinking after N":"en15","【阅读短文】\"Shenzhen was a small fishing village more than N years ago. Today, it has grown into a modern city famous for high technology and innovation.\"\n\nWhat is Shenzhen famous for today?":"en15","【阅读车票】\"High-Speed Train GN: Guangzhou South → Shenzhen North. Departure: N:N. Arrival: N:N. Seat: Coach N, NF. Price: ¥N.N.\"\n\nHow long does the train ride take?":"en15","【阅读环保】\"Green School Week starts on Monday. Students are encouraged to bring reusable cups and recycle waste paper. The class with the most recycled paper will win a prize.\"\n\nWhat will the class with t":"en15","博物馆通知：“______ for students under N”（N岁以下学生免费，填N个英文词）":"en15","通知：“It is ______ on Mondays.”（每周一闭馆，填入表示关闭的英文词）":"en15","N. When will the Vocational Skills Open Day start?":"en15","N. Where can visitors get free snacks and green tea?":"en15","N. How are visitors advised to get to the school?":"en15","N. Which activity is NOT mentioned in the notice?":"en15","Please return the books to the box outside the gate.\nWhere is the box?":"en15","Please return the maps to the box inside the office.\nWhere is the box?":"en15","Please return the keys to the box outside the hall.\nWhere is the box?":"en15","Please return the cards to the box inside the shop.\nWhere is the box?":"en15","Please return the badges to the box outside the classroom.\nWhere is the box?":"en15","【通知】How long can students keep the books?\n点击通知中能直接回答问题的原句。":"en15","Tickets are free. 这里的 free 是什么意思？":"en15","谁符合 under N 的条件？":"en15","Visit our museum! Tickets are ¥N. Students under N get in free. Meet outside the gate at N am. How much does a N-year-old student pay?":"en15","Visit our museum! Tickets are ¥N. Students under N get in free. Meet outside the gate at N am. Where do we meet?":"en15","【通知】We open at N pm on Tuesday. Students can borrow maps for N days. Return maps at the front desk. Bring your student ID.\n\nHow long can students keep the maps?":"en15","Museum tickets are free. 这里的 free 是什么意思？":"en15","Visit our park! Tickets are ¥N. Students under N get in free. Meet outside the gate at N am. How much does a N-year-old student pay?":"en15","Visit our park! Tickets are ¥N. Students under N get in free. Meet outside the gate at N am. Where do we meet?":"en15","【通知】We open at N am on Wednesday. Students can borrow keys for N days. Return keys at the front desk. Bring your student ID.\n\nHow long can students keep the keys?":"en15","Student tickets are free. 这里的 free 是什么意思？":"en15","Visit our club! Tickets are ¥N. Students under N get in free. Meet outside the gate at N am. How much does a N-year-old student pay?":"en15","Visit our club! Tickets are ¥N. Students under N get in free. Meet outside the gate at N am. Where do we meet?":"en15","【通知】We open at N am on Thursday. Students can borrow cards for N days. Return cards at the front desk. Bring your student ID.\n\nHow long can students keep the cards?":"en15","Bus tickets are free. 这里的 free 是什么意思？":"en15","Visit our zoo! Tickets are ¥N. Students under N get in free. Meet outside the gate at N am. How much does a N-year-old student pay?":"en15","Visit our zoo! Tickets are ¥N. Students under N get in free. Meet outside the gate at N am. Where do we meet?":"en15","【通知】We open at N pm on Friday. Students can borrow badges for N days. Return badges at the front desk. Bring your student ID.\n\nHow long can students keep the badges?":"en15","Park tickets are free. 这里的 free 是什么意思？":"en15","Visit our pool! Tickets are ¥N. Students under N get in free. Meet outside the gate at N am. How much does a N-year-old student pay?":"en15","Visit our pool! Tickets are ¥N. Students under N get in free. Meet outside the gate at N am. Where do we meet?":"en15","【语法填空】This is ______ honest boy, so everyone trusts him.":"en24","I ______ a very interesting movie with my friends yesterday.":"en25","第 (N) 空：Last Sunday, our class ______ (visit) the Shenzhen Science Museum.（填入正确动词形式）":"en25","【完形填空】Hurry up, ______ we will miss the early train to Guangzhou!":"en26","【语法填空】Could you tell me ______?":"en32","【语法填空】— Must I finish the report today?\n— No, you ______. You can hand it in tomorrow.":"en34","【完成句子】我们都以我们伟大的祖国为荣。\nWe are all ______ ______ our great country.":"en35","【完成句子】我们都以伟大的祖国为自豪。\nWe are all ______ ______ our great country.（填N个英文词）":"en35","【完成句子】这个箱子太重了，我搬不动。\nThe box is ______ heavy for me ______ carry.":"en36","The box is ______ heavy for me to carry.（太……而不能，填N词）":"en36","【完成句子】这个箱子太重了，我搬不动。\nThe box is ______ ______ for me to carry.（填N个英文词，用空格隔开）":"en36","【语法填空】The boy ______ is wearing a blue jacket is my best friend.":"en37","The girl ___ helped me yesterday lives next door.":"en37","The book ___ is on the desk is mine.":"en37","This is the boy ___ father is a doctor.":"en37","This is the town ___ I was born.":"en37","I remember the day ___ we first met.":"en37","My brother ______ in Guangzhou since N.":"en38","He ______ lived in Guangzhou since N.（填 has 或 have）":"en38","Lisa ______ here since N and still lives here today.":"en38","Tom ______ here since N and still lives here today.":"en38","The twins ______ here since N and still live here today.":"en38","My friends ______ here since N and still live here today.":"en38","Jack ______ here since N and still lives here today.":"en38","【语法填空】Look! The boys ______ football happily on the playground.":"en39","【语法填空】Not only my sister but also I ______ going to visit the museum this Sunday.":"en39","【语法填空】English ______ by millions of people all over the world.":"en40","【语法填空】This bridge ______ built five years ago.":"en40","The new bridge ___ by local workers in N.":"en40","Two schools ___ here in N.":"en40","A new library ___ in this town every year.":"en40","New parks ___ here every year.":"en40","A museum ___ here next year.":"en40","【表达“最大的城市之一”】Guangzhou is one of the ______ cities in China.":"en41","【语法填空】Tom runs much ______ than any other student in his class.":"en41","Guangzhou is one of the ______ (big) cities in China.（填最高级）":"en41","第 (N) 空：It is one of the ______ popular places for teenagers.（填N个英文词构成最高级）":"en41","______ it was raining heavily, the students still arrived at school on time.":"en42","【语法填空】If it ______ tomorrow, we will stay at home and review our lessons.":"en42","【完形填空】We didn't go to the park yesterday ______ it rained heavily all day.":"en42","______ it was raining, they arrived on time.（尽管下雨，填N个英文连词）":"en42","【语法填空】There ______ a basketball match in our school gym tomorrow afternoon.":"en43","【语法填空】______ useful advice our teacher gave us!":"en43","There ______ be a sports meeting in our school next Friday.（表将来，填N词）":"en43"};
 const pointShape=t=>String(t||"").replace(/[0-9₁₂₃₄₅₆₇₈₉⁰¹²³]+/g,"N");
+const pointTagLookup=new Map(Object.entries(pointList).map(([id,data])=>[data[1],id]));
 function pointId(a){
   const q=a.question||"";
   if(a.pid)return a.pid;
@@ -6996,7 +6998,16 @@ function pointId(a){
     if(/^【阅读通知】"Notice: The school library|^【阅读短文】"The City Science Museum.*\s(How much|When is)/s.test(q))return "en15";
     if(/take _+ in it/.test(q))return "en11";
   }
-  return pointLegacy[pointShape(q)];
+  const mapped=pointLegacy[pointShape(q)];if(mapped)return mapped;
+  const tag=a.topic||"";
+  const direct=pointTagLookup.get(tag);
+  if(direct)return direct;
+  if(/绝对值|数轴上|\|x(?:\s|\|)/.test(q)&&(!a.subj||a.subj==="math"))return "math5";
+  if(/等差|公差/.test(tag))return "math24";
+  if(/向量/.test(tag))return "math29";
+  if(/对数/.test(tag))return "math17";
+  if(/通知阅读/.test(tag))return "en15";
+  if(/道谢与道歉/.test(tag))return "en9";
 }
 function pointStats(s,today){
   const rows=new Map(Object.entries(pointList).map(([id,[subj,name,tip,level,area]])=>
@@ -7005,7 +7016,7 @@ function pointStats(s,today){
   for(const {a,date,repeat,solo} of evidenceRows(s)){
     const x=rows.get(pointId(a));
     if(!x||!date||date>today||(a.subj&&a.subj!==x.subj))continue;
-    const form=a.pid?a.question:pointShape(a.question);
+    const form=a.adaptiveForm||pointShape(adaptiveStem(a));
     const old=repeat||x.forms.has(form);
     x.total++;x.last=date;x.used.add(a.question);x.forms.add(form);
     x.repeat+=Number(old);
@@ -7038,7 +7049,7 @@ function pointBoard(s,today){
   const done=count(x=>x.total),weak=count(x=>x.weak),stable=count(x=>x.stable);
   const line=x=>'<div style="padding:9px 0;border-top:1px solid #d6e5df;overflow-wrap:anywhere"><b>'+x.name+' · '+x.status+'</b><br><small>'+x.level+
     (x.total?'　最近 '+x.last.slice(5)+'　练 '+x.total+' 次 · 跟练 '+x.help+' · 原题或同模板 '+x.repeat+' · 新题独对 '+x.solo+' · 有效 '+x.dates.length+' 天'+
-    (x.weak?' · '+escapePoint(x.reason):'')+'<br>'+(x.ready?'已到复查日':'建议复查 '+x.due.slice(5))+(x.used.size&&pointStems[x.id].every(t=>x.used.has(t))?' · 本组新题已用完，请换纸笔题':''):'　尚无对应作答')+
+    (x.weak?' · '+escapePoint(x.reason):'')+'<br>'+(x.ready?'已到复查日':'建议复查 '+x.due.slice(5))+(x.used.size&&pointStems[x.id].every(t=>x.used.has(t))?' · 这组原题已练完，优先换问法或纸笔验证':''):'　尚无对应作答')+
     '</small><br>'+x.tip+'</div>';
   return '<section style="background:#f3faf6;color:#214d44;border-radius:16px;padding:16px;margin:12px 0;line-height:1.65"><b>127 项查漏补缺 · 已练 '+done+' 项</b><p>未测 '+(127-done)+'　需补强 '+weak+'　跨日较稳 '+stable+'　到期 '+count(x=>x.ready)+'</p>'+
     '<small>可归类 '+rows.reduce((n,x)=>n+x.total,0)+' / '+(s.attempts||[]).length+' 条明细。未测表示暂无可归类证据。按主要考点归类，一题只记一项。跟练、提示、不确定、重复题不算独立通过。同日最多记一次，失手后重新验证。至少两天独立做对不同新题，首尾相隔满四天才标较稳。仅代表已测子技能，无法排除未标记的猜对。纸笔自报不计掌握。</small>'+
@@ -7058,39 +7069,163 @@ function pointQuestion(x,i,stage,guide=false){
     stage:guide?"拆开学":stage===1?"换题试一试":stage===2?"独立挑战":"晚间回想",
     lesson:guide?x.tip+" "+exp:undefined};
 }
+// v10: group by concept, not by rotating question ID. No archive migration or replay.
+const adaptiveNorm=t=>String(t??"").normalize("NFKC").toLowerCase().replace(/[−–]/g,"-").replace(/[’‘]/g,"'").replace(/\s+/g,"").replace(/_+/g,"_");
+const adaptiveCode={0:"math5",1:"math15",2:"math17",3:"math24",4:"math2",5:"math29",8:"en9",9:"en27",10:"en15",11:"en15",12:"cn5",13:"cnLit",14:"cnRead",15:"math3",16:"math12",17:"math22",18:"math19",19:"math31",20:"math32",21:"en40",22:"en37",24:"cn6",25:"cn3",26:"cn15"};
+function adaptiveKey(a){
+  if(a.pid&&Object.hasOwn(pointList,a.pid))return a.pid;
+  const tag=a.topic||a.tag||"",txt=a.question||a.q||"",skill=a.skill??a.k;
+  const literal=pointTagLookup.get(tag);if(literal)return literal;
+  const inferred=pointId({question:txt,subj:a.subj});if(inferred)return inferred;
+  if(skill===0&&/二次不等式|x²/.test(txt))return "math7";
+  if(Number.isInteger(skill))return adaptiveCode[skill]||"skill:"+skill;
+  const i=focusNames.indexOf(tag.replace(/^(数学|英语|语文)\s*[·・]\s*/,""));
+  if(i>=0)return adaptiveCode[i]||"skill:"+i;
+  if(/绝对值|不等式区间/.test(tag))return "math5";
+  if(/等差数列/.test(tag))return "math24";
+  if(/向量坐标/.test(tag))return "math29";
+  if(/道谢与道歉/.test(tag))return "en9";
+  if(/通知阅读/.test(tag))return "en15";
+  return tag?"tag:"+tag:"";
+}
+const adaptiveStem=a=>a.adaptiveStem||adaptiveNorm(a.q??a.question);
+function adaptiveShape(a){return a.adaptiveForm||a.form||evidenceTopic(a.question||a.q||"")||pointShape(adaptiveStem(a)).replace(/[a-z]?\d+/g,"N");}
+function adaptiveMemo(s){
+  const records=s.attempts||[], date=getTodayDateKey(), last=records.at(-1);
+  if(adaptiveMemo.cache?.records===records&&adaptiveMemo.cache.n===records.length&&adaptiveMemo.cache.last===last&&adaptiveMemo.cache.date===date)return adaptiveMemo.cache;
+  const seen=new Set(), truncated=new Set(),recent=new Map(),profile=new Map(),days=new Map();
+  for(const a of [...records].sort((a,b)=>a.at-b.at)){
+    const day=studyDay(a),key=adaptiveKey(a),stem=adaptiveStem(a),form=adaptiveShape(a);
+    const clipped=adaptiveNorm(String(a.question||"").slice(0,200));
+    const repeat=seen.has(stem)||truncated.has(clipped)||a.repeat===true;
+    const x=profile.get(key)||{forms:new Set(),days:new Set(),n:0,nSolo:0,weak:false};
+    const independent=a.solo===true&&a.result==="独立答对"&&!a.guided;
+    const m=days.get(day)||{fresh:{n:0,solo:0},repeat:{n:0,solo:0},hinted:{n:0,right:0},transfer:{n:0,solo:0},guided:0};
+    if(a.guided)m.guided++;
+    else{
+      const group=repeat?m.repeat:m.fresh;group.n++;group.solo+=Number(independent);
+      if(a.result==="用提示"){m.hinted.n++;m.hinted.right+=Number(a.right===true)}
+      if(!repeat&&a.adaptiveLevel>=1&&key&&x.n&&a.adaptiveForm&&!x.allForms?.has(a.adaptiveForm)){m.transfer.n++;m.transfer.solo+=Number(independent)}
+      if(!independent){x.weak=true;x.forms.clear();x.days.clear();x.nSolo=0;x.failDay=day}
+      else if(!repeat){x.forms.add(form);x.days.add(day);x.nSolo++;x.weak=false;}
+    }
+    x.allForms ||= new Set();x.allForms.add(form);x.n++;x.last=day;
+    seen.add(stem);if(!a.adaptiveStem&&String(a.question||"").length===200)truncated.add(clipped);
+    recent.set(stem,day);profile.set(key,x);days.set(day,m);
+  }
+  return adaptiveMemo.cache={records,n:records.length,last,date,seen,truncated,recent,profile,days};
+}
+function adaptiveWasSeen(q,mem){return mem.seen.has(adaptiveStem(q))||mem.truncated.has(adaptiveNorm(String(q.q||'').slice(0,200)))}
+function adaptiveProfile(s,q){
+  const x=adaptiveMemo(s).profile.get(adaptiveKey(q));
+  return {difficulty:!x||x.weak?0:x.days.size>=2&&x.forms.size>=2?2:x.nSolo>0?1:0,weak:!!x?.weak,total:x?.n||0,days:x?.days.size||0,forms:x?.forms.size||0};
+}
+function adaptiveEvidenceSummary(s,date){
+  return adaptiveMemo(s).days.get(date)||{fresh:{n:0,solo:0},repeat:{n:0,solo:0},hinted:{n:0,right:0},transfer:{n:0,solo:0},guided:0};
+}
+function adaptiveReport(s,d){
+  const x=adaptiveEvidenceSummary(s,d);
+  return "新题独立答对 "+x.fresh.solo+"/"+x.fresh.n+"　原题再做独立答对 "+x.repeat.solo+"/"+x.repeat.n+
+    "\n主动用提示 "+x.hinted.n+" 次（提示后答对 "+x.hinted.right+"）　带讲解跟练 "+x.guided+" 次"+
+    "\n换问法新题独立答对 "+x.transfer.solo+"/"+x.transfer.n+"（新版记录，已练考点首次出现的变式；与新题统计交叉，不是考试分数）";
+}
+function adaptivePick(ref,stage,difficulty,seed,blocked,mem){
+  const factory=window.AdaptiveQuestionBank?.generate;if(!factory)return null;
+  let best,penalty=1e6; const lastForms=new Set((blocked.forms||[]).slice(-4));
+  const history=mem.profile.get(adaptiveKey(ref));
+  for(let i=0;i<28;i++){
+    const v=factory({pid:ref.pid,skill:ref.skill??ref.k,tag:ref.tag,subj:ref.subj,stage,difficulty,seed:seed+i*31,attempt:i});
+    if(!v)break;
+    if(!v.q||(v.type==="fill"?v.answer==null:!v.opts||!Number.isInteger(v.ans)))continue;
+    const stem=adaptiveStem(v);
+    if(blocked.has(stem)||adaptiveWasSeen(v,mem))continue;
+    const family=v.family||adaptiveKey(ref),form=v.form||adaptiveShape(v);
+    const cost=Number(lastForms.has(form))*32+Number(!!history?.allForms?.has(form))*6+Number(difficulty>0&&v.type!=="fill")*2;
+    if(cost<penalty){
+      best={...v, ...(ref.pid?{pid:ref.pid}:{}), ...(Number.isInteger(ref.skill)?{skill:ref.skill}:{}),stage:ref.stage,adaptiveLevel:difficulty,adaptiveForm:form,adaptiveFamily:family,adaptiveStem:stem};penalty=cost;
+    }
+    if(!cost)break;
+  }
+  if(best)best.v=(Number(seed)%5+5)%5;
+  return best;
+}
+function adaptiveBlock(queue){
+  const b=new Set(queue.map(adaptiveStem));b.forms=queue.map(q=>q.adaptiveForm||adaptiveShape(q));return b;
+}
+function adaptiveRemember(b,q){b.add(adaptiveStem(q));b.forms.push(q.adaptiveForm||adaptiveShape(q));return q;}
+function adaptiveFeedback(q){
+  const ans=q.type==="fill"?q.answer:q.opts[q.ans];return '<div class="walk"><b>'+escapeText(ans)+'</b><p>'+escapeText(q.exp)+'</p></div>';
+}
+// A finite static bank must never silently replay a mastered question as a new test.
+// If a subject's legacy pool is exhausted, generate an unambiguous fresh reserve item.
+function adaptiveReserve(subj,stage,blocked,mem,seed){
+  for(let n=0;;n++){
+    const z=Math.abs(seed)%300+n,u=z%31+2,v=Math.floor(z/31)+3;
+    const options=subj==="cn"?["东门","西门","南门","北门"]:["East Gate","West Gate","South Gate","North Gate"];
+    const gate=options[z%4],other=options[(z+1)%4];
+    const item=subj==="cn"?{pid:"cn30",tag:pointList.cn30[1],q:"第"+u+"组通知：集合地点由"+other+"改为"+gate+"，请在"+v+"号车旁等候。请只写新的集合地点（两个字）。",answer:gate,exp:"“由……改为……”后面才是新地点，车号不是答案。",tip:"先划掉原地点。"}:
+      subj==="en"?{pid:"en15",tag:pointList.en15[1],q:"Bus "+u+" now leaves from the "+gate+", not the "+other+". Ticket: "+v+" yuan. Which gate should you go to?（只填方向词）",answer:gate.split(" ")[0],exp:"now leaves from 后面是实际出发口，not 后面是被更正的位置。",tip:"找新的出发口，不用算钱。"}:
+      {pid:"math24",tag:pointList.math24[1],q:"三层展架每层比上一层多摆 "+v+" 本书。第一层有 "+u+" 本，三层一共摆几本？（填整数）",answer:String(3*(u+v)),exp:"各层分别是 "+u+"、"+(u+v)+"、"+(u+2*v)+"，三层相加。",tip:"先按从上到下的顺序写出三层的数量。"};
+    const q={...item,type:"fill",id:"reserve_"+subj+"_"+z,subj,stage,adaptiveLevel:1,adaptiveFamily:item.pid,adaptiveForm:"reserve_"+subj,accept:subj==="en"?[gate,"the "+gate]:[]};
+    if(!blocked.has(adaptiveStem(q))&&!adaptiveWasSeen(q,mem))return q;
+  }
+}
+
+
 function pointPlan(stage){
-  const date=getTodayDateKey(),rows=pointStats(state,date),seed=coachSeed(),queue=[],checks=[];
+  const date=getTodayDateKey(),rows=pointStats(state,date),seed=coachSeed(),queue=[],checks=[],mem=adaptiveMemo(state),block=adaptiveBlock([]);
   const sizes=stage===1?[4,3,1]:stage===2?[9,7,4]:[3,3,1],subjects=["en","math","cn"];
   const family=subjects.indexOf(window.familyPriority);
   if(stage===2&&family>=0){sizes[family]++;sizes[family===0?1:0]--}
-  const seenToday=new Set(state.attempts.filter(a=>studyDay(a)===date&&a.pid).map(a=>a.pid));
+  const todayTopics=new Set((state.attempts||[]).filter(a=>studyDay(a)===date).map(adaptiveKey));
+  let oldSlotUsed=false;
+  function make(x,guide,slot,offset,held){
+    const label=guide?"拆开学":stage===1?"换题试一试":stage===2?"独立挑战":"晚间回想";
+    const ref={pid:x.id,subj:x.subj,tag:x.name,stage:label};
+    const profile=adaptiveProfile(state,ref),level=guide?0:Math.max(profile.difficulty,stage===1||stage===2||stage===3&&profile.weak?1:0);
+    const n=seed+slot*197+offset*71+Number(x.id.match(/\d+/)[0])*7;
+    const indices=[0,1,2].map(i=>(i+n)%3);
+    // At most one deliberate, clearly marked spaced question for the evening (never an independent challenge).
+    if(!guide&&stage===3&&slot===0&&!oldSlotUsed){
+      for(const i of indices){
+        const q=pointQuestion(x,i,stage),last=mem.recent.get(adaptiveStem(q));
+        if(last&&last<=getTodayDateKey(profile.difficulty===2?-7:-3)&&!held.has(adaptiveStem(q))){
+          oldSlotUsed=true;return {...q,stage:"间隔复习 · 原题"};
+        }
+      }
+    }
+    let q=adaptivePick(ref,stage,level,n,held,mem);
+    if(!q){for(const i of indices){
+      const candidate=pointQuestion(x,i,stage,guide);
+      if(!adaptiveWasSeen(candidate,mem)&&!held.has(adaptiveStem(candidate))){q=candidate;break;}
+    }}
+    if(q&&guide)q.lesson=q.adaptiveLevel!==undefined?q.tip+" "+q.exp:q.lesson;
+    return q;
+  }
   for(const [j,sub] of subjects.entries()){
     const pool=rows.filter(x=>x.subj===sub);
-    pool.forEach((x,i)=>{
-      const order=[0,1,2].map(n=>(n+seed+i)%3);
-      x.fresh=order.filter(n=>!x.used.has(pointStems[x.id][n]));
-      x.old=order.filter(n=>x.used.has(pointStems[x.id][n]));
-      x.rank=({先练:10,巩固:5,拓展:0}[x.level]||0)+(seed*7+i)%pool.length/pool.length;
-    });
+    pool.forEach((x,i)=>{x.rank=({先练:10,巩固:5,拓展:0}[x.level]||0)+(seed*7+i)%pool.length/pool.length;});
     for(let k=0;k<sizes[j];k++){
       const explore=stage===2&&(k%2===0||sub==="cn"&&k===1);
-      const score=x=>x.rank+(stage!==3&&seenToday.has(x.id)?-500:0)
-        +(!x.ready&&x.dates.length&&!x.stable&&x.fresh.length===1?-180:0)
-        +(!x.fresh.length&&stage!==3?-160:0)
-        +(stage===3&&x.failed===date?300:0)
-        +(stage===3&&seenToday.has(x.id)?55:0)
-        +(explore&&!x.total?200:0)
-        +(x.weak?(x.failed===date?100:80):x.ready&&!x.stable?65:!x.total?40:x.ready?25:0)
-        -Math.min(15,x.total);
+      const score=x=>x.rank+(stage===3&&x.failed===date?85:0)+(stage===3&&todayTopics.has(x.id)?15:0)
+        +(explore&&!x.total?95:0)+(x.weak?(x.failed===date?75:65):x.ready&&!x.stable?50:!x.total?35:x.ready?20:0)
+        -(stage!==3&&todayTopics.has(x.id)&&!x.weak?70:0)-(x.stable&&!x.ready?90:0)-Math.min(16,x.total);
       pool.sort((a,b)=>score(b)-score(a));
-      const x=pool.shift();
-      if(stage===1){
-        const a=x.old.shift()??x.fresh.shift();
-        queue.push(pointQuestion(x,a,stage,true));
-        checks.push(pointQuestion(x,x.fresh.shift()??x.old.shift(),stage));
-      }else{
-        const i=stage===3&&x.old.length&&(x.fresh.length<=1||seenToday.has(x.id))?x.old[0]:x.fresh[0]??x.old[0];
-        queue.push(pointQuestion(x,i,stage));
+      let picked=false;
+      for(let ix=0;ix<pool.length;ix++){
+        const x=pool[ix],q=make(x,stage===1,k,0,block);if(!q)continue;
+        if(stage===1){
+          const b2=new Set(block);b2.forms=block.forms.slice();adaptiveRemember(b2,q);
+          const verify=make(x,false,k,1,b2);if(!verify)continue;
+          queue.push(adaptiveRemember(block,q));checks.push(adaptiveRemember(block,verify));
+        }else queue.push(adaptiveRemember(block,q));
+        pool.splice(ix,1);picked=true;break;
+      }
+      if(!picked){
+        const label=stage===1?"换题试一试":stage===2?"独立挑战":"晚间回想";
+        const reserve=()=>adaptiveReserve(sub,label,block,mem,seed+k+queue.length*3);
+        if(stage===1){const q=reserve();q.lesson=q.tip+" "+q.exp;q.stage="拆开学";queue.push(adaptiveRemember(block,q));checks.push(adaptiveRemember(block,reserve()));}
+        else queue.push(adaptiveRemember(block,reserve()));
       }
     }
   }
@@ -7099,6 +7234,7 @@ function pointPlan(stage){
   return {date,stage,queue,index:0,solo:0,checks:0};
 }
 function pointCard(q){
+  if(q.adaptiveLevel!=null)return adaptiveFeedback(q);
   const answer=q.opts[q.ans],full=q.q.includes("___")&&!/^cn(6|7)$/.test(q.pid)?q.q.replace(/_+/,()=>answer):answer;
   let visual="";
   if(q.pid==="math7"){
@@ -7126,9 +7262,9 @@ function evidenceRows(s){
     }
   }
   return (s.attempts||[]).map(a=>{
-    const date=studyDay(a),stem=clean(a.question),id=JSON.stringify([stem,clean(a.correct)]);
+    const date=studyDay(a),stem=clean(a.question),id=adaptiveStem(a);
     const before=items.get(id),topic=evidenceTopic(a.question),prior=topic&&topics.get(topic);
-    const repeat=a.repeat??(!!before||old.get(stem)<date);
+    const repeat=a.repeat===true||!!before||old.get(stem)<date;
     const quick=!!before&&a.at>=before.at&&a.at-before.at<=60000;
     const solo=!!a.solo&&!a.guided&&a.result==="独立答对";
     const delayed=!!prior?.date&&prior.date<date&&!repeat&&!a.guided;
@@ -7433,6 +7569,7 @@ function explainMath(t){
   }
 }
 function learningCard(q){
+  if(q.adaptiveLevel!=null)return adaptiveFeedback(q);
   if(q.pid)return pointCard(q);
   const rows=q.subj==="en"?explainEnglish(q.q):q.subj==="math"?explainMath(q.q):null;
   if(rows&&q.subj==="en"&&q.q.includes("_")){
@@ -7562,13 +7699,17 @@ function scheduleRecovery(queue,stage){
     const [subj,tag,,bank]=recoveryUnits[key];
     if(taken.has(subj)||stage===0&&item.date===today)continue;
     const at=queue.findIndex((q,i)=>q.subj===subj&&!q.lesson&&!q.dueReview&&!q.recall&&(stage===0?i===1||i===2:i>=1));
-    let n=bank.findIndex(row=>!used.has(row[0]));
-    if(n<0){
-      const recent=new Set(state.attempts.filter(a=>studyDay(a)>=prev).map(a=>a.question));
-      n=bank.findIndex(row=>!recent.has(row[0]));
+    if(at<0)continue;
+    const mem=adaptiveMemo(state),rest=adaptiveBlock(queue),later=item.date<today;
+    const rk=({sum:3,abs:0,log:2,time:7,thanks:8})[key];
+    const ref={subj,tag,skill:rk,stage:later?"隔天再试":"换个场景"};
+    const v=Number.isInteger(rk)?adaptivePick(ref,stage,Math.max(1,adaptiveProfile(state,ref).difficulty),coachSeed()+at*113,rest,mem):null;
+    if(v){
+      queue[at]={...v,repair:key,later};taken.add(subj);continue;
     }
-    if(at<0||n<0)continue;
-    const [q,answer,b,c,exp]=bank[n],later=item.date<today;
+    const n=bank.findIndex(row=>!used.has(row[0])&&!rest.has(adaptiveNorm(row[0]))&&!adaptiveWasSeen({q:row[0]},mem));
+    if(n<0)continue;
+    const [q,answer,b,c,exp]=bank[n];
     queue[at]={id:"restore_"+key+n,type:"choice",repair:key,later,subj,tag,q,opts:[answer,b,c],ans:0,exp,
       stage:later?"隔天再试":"换个场景",tip:subj==="math"?"先在纸上写出第一步。":"先找句子里能说明情境的词。"};
     taken.add(subj);
@@ -7643,6 +7784,7 @@ function slowLesson(q,right){
   draw();saveState();return true;
 }
 function offerTutor(q){
+  if(q.adaptiveLevel!=null){document.getElementById("fbExp").insertAdjacentHTML("afterend",adaptiveFeedback(q));return;}
   if(q.pid){document.getElementById("fbExp").insertAdjacentHTML("afterend",pointCard(q));return;}
   const k=tutorIndex(q);
   if(k<0){document.getElementById("fbExp").insertAdjacentHTML("afterend",learningCard(q));return;}
@@ -7848,18 +7990,29 @@ function advanceEvening(q,solo,log){
   if(c.index===c.queue.length)state.tickets++;
 }
 function freshCoach(c,k,step,stage){
-  const key=q=>JSON.stringify([q.q,q.type==="fill"?q.answer:q.opts[q.ans]]);
-  const recent=new Set((state.attempts||[]).map(a=>JSON.stringify([a.question,a.correct])));
-  const seen=new Set(c.queue.map(key));
-  let best,rank=-1;
-  for(let i=0;i<5;i++){
-    const q=coachQuestion(k,coachSeed()+c.queue.length+i,step);
-    const score=2*Number(!seen.has(key(q)))+Number(!recent.has(key(q)));
-    if(score>rank){best=q;rank=score}
+  const mem=adaptiveMemo(state),block=adaptiveBlock(c.queue),ref={skill:k,tag:focusNames[k],subj:subjectOf(k),stage};
+  const p=adaptiveProfile(state,ref),guide=stage.includes("跟着做"),test=stage==="独立小测"||stage.includes("自己试");
+  const level=guide?0:Math.max(p.difficulty,test?1:0),rankSeed=coachSeed()+c.queue.length*193+k*47+step*13;
+  const q=adaptivePick(ref,test?2:0,level,rankSeed,block,mem);
+  if(q)return q;
+  const alternatives=(skill)=>Array.from({length:5},(_,i)=>({...coachQuestion(skill,(rankSeed+i)%5,step),skill,stage}));
+  const fresh=a=>a.find(q=>!block.has(adaptiveStem(q))&&!adaptiveWasSeen(q,mem));
+  const primary=alternatives(k);const own=fresh(primary);if(own)return own;
+  // A completed warm-up on the same concept can be revisited deliberately after an interval,
+  // but no basic item is presented as an unseen independent challenge.
+  if(guide||stage.includes("复习")){
+    const aged=primary.find(q=>!block.has(adaptiveStem(q))&&mem.recent.has(adaptiveStem(q))&&mem.recent.get(adaptiveStem(q))<=getTodayDateKey(p.difficulty===2?-7:-3));
+    if(aged&&!c.queue.some(q=>q.adaptiveSpaced))return {...aged,adaptiveSpaced:true,stage:stage+" · 间隔原题"};
   }
-  return {...best,stage};
+  // Keep the subject allocation, choosing another skill with unseen material when the old topic exhausted.
+  const pool=Array.from({length:27},(_,i)=>(i+rankSeed)%27).filter(i=>i!==k&&subjectOf(i)===ref.subj);
+  for(const alt of pool){
+    const r={skill:alt,tag:focusNames[alt],subj:ref.subj,stage};
+    const v=adaptivePick(r,test?2:0,guide?0:Math.max(p.difficulty?1:0,test?1:0),rankSeed+alt,block,mem)||fresh(alternatives(alt));
+    if(v)return v;
+  }
+  return adaptiveReserve(ref.subj,stage,block,mem,rankSeed);
 }
-// 用原有英语热身位回看曾经失误的搭配，先写答案，再进入当天的讲解。
 function phraseRecall(){
   const rows=evidenceRows(state),today=getTodayDateKey();
   const candidates=[];
@@ -7881,28 +8034,33 @@ function phraseRecall(){
 function buildCoach(){
   const seed=coachSeed(),date=getTodayDateKey(),prev=coachStats(state,getTodayDateKey(-1)),today=coachStats(state,date);
   const c={date,route:2,index:0,solo:0,queue:[],help:[],errors:{},testSolo:0,testCount:0};
-  const score=k=>2*(prev.weak[k]||0)+(today.weak[k]||0)+Number(subjectOf(k)===window.familyPriority);
+  const score=k=>{
+    const p=adaptiveProfile(state,{skill:k,subj:subjectOf(k),tag:focusNames[k]});
+    return 2*(prev.weak[k]||0)+(today.weak[k]||0)+Number(subjectOf(k)===window.familyPriority)+
+      (p.weak?3:!p.total?1:0)-(p.difficulty===2?4:0);
+  };
   const order=ks=>Array.from(new Set(ks)).sort((a,b)=>score(b)-score(a));
   const rotate=ks=>ks.slice(seed%ks.length).concat(ks.slice(0,seed%ks.length));
   const add=(k,step,stage)=>{
     const q=freshCoach(c,k,step,stage);
-    q.recall=!!prev.weak[k]&&!prev.first.some(a=>a.question===q.q&&a.correct===(q.type==="fill"?q.answer:q.opts[q.ans]));
+    q.recall=q.skill===k&&!!prev.weak[k]&&!prev.first.some(a=>a.question===q.q&&a.correct===(q.type==="fill"?q.answer:q.opts[q.ans]));
     c.queue.push(q);
     return q;
   };
   const due=focusDue().filter(k=>state.focus[k].lastDate<date).sort((a,b)=>state.focus[a].due.localeCompare(state.focus[b].due));
-  const review=Array.from(new Set([...due,...order([...Object.keys(prev.weak).map(Number),0,2,11,8,3,5,6,7])])).slice(0,5);
+  const review=Array.from(new Set([...due,...order([...Object.keys(prev.weak).map(Number),...rotate([0,2,11,8,3,5,6,7,10])])])).slice(0,5);
   for(const pool of [[12,13,14,24,25],[1,5,4,3,0],[6,7,8,10,11]])add(rotate(pool).find(k=>!review.includes(k))??pool[0],1,"热身");
   const recall=phraseRecall();
   if(recall)c.queue[2]=recall;
   for(const k of review){
     const q=add(k,k===11?3:2,"换题复习");
-    q.dueReview=due.includes(k);
+    q.dueReview=q.skill===k&&due.includes(k);
   }
-  for(const [k,step] of [[8,0],[8,1],[11,1],[11,2]])add(k,step,"英语 · 读词到读句");
+  const english=order(rotate([6,7,8,9,10,11,21,22,23])).slice(0,2);
+  for(const [k,step] of [[english[0],0],[english[0],1],[english[1],1],[english[1],2]])add(k,step,"英语 · 读词到读句");
   const math=order(rotate([0,2,3,5,4,1])),cn=order(rotate([12,13,14,24,25,26]));
   for(const k of [math[0],math[1],cn[0]])add(k,2,"数学与语文");
-  c.targets=[8,11,math[0],math[1],cn[0]];
+  c.targets=[...english,math[0],math[1],cn[0]];
   scheduleRecovery(c.queue,0);
   return c;
 }
@@ -7912,7 +8070,7 @@ function finishCoachPlan(c){
   const start=c.queue.length;
   for(const k of c.help){
     const guided=freshCoach(c,k,0,"专属补强 · 跟着做");
-    guided.lesson=({0:"绝对值表示距离。比如 −2 和 2 到原点都是 2 格。",2:"对数是在找指数。比如 7 × 7 = 49，所以 log₇49 = 2。",8:"先辨认语气。thank 在道谢，sorry 在道歉，再选回应。",11:"读票价通知，先找年龄限制，再找价格。under 表示低于，free 表示免费。"})[k]||guided.tip;
+    guided.lesson=guided.adaptiveLevel!=null?guided.tip+" "+guided.exp:({0:"绝对值表示距离。比如 −2 和 2 到原点都是 2 格。",2:"对数是在找指数。比如 7 × 7 = 49，所以 log₇49 = 2。",8:"先辨认语气。thank 在道谢，sorry 在道歉，再选回应。",11:"读票价通知，先找年龄限制，再找价格。under 表示低于，free 表示免费。"})[guided.skill]||guided.tip;
     c.queue.push(guided);
     c.queue.push(freshCoach(c,k,1,"专属补强 · 自己试"));
   }
@@ -8107,7 +8265,7 @@ function coachCard(){
       const correct=q.type==="fill"?q.answer:q.opts?.[q.ans]??q.shuffledOpts?.find(o=>o.isCorrect)?.text;
       state.attempts ||= [];
       const eventId=globalThis.crypto?.randomUUID?.() ?? (Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2));
-      state.attempts.push({eventId,at:Date.now(),seconds:Math.max(0,Math.floor((Date.now()-session.startedAt)/1000)),repair:q.repair,later:q.later,pid:q.pid,guided:!!q.lesson,skill:q.skill??q.k,subj:q.subj,topic:q.tag||subjectLabel[q.subj]||q.id,question:String(q.q).slice(0,200),given:skip?"":String(given??"").slice(0,100),correct:String(correct??"").slice(0,120),result,solo,right});
+      state.attempts.push({eventId,adaptiveStem:adaptiveStem(q),adaptiveFamily:q.adaptiveFamily,adaptiveForm:q.adaptiveForm,adaptiveLevel:q.adaptiveLevel,at:Date.now(),seconds:Math.max(0,Math.floor((Date.now()-session.startedAt)/1000)),repair:q.repair,later:q.later,pid:q.pid,guided:!!q.lesson,skill:q.skill??q.k,subj:q.subj,topic:q.tag||subjectLabel[q.subj]||q.id,question:String(q.q).slice(0,200),given:skip?"":String(given??"").slice(0,100),correct:String(correct??"").slice(0,120),result,solo,right});
       session.evidence=evidenceRows(state).at(-1);
       session.evidence.a.repeat=session.evidence.repeat;
 
@@ -8160,9 +8318,9 @@ function coachCard(){
       const t=journal(),k=t.check??focusDue()[0]??0;
       const english=(state.attempts||[]).filter(a=>studyDay(a)===getTodayDateKey()&&a.subj==="en"&&!a.guided);
       const r=t.recovery;
-      return [...roundSummary(t),
+      return [...roundSummary(t),adaptiveReport(state,getTodayDateKey()),
         ...(r?[`拆步完成 ${r.done}/${r.opened} · 跳过 ${r.skip} · 当天换题独立答对 ${r.pass}/${r.tests} · 隔天独立答对 ${r.kept}/${r.later} · 精灵额外成长 +${r.bonus}`]:[]),
-        ...(english.length?["今日英语独立答对 "+english.filter(a=>a.solo).length+"/"+english.length+"（最近 200 条记录内，排除带讲解跟练）"]:[]),
+        ...(english.length?["今日英语独立答对 "+english.filter(a=>a.solo).length+"/"+english.length+"（排除带讲解跟练）"]:[]),
         ...(t.delayed?["隔天复习独立答对 "+t.delayedSolo+"/"+t.delayed]:[]),...(t.tutor?[`跟练答对 ${t.tutor.helped}/${t.tutor.guided} · 换题首答正确 ${t.tutor.passed}/${t.tutor.tests}`]:[]),`今日 ${t.all} 次作答 · 独立答对 ${t.solo} · 独立答错 ${t.wrong}`,
         `不确定 ${t.unsure} · 用提示 ${t.hinted} · 不会或空白 ${t.unknown}`,
         `其中复习 ${t.reviews} 次 · 完成间隔复习 ${t.mastered.join("、")||"暂无"}`,
@@ -8512,6 +8670,7 @@ enp_g1_4|spent two hours 花了两小时 / watch 观察 / how robots worked 机�
     }));
 
     function englishGuide(q){
+      if(q.adaptiveLevel!=null)return q.guide||null;
   if(q.pid)return null;
       const simple=firstEnglish(q);if(simple)return simple;
       if(q.guide)return q.guide;
@@ -8550,6 +8709,7 @@ enp_g1_4|spent two hours 花了两小时 / watch 观察 / how robots worked 机�
     }
 
     function studyHints(q){
+      if(q.adaptiveLevel!=null)return [q.tip,"先在纸上试一步，再核对题目问的是什么。"];
   if(q.pid)return [q.tip,q.exp];
       if(evidenceTopic(q.q)==="二次不等式")return ["先找让两个括号分别变成零的数。","在两数之间选一个数代入，看看乘积是正还是负。"];
       if(q.skill===0)return ["把绝对值想成数轴上的距离。",q.tip];
