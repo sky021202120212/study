@@ -1569,7 +1569,7 @@
     </button>
   </nav>
 
-  <script defer src="adaptive-question-bank.js?v=1"></script>
+  <script defer src="adaptive-question-bank.js?v=2"></script>
   <script>
     // =========================================================================
     // 0. 游戏化即时反馈引擎：零依赖 Web Audio 合成音效 + 彩带粒子爆发
@@ -7120,6 +7120,20 @@ function adaptiveProfile(s,q){
   const x=adaptiveMemo(s).profile.get(adaptiveKey(q));
   return {difficulty:!x||x.weak?0:x.days.size>=2&&x.forms.size>=2?2:x.nSolo>0?1:0,weak:!!x?.weak,total:x?.n||0,days:x?.days.size||0,forms:x?.forms.size||0};
 }
+// Difficulty is a training choice, not a declaration of mastery.
+function adaptiveSubjectStrong(s,subj){
+  const rows=(s.attempts||[]).filter(a=>a.subj===subj&&!a.guided).slice(-8);
+  return rows.length>=6&&rows.filter(a=>a.solo===true&&a.right===true&&a.result==="独立答对").length/rows.length>=0.75;
+}
+function adaptiveTrainingLevel(s,ref,guide,test){
+  if(guide)return 0;
+  const profile=adaptiveProfile(s,ref),x=adaptiveMemo(s).profile.get(adaptiveKey(ref));
+  if(profile.weak)return test?1:0;
+  // Two independent, different forms may trigger an earlier challenge; cross-day mastery remains unchanged.
+  if(profile.difficulty===2||(x?.nSolo>=2&&x?.forms.size>=2))return 2;
+  if(ref.subj==="cn"&&adaptiveSubjectStrong(s,"cn"))return 2;
+  return Math.max(profile.difficulty,test?1:0);
+}
 function adaptiveEvidenceSummary(s,date){
   return adaptiveMemo(s).days.get(date)||{fresh:{n:0,solo:0},repeat:{n:0,solo:0},hinted:{n:0,right:0},transfer:{n:0,solo:0},guided:0};
 }
@@ -7182,7 +7196,7 @@ function pointPlan(stage){
   function make(x,guide,slot,offset,held){
     const label=guide?"拆开学":stage===1?"换题试一试":stage===2?"独立挑战":"晚间回想";
     const ref={pid:x.id,subj:x.subj,tag:x.name,stage:label};
-    const profile=adaptiveProfile(state,ref),level=guide?0:Math.max(profile.difficulty,stage===1||stage===2||stage===3&&profile.weak?1:0);
+    const profile=adaptiveProfile(state,ref),level=adaptiveTrainingLevel(state,ref,guide,stage===1||stage===2||stage===3&&profile.weak);
     const n=seed+slot*197+offset*71+Number(x.id.match(/\d+/)[0])*7;
     const indices=[0,1,2].map(i=>(i+n)%3);
     // At most one deliberate, clearly marked spaced question for the evening (never an independent challenge).
@@ -7207,7 +7221,7 @@ function pointPlan(stage){
     pool.forEach((x,i)=>{x.rank=({先练:10,巩固:5,拓展:0}[x.level]||0)+(seed*7+i)%pool.length/pool.length;});
     for(let k=0;k<sizes[j];k++){
       const explore=stage===2&&(k%2===0||sub==="cn"&&k===1);
-      const score=x=>x.rank+(stage===3&&x.failed===date?85:0)+(stage===3&&todayTopics.has(x.id)?15:0)
+      const score=x=>x.rank+(stage===2&&sub==="cn"&&k<2&&adaptiveSubjectStrong(state,"cn")&&!x.weak&&window.AdaptiveQuestionBank?.familyFor({pid:x.id})?300:0)+(stage===3&&x.failed===date?85:0)+(stage===3&&todayTopics.has(x.id)?15:0)
         +(explore&&!x.total?95:0)+(x.weak?(x.failed===date?75:65):x.ready&&!x.stable?50:!x.total?35:x.ready?20:0)
         -(stage!==3&&todayTopics.has(x.id)&&!x.weak?70:0)-(x.stable&&!x.ready?90:0)-Math.min(16,x.total);
       pool.sort((a,b)=>score(b)-score(a));
@@ -7992,7 +8006,7 @@ function advanceEvening(q,solo,log){
 function freshCoach(c,k,step,stage){
   const mem=adaptiveMemo(state),block=adaptiveBlock(c.queue),ref={skill:k,tag:focusNames[k],subj:subjectOf(k),stage};
   const p=adaptiveProfile(state,ref),guide=stage.includes("跟着做"),test=stage==="独立小测"||stage.includes("自己试");
-  const level=guide?0:Math.max(p.difficulty,test?1:0),rankSeed=coachSeed()+c.queue.length*193+k*47+step*13;
+  const level=adaptiveTrainingLevel(state,ref,guide,test),rankSeed=coachSeed()+c.queue.length*193+k*47+step*13;
   const q=adaptivePick(ref,test?2:0,level,rankSeed,block,mem);
   if(q)return q;
   const alternatives=(skill)=>Array.from({length:5},(_,i)=>({...coachQuestion(skill,(rankSeed+i)%5,step),skill,stage}));
@@ -8008,7 +8022,7 @@ function freshCoach(c,k,step,stage){
   const pool=Array.from({length:27},(_,i)=>(i+rankSeed)%27).filter(i=>i!==k&&subjectOf(i)===ref.subj);
   for(const alt of pool){
     const r={skill:alt,tag:focusNames[alt],subj:ref.subj,stage};
-    const v=adaptivePick(r,test?2:0,guide?0:Math.max(p.difficulty?1:0,test?1:0),rankSeed+alt,block,mem)||fresh(alternatives(alt));
+    const v=adaptivePick(r,test?2:0,adaptiveTrainingLevel(state,r,guide,test),rankSeed+alt,block,mem)||fresh(alternatives(alt));
     if(v)return v;
   }
   return adaptiveReserve(ref.subj,stage,block,mem,rankSeed);
