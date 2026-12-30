@@ -7188,17 +7188,21 @@ function adaptiveReserve(subj,stage,blocked,mem,seed){
 }
 
 
-function pointPlan(stage){
-  const date=getTodayDateKey(),rows=pointStats(state,date),seed=coachSeed(),queue=[],checks=[],mem=adaptiveMemo(state),block=adaptiveBlock([]);
-  const sizes=stage===1?[4,3,1]:stage===2?[8,8,4]:[3,3,1],subjects=["en","math","cn"];
+function pointPlan(stage,opt=null){
+  const date=getTodayDateKey(),rows=pointStats(state,date),seed=coachSeed(),queue=[],checks=[],mem=adaptiveMemo(state),block=adaptiveBlock(opt?.held||[]);
+  const sizes=opt?opt.sizes:stage===1?[4,3,1]:stage===2?[8,8,4]:[3,3,1],subjects=["en","math","cn"];
   const family=subjects.indexOf(window.familyPriority);
-  if(stage===2&&family>=0){sizes[family]++;sizes[family===0?1:0]--}
+  if(!opt&&stage===2&&family>=0){sizes[family]++;sizes[family===0?1:0]--}
   const todayTopics=new Set((state.attempts||[]).filter(a=>studyDay(a)===date).map(adaptiveKey));
   let oldSlotUsed=false;
   function make(x,guide,slot,offset,held){
     const label=guide?"拆开学":stage===1?"换题试一试":stage===2?"独立挑战":"晚间回想";
     const ref={pid:x.id,subj:x.subj,tag:x.name,stage:label};
-    const profile=adaptiveProfile(state,ref),level=adaptiveTrainingLevel(state,ref,guide,stage===1||stage===2||stage===3&&profile.weak);
+    const profile=adaptiveProfile(state,ref);
+    let level=adaptiveTrainingLevel(state,ref,guide,stage===1||stage===2||stage===3&&profile.weak);
+    if(opt?.exam&&!profile.weak)level=2;
+    if(opt?.light)level=Math.min(level,1);
+    if(opt?.stuck.has(x.id))level=0;
     const n=seed+slot*197+offset*71+Number(x.id.match(/\d+/)[0])*7;
     const indices=[0,1,2].map(i=>(i+n)%3);
     // At most one deliberate, clearly marked spaced question for the evening (never an independent challenge).
@@ -7223,7 +7227,7 @@ function pointPlan(stage){
     pool.forEach((x,i)=>{x.rank=({先练:10,巩固:5,拓展:0}[x.level]||0)+(seed*7+i)%pool.length/pool.length;});
     for(let k=0;k<sizes[j];k++){
       const explore=stage===2&&(k%2===0||sub==="cn"&&k===1);
-      const score=x=>x.rank-(stage===2?24*(areaCount.get(x.area)||0):0)+(stage===2&&sub==="cn"&&k<2&&adaptiveSubjectStrong(state,"cn")&&!x.weak&&window.AdaptiveQuestionBank?.familyFor({pid:x.id})?300:0)+(stage===3&&x.failed===date?85:0)+(stage===3&&todayTopics.has(x.id)?15:0)
+      const score=x=>x.rank+(opt?sprintWeight(x,opt,k,stage):0)-(stage===2?24*(areaCount.get(x.area)||0):0)+(stage===2&&sub==="cn"&&k<2&&adaptiveSubjectStrong(state,"cn")&&!x.weak&&window.AdaptiveQuestionBank?.familyFor({pid:x.id})?300:0)+(stage===3&&x.failed===date?85:0)+(stage===3&&todayTopics.has(x.id)?15:0)
         +(explore&&!x.total?95:0)+(x.weak?(x.failed===date?75:65):x.ready&&!x.stable?50:!x.total?35:x.ready?20:0)
         -(stage!==3&&todayTopics.has(x.id)&&!x.weak?70:0)-(x.stable&&!x.ready?90:0)-Math.min(16,x.total);
       pool.sort((a,b)=>score(b)-score(a));
@@ -7235,7 +7239,11 @@ function pointPlan(stage){
           const verify=make(x,false,k,1,b2);if(!verify)continue;
           queue.push(adaptiveRemember(block,q));checks.push(adaptiveRemember(block,verify));
         }else queue.push(adaptiveRemember(block,q));
-        areaCount.set(x.area,(areaCount.get(x.area)||0)+1);pool.splice(ix,1);picked=true;break;
+        areaCount.set(x.area,(areaCount.get(x.area)||0)+1);
+        // Keep generators available for later days even after all static items are used.
+        if(opt&&window.AdaptiveQuestionBank?.familyFor({pid:x.id}))x.rank-=230;
+        else pool.splice(ix,1);
+        picked=true;break;
       }
       if(!picked){
         const label=stage===1?"换题试一试":stage===2?"独立挑战":"晚间回想";
@@ -7246,7 +7254,89 @@ function pointPlan(stage){
     }
   }
   queue.push(...checks);
-  if(stage===2||stage===3)scheduleRecovery(queue,stage);
+  if(!opt&&(stage===2||stage===3))scheduleRecovery(queue,stage);
+  return {date,stage,queue,index:0,solo:0,checks:0};
+}
+// Balance topic coverage without forcing a repeated question to meet a quota.
+const sprintAreas={
+  en:["词汇","拆句","完形填空","阅读理解","语法填空","词汇","阅读理解","应用写作","时态"],
+  math:["指数对数","数列","概率统计","不等式","函数","解析几何","三角"],
+  cn:["语言基础","文言文","信息阅读","作文","语言基础","文学阅读","文言文","语言运用"]
+};
+function sprintWeight(x,opt,k,stage){
+  let w=0;
+  const areas=sprintAreas[x.subj];
+  if(stage===2){
+    const offset=opt.exam?2:opt.special?0:4;
+    const area=areas[(k+offset)%areas.length];
+    if(x.area===area)w+=opt.special?112:84;
+    if(x.subj==="cn"&&area==="语言基础"&&k%8===4&&/^cn[567]$/.test(x.id))w+=55;
+  }
+  if(opt.exam){
+    if(/^(en(1[3-9]|2[01]|4[456])|math(5|7|9|17|2[349]|3[14]|4[012])|cn(1[1235789]|21|3[0-5]))$/.test(x.id))w+=210;
+    if(window.AdaptiveQuestionBank?.familyFor({pid:x.id}))w+=60;
+  }else if(stage===1){
+    if(opt.stuck.has(x.id))w+=200;
+    if(x.weak)w+=130;
+  }else{
+    const reviews={en:4,math:4,cn:2}[x.subj];
+    if(opt.special&&k<reviews&&x.ready)w+=170;
+    if(opt.special&&k>=reviews&&k<reviews*2&&x.weak)w+=130;
+    if(!opt.special&&k<Math.ceil(opt.sizes[["en","math","cn"].indexOf(x.subj)]/2)&&x.weak)w+=x.failed===opt.date?180:115;
+    if(opt.used.has(x.id))w-=110;
+  }
+  return w;
+}
+function sprintMix(plan,stage){
+  const subs=["en","math","cn"],n=plan.target,b=plan.sizes;
+  if(stage===12)return [6,6,3];
+  const goals=[Math.round(n*45/110),Math.round(n*40/110)];
+  goals.push(n-goals[0]-goals[1]);
+  const priority=subs.indexOf(window.familyPriority);
+  if(priority>=0&&n!==40){goals[priority]++;goals[priority===0?1:0]--}
+  const left=goals.map((v,j)=>v-b[j+1]-currentCoach().queue.filter(q=>q.subj===subs[j]).length);
+  // Allocate the two mixed rounds together, accounting for the actual warm-up mix.
+  const allot=(weights,count)=>{
+    const a=[0,0,0];
+    for(let i=0;i<count;i++){
+      const scores=weights.map((w,j)=>Math.max(0,w)/(a[j]+0.5));
+      a[scores.indexOf(Math.max(...scores))]++;
+    }
+    return a;
+  };
+  const total=allot(left,b[4]+b[5]),challenge=allot(total,b[4]);
+  return stage===2?challenge:total.map((v,j)=>v-challenge[j]);
+}
+function sprintRound(stage){
+  const plan=currentCoach().sprint,date=getTodayDateKey(),special=stage>=8&&stage<=10;
+  const misses=new Map(),stuck=new Set();
+  for(const a of state.attempts||[]){
+    const id=adaptiveKey(a);
+    if(a.solo&&a.right)misses.delete(id);
+    else if(!a.right)misses.set(id,(misses.get(id)||0)+1);
+  }
+  for(const [id,n] of misses)if(n>=2)stuck.add(id);
+  const light=plan.target===40,opt={date,stuck,special,light,exam:stage===11||stage===12,used:new Set()};
+  const queue=[];
+  if(special){
+    const j=stage-8,size=plan.sizes[j+1],sizes=n=>[0,1,2].map(i=>i===j?n:0);
+    const pairs=Math.min(Math.floor(size/3),[4,4,2][j]+Number(plan.target===80));
+    const paired=pointPlan(1,{...opt,sizes:sizes(pairs)}).queue;
+    opt.used=new Set(paired.map(adaptiveKey));
+    const extra=pointPlan(2,{...opt,held:paired,sizes:sizes(size-2*pairs)}).queue;
+    for(const q of extra)q.stage="专项 · 自己试";
+    // Leave other questions between the example and its independent verification.
+    queue.push(...paired.slice(0,pairs),...extra.splice(0,Math.ceil(extra.length/2)),...paired.slice(pairs),...extra);
+  }else{
+    const mixed=pointPlan(2,{...opt,sizes:sprintMix(plan,stage)}).queue;
+    if(stage===2&&!light)scheduleRecovery(mixed,stage);
+    const groups=["en","math","cn"].map(sub=>mixed.filter(q=>q.subj===sub));
+    while(groups.some(g=>g.length))for(const g of groups)if(g.length){
+      const q=g.shift();
+      if(stage!==2)q.stage=stage===12?"自愿加练":"实战进阶";
+      queue.push(q);
+    }
+  }
   return {date,stage,queue,index:0,solo:0,checks:0};
 }
 function pointCard(q){
@@ -7416,10 +7506,54 @@ function roundPlan(stage){
 }
 function currentRound(){return state.dayRound?.date===getTodayDateKey()?state.dayRound:null}
 // Shared by student and parent. Count only scheduled work, never extra drills.
+// The same Beijing-day plan drives the student and the local parent view.
+function sprintLayout(s,d){
+  const c=s.coachToday?.date===d?s.coachToday:null;
+  if(c)return c.sprint||null; // never re-plan a day already started in an older version
+  if(d<"2026-12-31"||d>"2027-01-08")return null;
+  let target=110;
+  if(d==="2026-12-31")target=80;
+  else if(d==="2027-01-01")target=90;
+  else if(d==="2027-01-08")target=40;
+  else{
+    const prev=new Date(Date.parse(d)-86400000).toISOString().slice(0,10);
+    const rows=(s.attempts||[]).filter(a=>studyDay(a)===prev);
+    const checks=rows.filter(a=>!a.guided&&!a.repeat).slice(-40);
+    const rate=checks.filter(a=>a.solo&&a.right).length/checks.length;
+    if(checks.length>=20&&rate<0.35)target=80;
+    else if(checks.length>=20&&rate<0.5||rows.length<80)target=100;
+    else if(checks.length>=35&&rate>=0.75&&rows.length>=110)target=120;
+  }
+  return sprintPlan(target);
+}
+function sprintPlan(target){
+  const sizes={
+    40:[20,5,5,4,4,2],80:[20,14,14,8,14,10],90:[20,16,16,10,16,12],
+    100:[20,18,18,12,18,14],110:[20,20,20,15,20,15],120:[20,20,20,20,20,20]
+  }[target];
+  return {target,sizes};
+}
+function sprintProgress(plan,c,r,log){
+  const ids=[0,8,9,10,2,11,6],names=["热身","英语","数学","语文","挑战","实战","纸笔"];
+  function step(id,name,size){
+    const count=id===0?c?.index:Math.max(r?.stage===id?r.index:0,log.rounds?.[id]?.done||0);
+    const done=Math.min(size,Math.max(0,Number(count)||0)),paper=id===6;
+    const text=paper?(log.paper==="今天跳过"?"已跳过":log.paper?"自报完成":"待确认"):done+"/"+size;
+    return {id,name,size,done,text,ended:paper?!!log.paper:done===size};
+  }
+  const steps=ids.map((id,i)=>step(id,names[i],plan.sizes[i]||0));
+  const total=plan.target,done=steps.reduce((a,x)=>a+x.done,0);
+  const bonus=log.bonus||log.rounds?.[12]||r?.stage===12?step(12,"自愿加练",15):null;
+  const current=steps.find(x=>!x.ended)||(bonus&&!bonus.ended?bonus:null);
+  return {steps,current,done,total,plan,bonus,score:done+" / "+total,pending:false,
+    percent:Math.round(100*done/total),left:done<total?"线上还剩 "+(total-done)+" 题":"线上主线已完成"};
+}
 function dayPath(s,d){
   const c=s.coachToday?.date===d?s.coachToday:null;
   const r=s.dayRound?.date===d?s.dayRound:null;
   const log=s.journals?.[d]||{};
+  const plan=sprintLayout(s,d);
+  if(plan)return sprintProgress(plan,c,r,log);
   const pending=!c||c.route===2&&!c.planned;
   const steps=[[0,"热身",pending?20:c.queue.length],[1,"补强",16],[2,"挑战",20],[6,"纸笔",0],[3,"晚练",7]].map(([id,name,size])=>{
     const n=id===0?c?.index:r?.stage===id?r.index:log.rounds?.[id]?.done;
@@ -7435,7 +7569,7 @@ function dayPath(s,d){
 function pathMeter(p){
   return `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px"><b>全天线上　${p.score} 题</b><span>${p.pending?p.left:p.percent+"%"}</span></div>
   <div style="height:8px;background:#cfe4dc;border-radius:9px;margin:9px 0 12px"><div style="border-radius:9px;height:100%;background:#168269;width:${p.percent}%"></div></div>
-  <div style="display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:12px;gap:2px">${p.steps.map(x=>`<div style="padding:6px 0;border-radius:9px;${p.current===x?"background:#ffedc7;color:#764509;font-weight:bold":x.ended&&x.text!=="已跳过"?"background:#def3e9;color:#11574a":""}">${x.name}<br>${x.text}</div>`).join("")}</div>`;
+  <div style="display:grid;grid-template-columns:repeat(${p.plan?4:5},1fr);text-align:center;font-size:12px;gap:3px">${p.steps.map(x=>`<div style="padding:6px 0;border-radius:9px;${p.current===x?"background:#ffedc7;color:#764509;font-weight:bold":x.ended&&x.text!=="已跳过"?"background:#def3e9;color:#11574a":""}">${x.name}<br>${x.text}</div>`).join("")}</div>${p.bonus?"<small>自愿加练 "+p.bonus.text+" 题 · 单独记录</small>":""}`;
 }
 
 function todayPath(){return dayPath(state,getTodayDateKey())}
@@ -7444,8 +7578,35 @@ function showDayCount(){
   document.getElementById("engStreakPill").textContent="全天 "+p.score;
   document.getElementById("engProgFill").style.width=p.percent+"%";
 }
+function sprintAction(p){
+  const x=p.current;
+  if(!x)return "查看今日战报";
+  if(x.id===6)return "打开纸笔任务";
+  return x.done?"继续"+x.name+" · 第 "+(x.done+1)+" 题":(x.id===0?"开始今日学习":"开始"+x.name)+" · "+x.size+" 题";
+}
+function sprintHint(p){
+  const x=p.current;
+  if(!x)return "今天辛苦啦，纸笔"+p.steps.at(-1).text+"。";
+  if(x.id===12)return "加练随时可以停，不影响今天的完成记录。";
+  if(x.id===6)return "准备纸笔，建议 "+(p.total===40?15:45)+" 分钟。";
+  const i=p.steps.indexOf(x),minutes=Math.round([15,25,30,15,25,25][i]*x.size/[20,20,20,15,20,15][i]);
+  return "第 "+(i+1)+" / 6 轮 · 约 "+minutes+" 分钟 · "+(x.done?"接着上次练":i===0?"先做 5 题":i<4?"先跟练，再自己试":"试着独立完成");
+}
+function startBonus(){
+  const p=todayPath();
+  if(!p.plan||p.current||p.bonus||p.total===40)return;
+  journal().bonus=true;saveState();renderDashboard();startDaily();
+}
 function continueDay(btn){
   const p=todayPath(),s=dailyStage();
+  if(p.plan){
+    const msg=s===5?"加练完成，今天辛苦了！":s===6?"线上主线完成，休息一下再写纸笔。":"这轮完成了！可以休息 5～10 分钟。";
+    btn.insertAdjacentHTML("beforebegin",`<div style="padding:12px 0;font-size:14px;line-height:1.8">${pathMeter(p)}<p>${msg}</p></div>`);
+    btn.textContent=sprintAction(p)+" →";
+    btn.className="btn btn-full btn-primary";
+    if(s!==5)btn.insertAdjacentHTML("afterend",'<button class="btn btn-full btn-outline" style="margin-top:9px" onclick="closeEngine()">休息一下，稍后继续</button>');
+    return;
+  }
   const text={1:"热身完成！刚才卡住的地方，接下来我陪你练。",2:"补强完成！建议休息 10 分钟，再独立试一试。",6:"挑战完成！拿出纸笔，写完再回来。",5:"线上任务完成！"+(p.steps[3].text==="已跳过"?"今天跳过了纸笔。":"今天辛苦啦。")};
   btn.insertAdjacentHTML("beforebegin",`<div style="padding:12px 0;font-size:14px;line-height:1.8">${pathMeter(p)}<p>${escapeText(petName())} · ${text[s]||"接下来一起练。"}</p></div>`);
   btn.textContent=({1:"继续补强 · 16 题",2:"准备好了，开始挑战 · 20 题",6:"打开纸笔任务",5:"看今日战报"})[s]||"继续学习";
@@ -7454,6 +7615,8 @@ function continueDay(btn){
   if(s!==5)btn.insertAdjacentHTML("afterend",'<button class="btn btn-full btn-outline" style="margin-top:9px" onclick="closeEngine()">休息一下，稍后继续</button>');
 }
 function dailyStage(){
+  const p=todayPath();
+  if(p.plan)return p.current?.id??5;
   const c=currentCoach(),r=currentRound();
   if(!c||c.index<c.queue.length)return 0;
   if(r)return r.index<r.queue.length?r.stage:r.stage===4?5:r.stage===1?2:r.stage===2?(journal().paper?3:6):5;
@@ -7477,7 +7640,7 @@ function startDaily(){
     dialog.onclose=()=>dialog.remove();
     dialog.showModal();return;
   }
-  const r=state.dayRound=currentRound()?.stage===s?currentRound():roundPlan(s);
+  const r=state.dayRound=currentRound()?.stage===s?currentRound():todayPath().plan?sprintRound(s):roundPlan(s);
   saveState();
   const queue=r.queue.slice(r.index);
   session=createBaseSession({mode:"random",coach:true,round:true,title:roundTitles[s],queue,totalFirstTry:queue.length});
@@ -7496,9 +7659,9 @@ function advanceRound(q,solo,log){
     if(r.stage===1&&r.solo>0)addGrowth(1);
   }
 }
-const roundTitles=["今天一起练","专属补强","独立挑战","晚间巩固","今晚补强","今日收工","纸笔实战","今晚补强"];
+const roundTitles=["今天一起练","专属补强","独立挑战","晚间巩固","今晚补强","今日收工","纸笔实战","今晚补强","英语专项","数学专项","语文专项","实战进阶","自愿加练"];
 function roundSummary(t){
-  return Object.entries(t.rounds||{}).map(([s,r])=>roundTitles[s]+" "+r.done+"/"+r.total+(r.checks?" · 自测独立答对 "+r.solo+"/"+r.checks:" · 跟练中")).concat(t.paper?["纸笔练习 · "+t.paper]:[]);
+  return Object.entries(t.rounds||{}).sort(([a],[b])=>[1,8,9,10,2,11,3,4,12].indexOf(+a)-[1,8,9,10,2,11,3,4,12].indexOf(+b)).map(([s,r])=>roundTitles[s]+" "+r.done+"/"+r.total+(r.checks?" · 自测独立答对 "+r.solo+"/"+r.checks:" · 跟练中")).concat(t.paper?["纸笔练习 · "+t.paper]:[]);
 }
 function paperDone(done){
   if(dailyStage()!==6)return;
@@ -7506,17 +7669,25 @@ function paperDone(done){
   saveState();renderDashboard();window.scrollTo(0,0);
   const dialog=document.getElementById("paperDialog");
   if(dialog){
+    if(todayPath().plan){
+      dialog.innerHTML='<h3>线上主线完成</h3><p>纸笔'+(done?"已记为自报完成":"已记为跳过")+'。今天辛苦啦！</p><button class="btn btn-primary btn-full" onclick="this.parentElement.close()">回到首页</button>';
+      return;
+    }
     dialog.innerHTML='<h3>'+(done?"纸笔已记为自报完成":"纸笔已记为跳过")+'</h3><p>还剩 7 题，晚些时候再来回想，看看自己记住了多少。</p><button class="btn btn-full btn-primary" onclick="this.parentElement.close();startDaily()">开始晚练 · 7 题 →</button><button class="btn btn-full btn-outline" onclick="this.parentElement.close()">休息一下，晚点继续</button>';
     dialog.scrollTop=0;
   }
 }
 function paperWork(){
   const n=coachSeed()%6+2,b=n+1;
-  return `<details open id="paperWork" style="margin:15px 0"><summary>拿出纸和笔 · 建议 60 分钟</summary>
-  <p>① 数学 20 分钟　等差数列首项 ${n}，公差 ${b}。写出第 6 项和前 6 项和，保留算式。</p>
-  <p>② 英语 15 分钟　读下面的通知。用完整英文句子回答，在哪集合、几点集合、${n+9} 岁学生要不要买票？</p>
+  const plan=todayPath().plan;
+  if(plan?.target===40)return `<details open id="paperWork"><summary>考前轻练 · 建议 15 分钟</summary>
+    <p>每科 5 分钟。数学重写一道错题的关键步骤，英语拆读一条熟悉的通知，语文列一个作文提纲。今天不增加新难题。</p>
+    <button class="btn btn-primary btn-full" onclick="paperDone(true)">我已写完并核对</button><button class="btn btn-outline btn-full" onclick="paperDone(false)">今天跳过纸笔</button></details>`;
+  return `<details open id="paperWork" style="margin:15px 0"><summary>拿出纸和笔 · 建议 ${plan?45:60} 分钟</summary>
+  <p>① 数学 ${plan?15:20} 分钟　等差数列首项 ${n}，公差 ${b}。写出第 6 项和前 6 项和，保留算式。</p>
+  <p>② 英语 ${plan?10:15} 分钟　读下面的通知。用完整英文句子回答，在哪集合、几点集合、${n+9} 岁学生要不要买票？</p>
   <p>Meet outside the library at 9:${n%6}0 am. Students under ${n+10} can enter the museum for free.</p><p>再写三句英文邮件，${["介绍中秋的季节、食品和活动","告诉老师学习困难、请教方法并道谢","告诉朋友放假时间、原因并送祝福"][coachSeed()%3]}。核对有没有漏要点、主语和动词。</p>
-  <p>③ 语文 25 分钟　以「${["一次从不会到会的经历","我学会了与人合作","那一次我守住了承诺","坚持给我带来的改变"][coachSeed()%4]}」为题写 200 字。写清困难、尝试和变化。</p>
+  <p>③ 语文 ${plan?20:25} 分钟　以「${["一次从不会到会的经历","我学会了与人合作","那一次我守住了承诺","坚持给我带来的改变"][coachSeed()%4]}」为题写 200 字。写清困难、尝试和变化。</p>
   <details><summary>写完再核对</summary>第 6 项 = ${n} + 5 × ${b} = ${n+5*b}。前 6 项和 = 6 × (${n} + ${n+5*b}) ÷ 2 = ${3*(2*n+5*b)}。<br>We meet outside the library at 9:${n%6}0 am. The student can enter for free. 年龄小于 ${n+10} 岁。<br>检查作文里有没有一个具体动作、一处细节和前后变化。</details>
   <button class="btn btn-primary btn-full" onclick="paperDone(true)">我已写完并核对</button><button class="btn btn-outline btn-full" onclick="paperDone(false)">今天跳过纸笔</button></details>`;
 }
@@ -8077,6 +8248,8 @@ function buildCoach(){
   const math=order(rotate([0,2,3,5,4,1])),cn=order(rotate([12,13,14,24,25,26]));
   for(const k of [math[0],math[1],cn[0]])add(k,2,"数学与语文");
   c.targets=[...english,math[0],math[1],cn[0]];
+  const plan=sprintLayout(state,date);
+  if(plan)c.sprint=plan;
   scheduleRecovery(c.queue,0);
   return c;
 }
@@ -8092,6 +8265,10 @@ function finishCoachPlan(c){
   }
   for(const k of Array.from(new Set([...c.help,...c.targets])).slice(0,5)){
     c.queue.push(freshCoach(c,k,3,"独立小测"));
+  }
+  if(c.sprint){
+    c.queue.length=Math.min(c.queue.length,c.sprint.sizes[0]);
+    if(c.sprint.target>80&&c.solo<=5)c.sprint=sprintPlan(80);
   }
   const tail=c.queue.slice(start);
   session.queue.push(...tail);
@@ -8196,6 +8373,9 @@ function renderScoreBoostResult(body){
 function dailyHero(){
   const s=dailyStage(),r=s===0?currentCoach():s===7?state.eveningCoach:currentRound()?.stage===s?currentRound():null;
   const p=todayPath();
+  if(p.plan)return `<div class="heroCopy"><div class="eyebrow">全天线上 ${p.score} 题</div>
+  <h1>${s===5?"线上完成":roundTitles[s]}</h1><p>${sprintHint(p)}</p>
+  <button class="mainAction" onclick="startDaily()">${sprintAction(p)}　→</button></div>`;
   const label=["第 1 步","第 2 步","第 3 步","第 5 步","今日加练","线上完成","第 4 步","今日加练"][s];
   const button=["开始今日学习","继续补强 · 16 题","开始挑战 · 20 题","开始晚练 · 7 题","开始补强","查看今日战报","打开纸笔任务","开始补强"][s];
   const desc=["先做 5 题，慢慢来","先跟我练，再自己试","休息 10 分钟再开始","回想今天学过的内容","一起再练练","今天辛苦啦","准备纸笔，约 60 分钟","一起再练练"][s];
@@ -8205,10 +8385,11 @@ function dailyHero(){
 }
 function coachCard(){
   const s=dailyStage(),c=currentCoach(),t=journal(),sheet=coachSheet(),p=todayPath();
-  const note=["热身后还有补强和挑战。随时可以停，下次从没做完的地方继续。","热身完成！先练 8 题，再换 8 题自己试。","补强完成！这次试着独立做。","最后 7 题，看看今天记住了什么。","再练一组。","线上已完成，纸笔"+p.steps[3].text+"。","挑战完成！写完纸笔还有 7 题晚练。","再练一组。"][s];
+  const note=p.plan?(p.current?.id===12||!p.current?sprintHint(p):"已完成 "+p.steps.slice(0,6).filter(x=>x.ended).length+" 轮。"+(p.total===40?"考前轻练，早点休息。":"随时可以停，下次接着练。")):["热身后还有补强和挑战。随时可以停，下次从没做完的地方继续。","热身完成！先练 8 题，再换 8 题自己试。","补强完成！这次试着独立做。","最后 7 题，看看今天记住了什么。","再练一组。","线上已完成，纸笔"+p.steps[3].text+"。","挑战完成！写完纸笔还有 7 题晚练。","再练一组。"][s];
   return `<section style="margin:12px 0;padding:14px;border-radius:20px;background:var(--card);border:1px solid #7eae9a55;font-size:14px;line-height:1.8">
   ${pathMeter(p)}
   <div style="margin-top:10px">${escapeText(petName())} · ${note}</div>
+    ${p.plan&&!p.current&&!p.bonus&&p.total!==40?'<button class="btn btn-outline btn-full" style="margin-top:10px" onclick="startBonus()">还有精力，自愿加练 15 题</button>':""}
     <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">英语随身卡　10 个词 · 3 个短语</summary>${sheet[0]}<br><b>${sheet[1]}</b></details>
   </section>`;
 }
@@ -8249,7 +8430,7 @@ function coachCard(){
           </svg>
           ${dailyHero()}
         </article>
-        ${scoreBoostCard()}
+        ${todayPath().plan&&scoreBoostCard()?'<details><summary>上次未完成的选练</summary>'+scoreBoostCard()+'</details>':scoreBoostCard()}
         ${coachCard()}
         ${petStrip()}
         <div class="todayStats">
