@@ -5439,6 +5439,7 @@ ${wear?petAccessories():""}        </g></svg>`;
           streakPill.textContent = `🔥 ${state.streak} 连击`;
         }
       }
+      if(session.scoreBoost && session.phase==="result"){ renderScoreBoostResult(body); return; }
       if(session.mode==="focus" && session.phase==="result"){ renderFocusResult(body); return; }
       // 1. 微课阶段
       if (session.phase === "lesson") {
@@ -5932,6 +5933,7 @@ ${wear?petAccessories():""}        </g></svg>`;
         renderEngine();
         return;
       }
+      if(session.scoreBoost){session.phase="result";stopStudyTimer();saveState();renderEngine();return;}
       if(session.mode==="focus"){
         state.tickets=(state.tickets||0)+1;
         session.phase="result";
@@ -7188,7 +7190,7 @@ function adaptiveReserve(subj,stage,blocked,mem,seed){
 
 function pointPlan(stage){
   const date=getTodayDateKey(),rows=pointStats(state,date),seed=coachSeed(),queue=[],checks=[],mem=adaptiveMemo(state),block=adaptiveBlock([]);
-  const sizes=stage===1?[4,3,1]:stage===2?[9,7,4]:[3,3,1],subjects=["en","math","cn"];
+  const sizes=stage===1?[4,3,1]:stage===2?[8,8,4]:[3,3,1],subjects=["en","math","cn"];
   const family=subjects.indexOf(window.familyPriority);
   if(stage===2&&family>=0){sizes[family]++;sizes[family===0?1:0]--}
   const todayTopics=new Set((state.attempts||[]).filter(a=>studyDay(a)===date).map(adaptiveKey));
@@ -7217,11 +7219,11 @@ function pointPlan(stage){
     return q;
   }
   for(const [j,sub] of subjects.entries()){
-    const pool=rows.filter(x=>x.subj===sub);
+    const pool=rows.filter(x=>x.subj===sub),areaCount=new Map();
     pool.forEach((x,i)=>{x.rank=({先练:10,巩固:5,拓展:0}[x.level]||0)+(seed*7+i)%pool.length/pool.length;});
     for(let k=0;k<sizes[j];k++){
       const explore=stage===2&&(k%2===0||sub==="cn"&&k===1);
-      const score=x=>x.rank+(stage===2&&sub==="cn"&&k<2&&adaptiveSubjectStrong(state,"cn")&&!x.weak&&window.AdaptiveQuestionBank?.familyFor({pid:x.id})?300:0)+(stage===3&&x.failed===date?85:0)+(stage===3&&todayTopics.has(x.id)?15:0)
+      const score=x=>x.rank-(stage===2?24*(areaCount.get(x.area)||0):0)+(stage===2&&sub==="cn"&&k<2&&adaptiveSubjectStrong(state,"cn")&&!x.weak&&window.AdaptiveQuestionBank?.familyFor({pid:x.id})?300:0)+(stage===3&&x.failed===date?85:0)+(stage===3&&todayTopics.has(x.id)?15:0)
         +(explore&&!x.total?95:0)+(x.weak?(x.failed===date?75:65):x.ready&&!x.stable?50:!x.total?35:x.ready?20:0)
         -(stage!==3&&todayTopics.has(x.id)&&!x.weak?70:0)-(x.stable&&!x.ready?90:0)-Math.min(16,x.total);
       pool.sort((a,b)=>score(b)-score(a));
@@ -7233,7 +7235,7 @@ function pointPlan(stage){
           const verify=make(x,false,k,1,b2);if(!verify)continue;
           queue.push(adaptiveRemember(block,q));checks.push(adaptiveRemember(block,verify));
         }else queue.push(adaptiveRemember(block,q));
-        pool.splice(ix,1);picked=true;break;
+        areaCount.set(x.area,(areaCount.get(x.area)||0)+1);pool.splice(ix,1);picked=true;break;
       }
       if(!picked){
         const label=stage===1?"换题试一试":stage===2?"独立挑战":"晚间回想";
@@ -8136,6 +8138,61 @@ function coachAdvance(q,solo,log){
     log.trail=true;state.tickets=(state.tickets||0)+(c.route===2?3:1);
   }
 }
+
+// Optional exam-focused practice. Progress is derived from the existing answer archive.
+const SCORE_BOOST_ID="2026-12-30-score";
+function scoreBoostQuestions(){
+  const rows=[
+    ["math5",2,"abs-integer-interval","已知 |2x−5|≤7，满足条件的整数 x 共有多少个？（填数字）","8","−7≤2x−5≤7，两边加5再除以2，得−1≤x≤6。整数从−1到6，共8个。","先拆绝对值，注意端点是否包含。"],
+    ["math24",2,"sequence-two-known-sum","等差数列的第3项为12，第7项为28，求前10项之和。（填数字）","220","公差=(28−12)/(7−3)=4，首项=12−2×4=4，第10项=40。前10项和=10×(4+40)/2=220。","先恢复首项和公差，再用求和公式。"],
+    ["math7",1,"quadratic-sign-integer","不等式 x²−7x+10≤0 的整数解有多少个？（填数字）","4","(x−2)(x−5)≤0，开口向上，解区间为[2,5]。整数2、3、4、5共4个。","因式分解后，画数轴确定取两根之间还是外侧。"],
+    ["math15",2,"power-mixed-expression","计算 (2⁻²×2⁵) ÷ 2² + 3⁰。（填数字）","3","同底数指数相加减：−2+5−2=1；第一项=2，非零数3的零次幂=1，所以结果为3。","先合并同底数幂，再处理零次幂。"],
+    ["math9",2,"quadratic-area-model","用24米围栏围一个长方形，四边都要围。设一边长为 x 米，另一边为12−x 米。面积最大是多少平方米？（填数字）","36","面积=x(12−x)=−(x−6)²+36，x=6时取最大值36。","把面积写成二次函数，配方找最大值。"],
+    ["math40",1,"probability-complement","袋中有4个红球、3个蓝球、2个白球，随机取一个。恰好不是红球的概率是多少？（填最简分数，如1/2）","5/9","共有9个，其中非红球有3+2=5个，概率为5/9。","先区分总体与满足事件条件的数量。"],
+    ["en3",2,"duration-question","— ____ have you been preparing for the exam? — For three weeks.（填写两个英文单词）","How long","For three weeks 表示持续时间，询问持续多久用 How long。","区分 How long（多久）与 How soon（还要多久）、When（何时）。"],
+    ["en15",2,"notice-two-constraints","NOTICE: The tour starts at 10:00. Visitors must arrive at least 15 minutes early. Tickets cost ¥12; students under 16 pay ¥6. Li is 16 and arrives at 9:50. Which is true?",["Li pays ¥12 but arrives too late.","Li pays ¥6 and arrives on time.","Li pays ¥12 and arrives on time.","Li pays ¥6 but arrives too late."],"under 16不含16岁；最迟9:45到达，9:50太晚。所以全价且迟到。","同时核对年龄边界和最迟到达时间。"],
+    ["en13",1,"cloze-turning-reason","The first experiment failed. Instead of giving up, Mia checked her notes, found the problem and tried ____. The second experiment worked.",["again","never","away","already"],"第一次失败，检查记录并找到原因；第二次成功，说明再次尝试。","联系前后两句，不只看空格前一个词。"],
+    ["en16",2,"reading-implied-attitude","A library installed a return box outside its entrance. People who leave work after closing time can now return books. The library has not changed its opening hours. What can we infer?",["The return box makes returning books more convenient.","The library is now open all night.","Readers can borrow new books from the box.","Everyone must return books at night."],"闭馆后仍能还书，但营业时间未变；只支持还书更方便。","排除范围过大或原文没有说的选项。"],
+    ["en25",1,"past-time-inflection","Yesterday, Tom ____ (write) an email to his teacher and asked for advice.（用括号内单词的正确形式填空）","wrote","Yesterday 和 asked 表明过去动作；write 的不规则过去式为 wrote。","时间词决定时态，注意不规则变化。"],
+    ["en45",2,"request-email-purpose","You are writing an email to your English teacher. You have difficulty understanding long reading passages and want advice. Which sentence best states BOTH your problem and your request?",["I find long reading passages difficult. Could you give me some advice on how to read them?","I finished my reading homework. Thank you for the book.","The exam is coming. I am writing to invite you to a party.","I can understand every passage now, so I do not need help."],"题目要求同时交代困难和请求建议；正确选项两个要点齐全。","作文先圈出题干要求，不能只表达其中一项。"],
+    ["cn19",2,"classical-full-translation","阅读短句：“客至，童子引之入室，主人乃出迎。”下列翻译最准确的是？",["客人到达，童子带他进入屋里，主人这才出来迎接。","客人离开，童子把他送出屋里，主人随后关门。","童子进入屋里，主人命令客人出去。","客人找到童子的屋子，自己出来迎接主人。"],"至是到达；引之是引领客人；乃是才。把主语、代词指向和动作顺序译完整。","先译关键词，再核对谁做了什么。"],
+    ["cn21",2,"materials-combined-inference","甲：班级开展阅读活动后，本月借书人次增加了30%。乙：本月图书馆同时延长了开放时间。依据两则材料，哪一结论最严谨？",["借书人次增加了，但不能仅据此断定是阅读活动的作用。","阅读活动一定使每个同学借书增加30%。","开放时间延长完全没有作用。","借书人次增加证明阅读能力一定提高。"],"活动和开放时间同时变化，无法排除其他因素或推出阅读能力变化。","区分事实、原因判断与未测量的结果。"],
+    ["cn34",2,"essay-evidence-link","作文论点是“真正的进步来自对失败的反思”。哪一个段落方案最能把事例和论点建立联系？",["叙述实验失败、找出错误原因、调整方法、再次成功，再说明反思如何带来改进。","列举三个成功的名人，只介绍他们的成就，不谈失败。","反复写“失败是成功之母”，不提供例子。","详细描写实验室外观，不说明失败原因或改变。"],"把失败、分析原因、改进和结果连成因果链，并回扣论点。","关键是分析事例为什么能证明论点。"]
+  ];
+  const sequence=[0,6,12,1,7,2,8,13,3,9,4,10,14,5,11];
+  return sequence.map((i,slot)=>{
+    const [pid,level,form,q,value,exp,tip]=rows[i],ref=pointList[pid],id="score1230_"+slot;
+    const ans=Array.isArray(value)?{type:"choice",opts:value,ans:0}:{type:"fill",answer:value,accept:[value]};
+    return {id,pid,subj:ref[0],tag:ref[1],q,...ans,exp,tip,stage:"提分冲刺",adaptiveLevel:level,adaptiveFamily:pid,adaptiveForm:"score1230/"+form,adaptiveStem:adaptiveNorm(q),scoreBoostId:SCORE_BOOST_ID,scoreBoostSlot:slot};
+  });
+}
+function scoreBoostRecords(){
+  const seen=new Map();
+  for(const a of [...(state.attempts||[])].sort((a,b)=>a.at-b.at)){
+    if(a.scoreBoostId===SCORE_BOOST_ID&&Number.isInteger(a.scoreBoostSlot)&&a.scoreBoostSlot>=0&&a.scoreBoostSlot<15&&!seen.has(a.scoreBoostSlot))seen.set(a.scoreBoostSlot,a);
+  }
+  return seen;
+}
+function scoreBoostCard(){
+  const done=scoreBoostRecords().size,active=getTodayDateKey()==="2026-12-30"||(done>0&&done<15);
+  if(!active)return "";
+  return '<section style="margin:12px 0;padding:14px;border-radius:20px;background:#fff5dc;border:1px solid #dfa94e;font-size:14px;line-height:1.7"><b>🎯 今晚提分冲刺 · '+done+'/15</b><p>数学6题：不等式、数列、指数、函数、概率。英语6题：阅读、完形、语法、写作要点。语文3题：文言、材料、论证。先独立做，答错看解析，不强制重刷。</p>'+
+    (done===15?'<b>本组已完成，今晚可以好好休息。</b>':'<button class="btn btn-primary btn-full" onclick="startScoreBoost()">'+(done?'继续剩余 '+(15-done)+' 题':'开始提分进阶 · 15题')+' →</button><small>自愿加练，随时暂停；先把常考题的分数拿稳。</small>')+'</section>';
+}
+function startScoreBoost(){
+  if(session)return;
+  const done=scoreBoostRecords(),queue=scoreBoostQuestions().filter(q=>!done.has(q.scoreBoostSlot));
+  if(!queue.length||getTodayDateKey()!=="2026-12-30"&&!done.size)return;
+  session=createBaseSession({mode:"random",scoreBoost:true,title:"提分进阶",queue,totalFirstTry:queue.length});
+  openEngine();
+}
+function renderScoreBoostResult(body){
+  const records=Array.from(scoreBoostRecords().values()),solo=records.filter(a=>a.solo&&a.right&&!a.guided).length,unright=records.filter(a=>!a.right).length;
+  const subjects=[["math","数学"],["en","英语"],["cn","语文"]].map(([subj,label])=>{const r=records.filter(a=>a.subj===subj);return '<p>'+label+'：独立答对 '+r.filter(a=>a.solo&&a.right&&!a.guided).length+'/'+r.length+'</p>'}).join("");
+  document.getElementById("engProgFill").style.width="100%";
+  body.innerHTML='<div class="card"><div class="eyebrow">提分冲刺 · 完成</div><h2>独立答对 '+solo+'/'+records.length+' 题</h2>'+subjects+'<p>未答对 '+unright+' 题；使用提示答对不等于独立掌握。作答已计入战报和错题记录。</p><button class="btn btn-primary btn-full" onclick="closeEngine()">完成，休息一下 →</button></div>';
+}
+
 function dailyHero(){
   const s=dailyStage(),r=s===0?currentCoach():s===7?state.eveningCoach:currentRound()?.stage===s?currentRound():null;
   const p=todayPath();
@@ -8192,6 +8249,7 @@ function coachCard(){
           </svg>
           ${dailyHero()}
         </article>
+        ${scoreBoostCard()}
         ${coachCard()}
         ${petStrip()}
         <div class="todayStats">
@@ -8279,7 +8337,7 @@ function coachCard(){
       const correct=q.type==="fill"?q.answer:q.opts?.[q.ans]??q.shuffledOpts?.find(o=>o.isCorrect)?.text;
       state.attempts ||= [];
       const eventId=globalThis.crypto?.randomUUID?.() ?? (Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2));
-      state.attempts.push({eventId,adaptiveStem:adaptiveStem(q),adaptiveFamily:q.adaptiveFamily,adaptiveForm:q.adaptiveForm,adaptiveLevel:q.adaptiveLevel,at:Date.now(),seconds:Math.max(0,Math.floor((Date.now()-session.startedAt)/1000)),repair:q.repair,later:q.later,pid:q.pid,guided:!!q.lesson,skill:q.skill??q.k,subj:q.subj,topic:q.tag||subjectLabel[q.subj]||q.id,question:String(q.q).slice(0,200),given:skip?"":String(given??"").slice(0,100),correct:String(correct??"").slice(0,120),result,solo,right});
+      state.attempts.push({eventId,scoreBoostId:q.scoreBoostId,scoreBoostSlot:q.scoreBoostSlot,adaptiveStem:adaptiveStem(q),adaptiveFamily:q.adaptiveFamily,adaptiveForm:q.adaptiveForm,adaptiveLevel:q.adaptiveLevel,at:Date.now(),seconds:Math.max(0,Math.floor((Date.now()-session.startedAt)/1000)),repair:q.repair,later:q.later,pid:q.pid,guided:!!q.lesson,skill:q.skill??q.k,subj:q.subj,topic:q.tag||subjectLabel[q.subj]||q.id,question:String(q.q).slice(0,200),given:skip?"":String(given??"").slice(0,100),correct:String(correct??"").slice(0,120),result,solo,right});
       session.evidence=evidenceRows(state).at(-1);
       session.evidence.a.repeat=session.evidence.repeat;
 
