@@ -1569,6 +1569,8 @@
     </button>
   </nav>
 
+  <link rel="stylesheet" href="math-mini.css?v=1">
+  <script src="math-mini.js?v=1"></script>
   <script defer src="adaptive-question-bank.js?v=2"></script>
   <script>
     // =========================================================================
@@ -5839,6 +5841,7 @@ ${wear?petAccessories():""}        </g></svg>`;
         session.prevPhase = session.phase;
         session.phase = "clinic";
         renderEngine();
+        window.MathMini?.offer(q,isRight);
         return;
       }
 
@@ -5862,7 +5865,9 @@ ${wear?petAccessories():""}        </g></svg>`;
       nextBtn.className = `btn btn-full ${isRight ? 'btn-green' : 'btn-red'}`;
       nextBtn.textContent = session.idx + 1 < session.queue.length ? "下一题 →" : session.coach?"继续学习 →":"查看结果 →";
       fb.scrollIntoView({block:"nearest"});
-      if(!solo){if(!session.coach||!slowLesson(q,isRight))offerTutor(q)}
+      if(!solo){
+        if(!window.MathMini?.offer(q,isRight)&&(!session.coach||!slowLesson(q,isRight)))offerTutor(q);
+      }
       else if(learningCard(q)){
         const more=document.createElement("details");
         more.innerHTML="<summary>再看一遍怎么想</summary>"+learningCard(q);
@@ -8391,6 +8396,7 @@ function coachCard(){
   <div style="margin-top:10px">${escapeText(petName())} · ${note}</div>
     ${p.plan&&!p.current&&!p.bonus&&p.total!==40?'<button class="btn btn-outline btn-full" style="margin-top:10px" onclick="startBonus()">还有精力，自愿加练 15 题</button>':""}
     <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">英语随身卡　10 个词 · 3 个短语</summary>${sheet[0]}<br><b>${sheet[1]}</b></details>
+      ${window.MathMini?.menu()||""}
   </section>`;
 }
 
@@ -8572,6 +8578,7 @@ function coachCard(){
       const english=(state.attempts||[]).filter(a=>studyDay(a)===getTodayDateKey()&&a.subj==="en"&&!a.guided);
       const r=t.recovery;
       return [...roundSummary(t),adaptiveReport(state,getTodayDateKey()),
+        ...(window.MathMini?.report()||[]),
         ...(r?[`拆步完成 ${r.done}/${r.opened} · 跳过 ${r.skip} · 当天换题独立答对 ${r.pass}/${r.tests} · 隔天独立答对 ${r.kept}/${r.later} · 精灵额外成长 +${r.bonus}`]:[]),
         ...(english.length?["今日英语独立答对 "+english.filter(a=>a.solo).length+"/"+english.length+"（排除带讲解跟练）"]:[]),
         ...(t.delayed?["隔天复习独立答对 "+t.delayedSolo+"/"+t.delayed]:[]),...(t.tutor?[`跟练答对 ${t.tutor.helped}/${t.tutor.guided} · 换题首答正确 ${t.tutor.passed}/${t.tutor.tests}`]:[]),`今日 ${t.all} 次作答 · 独立答对 ${t.solo} · 独立答错 ${t.wrong}`,

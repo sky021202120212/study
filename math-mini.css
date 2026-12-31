@@ -1,0 +1,36 @@
+/* 数学动画微课堂 */
+.mmMenu {margin-top:10px;line-height:1.8}
+.mmMenu summary {font-weight:700;cursor:pointer}
+.mmMenu button,#mathMini button {font:inherit;font-weight:700;color:#12584f;background:#fff;border:1px solid #a3cac1;border-radius:13px;padding:10px;min-height:44px;cursor:pointer}
+.mmMenu button {margin:6px 0;width:100%;display:block;text-align:left}
+.mmMenu button[data-review] {background:#e0f4ed}
+body:has(#mathMini[open]) {overflow:hidden}
+#mathMini {position:fixed;inset:0;margin:auto;padding:0;width:min(94vw,440px);max-width:none;max-height:94vh;max-height:94dvh;background:#fffefa;color:#133f39;border:0;border-radius:22px;box-shadow:0 24px 80px #09252244;overscroll-behavior:contain;text-align:left;font-size:16px;line-height:1.5;color-scheme:light}
+#mathMini::backdrop {background:#072a2ac2}
+#mathMini .mmTop,#mathMini .mmNav,#mathMini .mmOptions,#mathMini .mmSteps {display:flex;align-items:center;gap:6px}
+#mathMini .mmTop,#mathMini .mmNav {position:sticky;z-index:1;background:#fffefa;justify-content:space-between;padding:8px 14px 6px;font-size:14px}
+#mathMini .mmTop {top:0;color:#176c60}
+#mathMini .mmTop button {background:transparent;border:0;color:#526862;white-space:nowrap;padding:6px}
+#mathMini .mmSteps {margin:0 16px}
+#mathMini .mmSteps i {height:4px;flex:1;background:#dfebe7;border-radius:8px}
+#mathMini .mmSteps i.on {background:#138774}
+#mathMini .mmPage {padding:14px 16px 4px;margin:0}
+#mathMini small {color:#47625f;font-size:13px}
+#mathMini h2 {font-size:21px;color:#133f39;margin:4px 0 12px;outline:0;line-height:1.35}
+#mathMini svg {display:block;width:100%;max-height:185px;background:#edf7f2;border-radius:16px}
+#mathMini p {margin:12px 0;line-height:1.6}
+#mathMini .mmOptions {margin:8px 0}
+#mathMini .mmOptions button {flex:1;padding:10px 3px}
+#mathMini .mmNav {bottom:0;padding-bottom:12px}
+#mathMini .mmPrimary,#mathMini button.good,#mathMini button[aria-pressed=true] {background:#096758;color:white;border-color:#096758}
+#mathMini .mmPrimary {flex:1}
+#mathMini button.retry {color:#903b19;background:#ffead9;border-color:#c58458}
+#mathMini button:disabled:not(.good) {opacity:.55;cursor:default}
+#mathMini .mmNote {padding:10px 12px;background:#fff1d9;border-radius:12px;font-size:15px}
+#mathMini .mmDraw {stroke-dasharray:1;animation:mmDraw .75s ease-out both}
+@keyframes mmDraw {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){#mathMini .mmDraw{animation:none}}
+@media(max-height:660px){#mathMini svg{max-height:126px}#mathMini .mmPage{padding-top:5px}#mathMini p{margin:6px 0}}
+#mathMini .mmShow {animation:mmShow .3s ease-out both}
+@keyframes mmShow {from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#mathMini .mmShow{animation:none}}
