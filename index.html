@@ -5679,6 +5679,7 @@ ${wear?petAccessories():""}        </g></svg>`;
 
       // 7. 普通做题 / 回马枪阶段（支持选择题 + 填空题）
       const q = session.queue[session.idx];
+      if(solutionWasSeen(q))session.hinted=true;
       const total = session.coach?coachSize(activeCoach()):session.queue.length;
       const pct = Math.round(((session.coach?activeCoach().index:session.idx) / total) * 80) + 15;
       document.getElementById("engProgFill").style.width = Math.min(95, pct) + "%";
@@ -5738,10 +5739,16 @@ ${wear?petAccessories():""}        </g></svg>`;
           <div class="hint-box${guide?" reading":""}" id="qHintBox">
               ${guide?readingCard(q,guide,session.currentShuffledOpts):"<strong>先试一步</strong><br/>"+escapeText(hints[0])}
               <details><summary>再给一点提示</summary>${escapeText(hints[1])}</details>
-              <button class="btn btn-outline btn-sm" onclick="teachMe()">查看完整解析 · 记为不会</button>
+              <button class="btn btn-outline btn-sm" onclick="teachMe()">查看完整解析（不提交）</button>
           </div>
         </div>
-          <div class="confidence"><button aria-pressed="false" onclick="markUnsure(this)">我不确定</button><button onclick="teachMe()">这题不会，看看讲解</button></div>
+          <div class="confidence"><button aria-pressed="false" onclick="markUnsure(this)">我不确定</button><button onclick="teachMe()">不会？先看讲解</button></div>
+        <div id="solutionPreview" hidden style="padding:14px;margin:10px 0;background:#edf8f4;border:1px solid #9ed1c1;border-radius:12px" aria-live="polite">
+          <strong>讲解（尚未提交答案）</strong><p id="solutionText" style="white-space:pre-wrap"></p>
+          <p style="font-size:13px">可以填入或选择答案再提交；答对计为提示后答对，不是独立答对。</p>
+          <button class="btn btn-outline btn-sm" onclick="skipUnknown()">确认不会，跳过本题</button>
+        </div>
+        ${solutionWasSeen(q)?'<small style="color:var(--muted)">本题已查看过解析，答对将计为提示后答对。</small>':""}
         ${answerAreaHtml}
 
         <div class="feedback-panel" id="fbPanel">
@@ -5783,7 +5790,9 @@ ${wear?petAccessories():""}        </g></svg>`;
       let triggerClinic = false;
       if(session.coach&&q.lesson)session.hinted=true;
       const solo = isRight && !session.unsure && !session.hinted && !session.unknown;
-      document.querySelectorAll(".confidence button,#giveHint,#qHintBox button").forEach(btn=>btn.disabled=true);
+      document.querySelectorAll(".confidence button,#giveHint,#qHintBox button,#solutionPreview button").forEach(btn=>btn.disabled=true);
+      const preview=document.getElementById("solutionPreview");
+      if(preview)preview.hidden=true;
       const log = logAttempt(q,isRight,solo);
       if(session.round)advanceRound(q,solo,log);else if(session.evening)advanceEvening(q,solo,log);else if(session.coach)coachAdvance(q,solo,log);
       if(session.mode==="focus") recordFocus(q,solo,log);
@@ -8476,6 +8485,9 @@ function coachCard(){
     function escapeText(s){const span=document.createElement("span");span.textContent=String(s);return span.innerHTML;}
     function cleanAnswer(v){
       const s=String(v).normalize("NFKC").trim().toLowerCase().replace(/[−–]/g,"-").replace(/[’‘]/g,"'").replace(/\s+/g," ");
+      // 手机输入法可能自动插入空格、全角冒号或前导零；仅规范合法的时钟值。
+      const time=s.match(/^(\d{1,2})\s*:\s*(\d{1,2})$/);
+      if(time&&Number(time[1])<24&&Number(time[2])<60)return Number(time[1])+":"+time[2].padStart(2,"0");
       return /^[+-]?\d+(\.\d+)?$/.test(s) ? String(Number(s)) : s;
     }
     function markUnsure(btn){
@@ -8483,8 +8495,31 @@ function coachCard(){
       session.unsure=!session.unsure;
       btn.setAttribute("aria-pressed",String(session.unsure));
     }
+    const REVEALED_KEY="gd3_revealed_answer_v1";
+    function revealedToday(){
+      try{
+        const a=JSON.parse(localStorage.getItem(REVEALED_KEY)||"{}");
+        if(a.day===getTodayDateKey()&&Array.isArray(a.ids))return a.ids;
+      }catch(e){}
+      return [];
+    }
+    function solutionWasSeen(q){return !!q&&revealedToday().includes(q.id)}
+    function rememberSolution(q){
+      try{localStorage.setItem(REVEALED_KEY,JSON.stringify({day:getTodayDateKey(),ids:[...new Set([...revealedToday(),q.id])].slice(-240)}))}catch(e){}
+    }
     function teachMe(){
-      if(session.answered)return;
+      if(!session||session.answered)return;
+      const q=session.queue[session.idx],preview=document.getElementById("solutionPreview");
+      if(!q||!preview)return;
+      session.hinted=true;
+      rememberSolution(q);
+      const answer=q.type==="fill"?q.answer:q.opts[q.ans];
+      document.getElementById("solutionText").textContent="答案是 "+answer+"。 "+q.exp;
+      preview.hidden=false;
+      preview.scrollIntoView({block:"nearest"});
+    }
+    function skipUnknown(){
+      if(!session||session.answered)return;
       session.answered=session.unknown=true;
       const q=session.queue[session.idx];
       document.querySelectorAll("#optList button,#fillInput,#btnSubmitFill").forEach(btn=>btn.disabled=true);
