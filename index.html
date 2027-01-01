@@ -1503,7 +1503,7 @@
   <!-- ==================== 专注闯关全屏引擎 ==================== -->
   <div class="engine-overlay" id="engineOverlay">
     <div class="engine-header">
-      <button class="close-btn" onclick="closeEngine()" title="退出本关">✕</button>
+      <button class="close-btn" id="engPauseBtn" onclick="closeEngine()" title="退出本关" aria-label="退出本关">✕</button>
       <div class="engine-prog-track">
         <div class="engine-prog-fill" id="engProgFill" style="width: 0%;"></div>
       </div>
@@ -5428,6 +5428,12 @@ ${wear?petAccessories():""}        </g></svg>`;
       body.scrollTop=0;
       const streakPill = document.getElementById("engStreakPill");
       const scratchBtn = document.getElementById("btnScratchpad");
+      const pauseBtn=document.getElementById("engPauseBtn");
+      const mainDay=session.coach&&todayPath().plan&&todayPath().current?.id!==12;
+      pauseBtn.textContent=mainDay?"暂停":"✕";
+      pauseBtn.title=pauseBtn.ariaLabel=mainDay?"暂停学习，稍后从当前进度继续":"退出本关";
+      pauseBtn.style.width=mainDay?"42px":"";
+      pauseBtn.style.fontSize=mainDay?"12px":"";
       scratchBtn.style.display = (session.phase === "quiz" || session.phase === "retry" || session.phase === "exam") ? "inline-flex" : "none";
 
       if (session.phase === "exam") {
@@ -5678,7 +5684,9 @@ ${wear?petAccessories():""}        </g></svg>`;
       document.getElementById("engProgFill").style.width = Math.min(95, pct) + "%";
 
       if(session.coach)showDayCount();
-      const badgeTxt = session.phase === "retry"
+      const path=session.coach?todayPath():null;
+      const onMain=path?.plan&&path.done<path.total&&path.current?.id!==12;
+      const badgeTxt = onMain ? `📝 今日第 ${path.done+1} / ${path.total} 题` : session.phase === "retry"
         ? `⚡ 回马枪重做 (${session.idx + 1}/${total})`
         : `📝 ${session.title||"实战做题"} (${session.coach?activeCoach().index+1:session.idx+1}/${total})`;
       const parentLvl = LEVELS.find(l => l.id === q.levelId);
@@ -5720,7 +5728,7 @@ ${wear?petAccessories():""}        </g></svg>`;
 
         <div class="q-card">
           ${q.passage ? `<div class="passage-box">${escapeText(q.passage)}</div>` : ''}
-          ${session.coach?'<small style="color:var(--muted)">'+(q.stage||'精灵同行')+(q.adaptiveLevel!=null?' · '+['基础变式','迁移练习','综合挑战'][q.adaptiveLevel]:'')+' · 第 '+(activeCoach().index+1)+' / '+coachSize(activeCoach())+' 题</small>'+(q.lesson?'<p style="padding:12px;background:#71bc9826;border-radius:12px">一起学 · '+escapeText(q.lesson)+'</p>':''):''}
+          ${session.coach?'<small style="color:var(--muted)">'+(q.stage||'精灵同行')+(q.adaptiveLevel!=null?' · '+['基础变式','迁移练习','综合挑战'][q.adaptiveLevel]:'')+' · 第 '+(onMain?path.done+1:activeCoach().index+1)+' / '+(onMain?path.total:coachSize(activeCoach()))+' 题</small>'+(q.lesson?'<p style="padding:12px;background:#71bc9826;border-radius:12px">一起学 · '+escapeText(q.lesson)+'</p>':''):''}
           <div class="q-text">${q.q}</div>
             ${session.early?'<small>提前巩固不改变进度。请在 '+state.mistakes[q.id].reviewDate+' 再独立作答。</small>':""}
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
@@ -5948,7 +5956,14 @@ ${wear?petAccessories():""}        </g></svg>`;
         return;
       }
       // 若本次做题有做错且未达2次的题，触发「错题回马枪」
-      if(session.coach){closeEngine();startDaily();return;}
+      if(session.coach){
+        // 在线主线跨科、跨轮都留在答题引擎中，不触发退出或异步恢复。
+        const p=todayPath();
+        if(p.plan&&p.done<p.total&&p.current&&p.current.id!==12){
+          closeScratchpad();startDaily();return;
+        }
+        closeEngine();startDaily();return;
+      }
       if (session.missedInSession && session.missedInSession.length > 0) {
         session.phase = "retry_intro";
         renderEngine();
@@ -7587,15 +7602,15 @@ function sprintAction(p){
   const x=p.current;
   if(!x)return "查看今日战报";
   if(x.id===6)return "打开纸笔任务";
-  return x.done?"继续"+x.name+" · 第 "+(x.done+1)+" 题":(x.id===0?"开始今日学习":"开始"+x.name)+" · "+x.size+" 题";
+  if(x.id===12)return x.done?"继续自愿加练 · 第 "+(x.done+1)+" 题":"开始自愿加练 · 15 题";
+  return p.done?"继续今日学习 · 第 "+(p.done+1)+" / "+p.total+" 题":"开始今日学习 · "+p.total+" 题";
 }
 function sprintHint(p){
   const x=p.current;
   if(!x)return "今天辛苦啦，纸笔"+p.steps.at(-1).text+"。";
   if(x.id===12)return "加练随时可以停，不影响今天的完成记录。";
   if(x.id===6)return "准备纸笔，建议 "+(p.total===40?15:45)+" 分钟。";
-  const i=p.steps.indexOf(x),minutes=Math.round([15,25,30,15,25,25][i]*x.size/[20,20,20,15,20,15][i]);
-  return "第 "+(i+1)+" / 6 轮 · 约 "+minutes+" 分钟 · "+(x.done?"接着上次练":i===0?"先做 5 题":i<4?"先跟练，再自己试":"试着独立完成");
+  return "全天还剩 "+(p.total-p.done)+" 题 · 一路点下一题，随时暂停后接着学。";
 }
 function startBonus(){
   const p=todayPath();
@@ -7605,11 +7620,15 @@ function startBonus(){
 function continueDay(btn){
   const p=todayPath(),s=dailyStage();
   if(p.plan){
-    const msg=s===5?"加练完成，今天辛苦了！":s===6?"线上主线完成，休息一下再写纸笔。":"这轮完成了！可以休息 5～10 分钟。";
+    if(p.done<p.total&&p.current&&p.current.id!==12){
+      // 跟普通题完全相同的下一题按钮：不出现阶段结束、休息提示或新入口。
+      btn.textContent="下一题 →";
+      return;
+    }
+    const msg=s===5?"加练完成，今天辛苦了！":s===6?"全天线上 "+p.total+" 题已完成！接下来是纸笔任务。":"自愿加练";
     btn.insertAdjacentHTML("beforebegin",`<div style="padding:12px 0;font-size:14px;line-height:1.8">${pathMeter(p)}<p>${msg}</p></div>`);
     btn.textContent=sprintAction(p)+" →";
     btn.className="btn btn-full btn-primary";
-    if(s!==5)btn.insertAdjacentHTML("afterend",'<button class="btn btn-full btn-outline" style="margin-top:9px" onclick="closeEngine()">休息一下，稍后继续</button>');
     return;
   }
   const text={1:"热身完成！刚才卡住的地方，接下来我陪你练。",2:"补强完成！建议休息 10 分钟，再独立试一试。",6:"挑战完成！拿出纸笔，写完再回来。",5:"线上任务完成！"+(p.steps[3].text==="已跳过"?"今天跳过了纸笔。":"今天辛苦啦。")};
@@ -8379,7 +8398,7 @@ function dailyHero(){
   const s=dailyStage(),r=s===0?currentCoach():s===7?state.eveningCoach:currentRound()?.stage===s?currentRound():null;
   const p=todayPath();
   if(p.plan)return `<div class="heroCopy"><div class="eyebrow">全天线上 ${p.score} 题</div>
-  <h1>${s===5?"线上完成":roundTitles[s]}</h1><p>${sprintHint(p)}</p>
+  <h1>${s===5?"线上完成":s===6?"纸笔任务":s===12?"自愿加练":"今日学习"}</h1><p>${sprintHint(p)}</p>
   <button class="mainAction" onclick="startDaily()">${sprintAction(p)}　→</button></div>`;
   const label=["第 1 步","第 2 步","第 3 步","第 5 步","今日加练","线上完成","第 4 步","今日加练"][s];
   const button=["开始今日学习","继续补强 · 16 题","开始挑战 · 20 题","开始晚练 · 7 题","开始补强","查看今日战报","打开纸笔任务","开始补强"][s];
@@ -8390,7 +8409,7 @@ function dailyHero(){
 }
 function coachCard(){
   const s=dailyStage(),c=currentCoach(),t=journal(),sheet=coachSheet(),p=todayPath();
-  const note=p.plan?(p.current?.id===12||!p.current?sprintHint(p):"已完成 "+p.steps.slice(0,6).filter(x=>x.ended).length+" 轮。"+(p.total===40?"考前轻练，早点休息。":"随时可以停，下次接着练。")):["热身后还有补强和挑战。随时可以停，下次从没做完的地方继续。","热身完成！先练 8 题，再换 8 题自己试。","补强完成！这次试着独立做。","最后 7 题，看看今天记住了什么。","再练一组。","线上已完成，纸笔"+p.steps[3].text+"。","挑战完成！写完纸笔还有 7 题晚练。","再练一组。"][s];
+  const note=p.plan?(p.current?.id===12||!p.current?sprintHint(p):"已完成 "+p.done+" / "+p.total+" 题。"+(p.total===40?"考前轻练。":"继续下一题即可，随时暂停并续做。")):["热身后还有补强和挑战。随时可以停，下次从没做完的地方继续。","热身完成！先练 8 题，再换 8 题自己试。","补强完成！这次试着独立做。","最后 7 题，看看今天记住了什么。","再练一组。","线上已完成，纸笔"+p.steps[3].text+"。","挑战完成！写完纸笔还有 7 题晚练。","再练一组。"][s];
   return `<section style="margin:12px 0;padding:14px;border-radius:20px;background:var(--card);border:1px solid #7eae9a55;font-size:14px;line-height:1.8">
   ${pathMeter(p)}
   <div style="margin-top:10px">${escapeText(petName())} · ${note}</div>
