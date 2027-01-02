@@ -1,7 +1,7 @@
 /* Pure local generator. No storage access or network requests. */
 (function(root){
   'use strict';
-  const mapId={math15:'power',math2:'sets',cn3:'punct',cn5:'idiom',cn6:'sentence',cn7:'sentence',cn10:'order',cn11:'reading',cn13:'reading',cn15:'classical',math5:'absolute',math17:'log',math24:'sequence',math29:'vector',en3:'questionWord',en9:'speech',en13:'context',en15:'notice'};
+  const mapId={math39:'counting',math11:'functionValue',math16:'powerRules',en10:'wordClass',en16:'inference',math15:'power',math2:'sets',cn3:'punct',cn5:'idiom',cn6:'sentence',cn7:'sentence',cn10:'order',cn11:'reading',cn13:'reading',cn15:'classical',math5:'absolute',math17:'log',math24:'sequence',math29:'vector',en3:'questionWord',en9:'speech',en13:'context',en15:'notice'};
   const mapSkill={1:'power',4:'sets',12:'idiom',14:'reading',24:'sentence',25:'punct',26:'classical',0:'absolute',2:'log',3:'sequence',5:'vector',6:'where',7:'when',8:'speech',10:'where',11:'notice'};
   const names={absolute:'绝对值不等式',log:'对数',sequence:'等差数列',vector:'向量坐标',questionWord:'英语 · 疑问词',speech:'英语 · 情景应答',context:'英语 · 上下文',notice:'英语 · 通知阅读',when:'英语 · 时间问句',where:'英语 · 地点问句'};
   function familyFor(o){
@@ -35,10 +35,10 @@
       const tip='区分题目要的是某一项还是累计总数。';
       if(l===0){
         if(!f)return fill('nth',`观众席第1排有 ${a} 个座位，每往后1排多 ${d} 个。第 ${n} 排有几个座位？`,last,`从第1排到第${n}排共增加 ${n-1} 次，第${n}排有 ${a}+(${n}−1)×${d}=${last} 个。`,tip);
-        return fill('step',`一个等差数列第 1 项是 ${a}，第 ${n} 项是 ${last}。相邻两项相差多少（后一项减前一项）？`,d,`两项总共增加 ${last-a}，中间有 ${n-1} 个间隔，公差是 ${d}。`,'间隔数不等于项数。');
+        return fill('three-term-sum',`三天的阅读页数依次为 ${a}、${a+d}、${a+2*d} 页。三天共读多少页？`,3*(a+d),`相加得 ${a}+${a+d}+${a+2*d}=${3*(a+d)} 页，也可以用中间项乘3。`,tip);
       }if(l===1){
         if(!f)return fill('sum-ends',`剧场有 ${n} 排座位，各排座位数成等差数列。首排 ${a} 座，末排 ${last} 座，全场一共多少座？`,sum,`每排平均 (${a}+${last})÷2 个座位，乘 ${n} 排得 ${sum}。`,tip);
-        return fill('find-index',`小林第1天练 ${a} 次投篮，以后每天比前一天多练 ${d} 次。他在哪一天恰好练 ${last} 次？（填天数）`,n,`从 ${a} 增到 ${last} 需 ${n-1} 个间隔；第1天已经有 ${a} 次，所以是第 ${n} 天。`,'先找增加的次数，再还原天数。');
+        return fill('sum-from-difference',`小林第1天练 ${a} 次投篮，以后每天比前一天多练 ${d} 次，前 ${n} 天共练多少次？`,sum,`第 ${n} 天是 ${a}+(${n}−1)×${d}=${last} 次；前 ${n} 天和为 ${n}×(${a}+${last})÷2=${sum}。`,tip);
       }
       if(!f)return fill('reverse-total',`工坊连续 ${n} 天每天产量按等差增加。共做了 ${sum} 件，第一天 ${a} 件。最后一天做了多少件？`,last,`首末两天的产量之和为 2×${sum}÷${n}=${a+last}，末天为 ${last}。`,tip);
       return fill('sum-subwindow',`阅读计划的第1天读 ${a} 页，以后每天多 ${d} 页。从第 ${m} 天到第 ${m+3} 天（含首尾），一共读几页？`,4*(a+(m-1)*d)+6*d,`这四天首日 ${a+(m-1)*d} 页、末日 ${a+(m+2)*d} 页，四项和为首末之和的 2 倍。`,tip);
@@ -225,14 +225,61 @@
     if(l===1)return f?fill('set-overlap-range',`A={x∈Z | 1≤x≤${n}}，B={x∈Z | ${lo}≤x≤${hi}}。A∩B 有多少元素？`,c+1,`从 ${lo} 到 ${n} 含两端，共 ${c+1} 个。`,'取范围交集并含端点。'):fill('set-union-range',`A={x∈Z | 1≤x≤${n}}，B={x∈Z | ${lo}≤x≤${hi}}。A∪B 有多少元素？`,hi,`两个区间重叠，合并后从1到 ${hi}。`,'并集重合部分只算一次。');
     return f?fill('set-inclusion-exclusion',`班中有 ${n+a+c+5} 人，${n+a} 人参加绘画，${n+c} 人参加摄影，两项至少参加一项者有 ${n+a+c} 人。两项都参加者多少人？`,n,`交集=两个项目人数和−并集人数=${n}。`,'总人数不等于参加者并集。'):fill('set-complement-intersection',`全班 ${n+a+c+6} 人，参加甲活动 ${n+a} 人，参加乙活动 ${n+c} 人，两项都参加 ${n} 人。两项都不参加者多少人？`,6,'先算并集，甲+乙−共同，再用全班人数减并集。','先求至少参加一项的人数。');
   }
+  // Exam repair: new forms for the concepts that previously had only a few fixed items.
+  function examMath(k,l,f,R){
+    const a=3+R(6),b=2+R(5),c=2+R(5),n=4+R(6),x=2+R(5);
+    if(k==='counting'){
+      const tip='先判断是否同时完成、是否分先后顺序：分类相加、分步相乘，组合不计顺序。';
+      if(l===0)return f?fill('count-alternatives',`选一种交通方式：有 ${a} 条公交线路或 ${b} 条地铁线路可选，一共有多少种选择？`,a+b,`只选一种方式，分类相加：${a}+${b}=${a+b}。`,tip):fill('count-stages',`有 ${a} 种上衣和 ${b} 种裤子，各选一件，搭配方式有多少种？`,a*b,`每种上衣都能搭配 ${b} 种裤子，分步相乘：${a}×${b}=${a*b}。`,tip);
+      if(l===1)return f?fill('ordered-pair',`从 ${n} 人中选队长和副队长各一名，不可兼任，共几种选法？`,n*(n-1),`两个职务不同，先选 ${n} 人中的一人，再选剩下 ${n-1} 人中的一人，共 ${n*(n-1)} 种。`,tip):fill('unordered-pair',`从 ${n} 人中任选两人一起值日，不分先后，共多少种选法？`,n*(n-1)/2,`两人不分先后，${n}×${n-1} 中每一对计了两次，除以2得 ${n*(n-1)/2}。`,tip);
+      return f?fill('exclude-one-pair',`从 ${n} 本不同的书中选两本，不分先后，其中指定的两本不能同时选。共有多少种？`,n*(n-1)/2-1,`所有两本组合为 ${n*(n-1)/2}，去掉唯一禁止的一对，得 ${n*(n-1)/2-1}。`,tip):fill('two-routes',`从甲去乙有 ${a} 条路，从乙去丙有 ${b} 条路；甲也可直接去丙，有 ${c} 条路。只选其中一种方式，共多少条路线？`,a*b+c,`经乙是分步相乘 ${a}×${b}，与直达分类相加 ${c}，共 ${a*b+c}。`,tip);
+    }
+    if(k==='functionValue'){
+      const tip='把自变量代入正确的式子；分段式先判断属于哪个区间。';
+      if(l===0)return f?fill('linear-value',`已知 f(x)=${a}x−${b}，求 f(${x}) 的值。`,a*x-b,`代入 x=${x}，${a}×${x}−${b}=${a*x-b}。`,tip):fill('quadratic-value',`已知 f(x)=x²+${a}，求 f(−${x}) 的值。`,x*x+a,`负数代入平方要加括号，(−${x})²+${a}=${x*x+a}。`,tip);
+      if(l===1)return f?fill('piece-boundary',`f(x)=${a}x+${b}（x＜${x}），f(x)=x²−${c}（x≥${x}）。求 f(${x})。`,x*x-c,`等号属于第二段，代入得 ${x*x-c}。`,tip):fill('root-domain-edge',`函数 f(x)=√(x−${a})，使函数有意义的最小实数 x 是多少？`,a,`根号内非负：x−${a}≥0，最小值 ${a}。`,tip);
+      return f?fill('solve-value',`f(x)=${a}x+${b}，已知 f(t)=${a*x+b}，求 t。`,x,`由 ${a}t+${b}=${a*x+b}，解得 t=${x}。`,tip):fill('denominator-exclusion',`f(x)=1/(x−${a})。在整数0到 ${a+b}（含首尾）中，有多少个数能作为自变量？`,a+b,`共 ${a+b+1} 个整数，只有 x=${a} 时分母为0，去掉一个，还剩 ${a+b} 个。`,tip);
+    }
+    const tip='底数相同的幂相乘指数相加，相除相减，幂的乘方指数相乘；指数式与对数式可以互化。';
+    if(l===0)return f?fill('multiply-same-base',`计算 ${a}² × ${a}¹。`,a**3,`指数2+1=3，结果为 ${a**3}。`,tip):fill('divide-same-base',`计算 ${b}⁴ ÷ ${b}²。`,b**2,`指数4−2=2，结果为 ${b**2}。`,tip);
+    if(l===1)return f?fill('nested-power',`计算 (${b}²)² ÷ ${b}³。`,b,`指数先相乘再相减：2×2−3=1，结果 ${b}。`,tip):fill('power-to-log',`若 ${b}ˣ=${b**x}，则 log${sub(b)}${b**x} 的值是多少？`,x,`指数与对数互化，所求是底数 ${b} 的指数 ${x}。`,tip);
+    return f?fill('power-inverse',`计算 (${b}³ ÷ ${b}¹)² ÷ ${b}³。`,b,`指数 (3−1)×2−3=1，得 ${b}。`,tip):fill('power-equation',`已知 ${b}ˣ×${b}²=${b**(x+2)}，求 x。`,x,`同底数指数相等：x+2=${x+2}，因此 x=${x}。`,tip);
+  }
+  function examEnglish(k,l,f,R){
+    const people=['Mia','Leo','Amy','Ben','Lily','Tom'];
+    const name=people[R(people.length)];
+    if(k==='wordClass'){
+      const bank=[
+        ['care','careful','carefully','careless','The glass is fragile. '+name+' carried it ___.','carefully','空格修饰动词 carried，应用副词 carefully。'],
+        ['success','succeed','successful','successfully','After weeks of practice, '+name+' finally completed the task ___.','successfully','修饰 completed 的是副词。'],
+        ['beauty','beautiful','beautifully','beautify','The flowers in the garden look ___.','beautiful','look 作系动词，后接形容词作表语。'],
+        ['health','healthy','healthily','unhealthy',name+' exercises every day and eats vegetables to stay ___.','healthy','stay 后接形容词，语境强调健康。'],
+        ['decide','decision','decisive','decisively','After discussing the plan, '+name+' made a ___.','decision','a 后需要单数可数名词，make a decision 为固定搭配。'],
+        ['arrive','arrival','arriving','arrived','The class was waiting for the bus. Its ___ was delayed by traffic.','arrival','its 后需要名词，此处 arrival 指到达。']
+      ];
+      const row=bank[(l*2+f+R(bank.length))%bank.length],opts=row.slice(0,4),q=row[4],ans=row[5],exp=row[6];
+      return l===0?choice('word-class-'+bank.indexOf(row),q,ans,opts.filter(o=>o!==ans),exp,'看空格修饰什么，先判断所需词性。',R):fill('word-class-'+bank.indexOf(row),q+'（从 '+opts.join(' / ')+' 中选一个词填空）',ans,exp,'先找句子结构，再结合上下文。');
+    }
+    const bank=[
+      ['The school opens its computer room after class so students without computers at home can finish their projects.','What is the most likely purpose?','To help more students complete their work.',['To stop students using computers.','To replace all classes with projects.','To make everyone buy a computer.'],'开放电脑室的对象是家里没有电脑的学生，目的是帮助他们完成项目。'],
+      [name+' arrived at the library just as it closed. A return box stood outside, and '+name+' placed the book inside.','What can we infer?','Books can be returned after closing time.',['The library stayed open all night.','The book was bought at the library.','Borrowing books is no longer possible.'],'闭馆后仍能将书放进还书箱，可以推断可在闭馆后还书。'],
+      ['The bus was full. When an older passenger got on, '+name+' stood up and offered a seat.','What does '+name+'’s action show?','Consideration for others.',['Fear of buses.','A dislike of older people.','A wish to leave the bus.'],'主动让座这个明确动作表明体谅他人。'],
+      ['The town planted trees along the road. On hot days, more people chose to walk there because the path was shaded.','Why did more people walk there?','The trees made the path more comfortable.',['Cars were banned everywhere.','All shops closed early.','The road became shorter.'],'原文给出原因 because the path was shaded，树荫让步行更舒适。'],
+      [name+' tried a recipe twice. The first cake was too dry. After adding more milk, the second cake was softer.','What helped improve the cake?','Changing the amount of milk.',['Making the oven colder.','Using less milk.','Buying a different cake.'],'第二次多加牛奶后变软，唯一有依据的改变是牛奶用量。'],
+      ['The sign said “Please speak quietly near the reading room.” '+name+' lowered their voice before walking past.','What is supported by the passage?','The sign reminds people not to disturb readers.',['Talking is banned throughout the building.','The reading room is empty.','Visitors must leave immediately.'],'标识仅要求在阅览室附近小声，不支持全楼禁言等扩大范围的说法。']
+    ];
+    const row=bank[(l*2+f+R(bank.length))%bank.length],idx=bank.indexOf(row);
+    return choice('evidence-'+idx,row[0]+' '+row[1],row[2],row[3],row[4],'必须有原文事实支持，排除把范围扩大或凭空猜测的选项。',R);
+  }
   function generate(o={}){
     const k=familyFor(o);if(!k)return null;
     const l=Math.max(0,Math.min(2,Number(o.difficulty)||0))|0;
     const seed=String(o.seed??0), attempt=Number.isFinite(+o.attempt)?Math.abs(Math.trunc(+o.attempt)):0;
     const R=random([k,l,seed,attempt].join('|')),f=(hash(k+seed)+attempt)%2;
     const isCN=Object.hasOwn(cnRows,k),extra=k==='power'||k==='sets';
-    const maths=extra||['absolute','sequence','vector','log'].includes(k);
-    const q=isCN?chinese(k,l,f,R):extra?extraMath(k,l,f,R):maths?math(k,l,f,R):english(k,l,f,R);
+    const examM=['counting','functionValue','powerRules'].includes(k),examE=['wordClass','inference'].includes(k);
+    const maths=extra||examM||['absolute','sequence','vector','log'].includes(k);
+    const q=examM?examMath(k,l,f,R):examE?examEnglish(k,l,f,R):isCN?chinese(k,l,f,R):extra?extraMath(k,l,f,R):maths?math(k,l,f,R):english(k,l,f,R);
     if(!q)return null;
     if(q.type==='fill' && /^-?\d+$/.test(q.answer)) q.q+='（只填数字，负数保留负号）';
     const family=k,form=k+'/'+q.form,difficulty=l;

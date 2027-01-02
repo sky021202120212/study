@@ -1571,7 +1571,7 @@
 
   <link rel="stylesheet" href="math-mini.css?v=1">
   <script src="math-mini.js?v=1"></script>
-  <script defer src="adaptive-question-bank.js?v=2"></script>
+  <script defer src="adaptive-question-bank.js?v=3"></script>
   <script>
     // =========================================================================
     // 0. 游戏化即时反馈引擎：零依赖 Web Audio 合成音效 + 彩带粒子爆发
@@ -7168,13 +7168,20 @@ function adaptiveTrainingLevel(s,ref,guide,test){
 function adaptiveEvidenceSummary(s,date){
   return adaptiveMemo(s).days.get(date)||{fresh:{n:0,solo:0},repeat:{n:0,solo:0},hinted:{n:0,right:0},transfer:{n:0,solo:0},guided:0};
 }
+function scoreRepairReport(s,d){
+  const a=(s.attempts||[]).filter(x=>studyDay(x)===d&&x.scoreRepairRole);
+  if(!a.length)return "";
+  const v=a.filter(x=>x.scoreRepairRole==="verify"),r=a.filter(x=>x.scoreRepairRole==="recall"),g=a.filter(x=>x.scoreRepairRole==="guide");
+  const independent=x=>x.right===true&&x.solo===true&&!x.guided;
+  return "错因跟练 "+g.length+" 次 · 换问法独立答对 "+v.filter(independent).length+"/"+v.length+" · 隔天复测独立答对 "+r.filter(independent).length+"/"+r.length;
+}
 function adaptiveReport(s,d){
   const x=adaptiveEvidenceSummary(s,d);
   return "新题独立答对 "+x.fresh.solo+"/"+x.fresh.n+"　原题再做独立答对 "+x.repeat.solo+"/"+x.repeat.n+
     "\n主动用提示 "+x.hinted.n+" 次（提示后答对 "+x.hinted.right+"）　带讲解跟练 "+x.guided+" 次"+
     "\n换问法新题独立答对 "+x.transfer.solo+"/"+x.transfer.n+"（新版记录，已练考点首次出现的变式；与新题统计交叉，不是考试分数）";
 }
-function adaptivePick(ref,stage,difficulty,seed,blocked,mem){
+function adaptivePick(ref,stage,difficulty,seed,blocked,mem,excludeForms=null){
   const factory=window.AdaptiveQuestionBank?.generate;if(!factory)return null;
   let best,penalty=1e6; const lastForms=new Set((blocked.forms||[]).slice(-4));
   const history=mem.profile.get(adaptiveKey(ref));
@@ -7185,6 +7192,7 @@ function adaptivePick(ref,stage,difficulty,seed,blocked,mem){
     const stem=adaptiveStem(v);
     if(blocked.has(stem)||adaptiveWasSeen(v,mem))continue;
     const family=v.family||adaptiveKey(ref),form=v.form||adaptiveShape(v);
+    if(excludeForms?.has(form))continue;
     const cost=Number(lastForms.has(form))*32+Number(!!history?.allForms?.has(form))*6+Number(difficulty>0&&v.type!=="fill")*2;
     if(cost<penalty){
       best={...v, ...(ref.pid?{pid:ref.pid}:{}), ...(Number.isInteger(ref.skill)?{skill:ref.skill}:{}),stage:ref.stage,adaptiveLevel:difficulty,adaptiveForm:form,adaptiveFamily:family,adaptiveStem:stem};penalty=cost;
@@ -7224,7 +7232,7 @@ function pointPlan(stage,opt=null){
   if(!opt&&stage===2&&family>=0){sizes[family]++;sizes[family===0?1:0]--}
   const todayTopics=new Set((state.attempts||[]).filter(a=>studyDay(a)===date).map(adaptiveKey));
   let oldSlotUsed=false;
-  function make(x,guide,slot,offset,held){
+  function make(x,guide,slot,offset,held,excludeForms=null){
     const label=guide?"拆开学":stage===1?"换题试一试":stage===2?"独立挑战":"晚间回想";
     const ref={pid:x.id,subj:x.subj,tag:x.name,stage:label};
     const profile=adaptiveProfile(state,ref);
@@ -7243,10 +7251,10 @@ function pointPlan(stage,opt=null){
         }
       }
     }
-    let q=adaptivePick(ref,stage,level,n,held,mem);
+    let q=adaptivePick(ref,stage,level,n,held,mem,excludeForms);
     if(!q){for(const i of indices){
       const candidate=pointQuestion(x,i,stage,guide);
-      if(!adaptiveWasSeen(candidate,mem)&&!held.has(adaptiveStem(candidate))){q=candidate;break;}
+      if(!adaptiveWasSeen(candidate,mem)&&!held.has(adaptiveStem(candidate))&&!excludeForms?.has(adaptiveShape(candidate))){q=candidate;break;}
     }}
     if(q&&guide)q.lesson=q.adaptiveLevel!==undefined?q.tip+" "+q.exp:q.lesson;
     return q;
@@ -7265,7 +7273,7 @@ function pointPlan(stage,opt=null){
         const x=pool[ix],q=make(x,stage===1,k,0,block);if(!q)continue;
         if(stage===1){
           const b2=new Set(block);b2.forms=block.forms.slice();adaptiveRemember(b2,q);
-          const verify=make(x,false,k,1,b2);if(!verify)continue;
+          const verify=make(x,false,k,1,b2,new Set([q.adaptiveForm||adaptiveShape(q)]));if(!verify)continue;
           queue.push(adaptiveRemember(block,q));checks.push(adaptiveRemember(block,verify));
         }else queue.push(adaptiveRemember(block,q));
         areaCount.set(x.area,(areaCount.get(x.area)||0)+1);
@@ -7301,6 +7309,10 @@ function sprintWeight(x,opt,k,stage){
     if(x.area===area)w+=opt.special?112:84;
     if(x.subj==="cn"&&area==="语言基础"&&k%8===4&&/^cn[567]$/.test(x.id))w+=55;
   }
+  if(opt.special && stage===1){
+    const priorities=x.subj==="en"?["en10","en13","en15","en16","en3"]:x.subj==="math"?["math24","math39","math11","math16","math17","math5","math3"]:[];
+    if(priorities.includes(x.id)&&x.weak)w+=110;
+  }
   if(opt.exam){
     if(/^(en(1[3-9]|2[01]|4[456])|math(5|7|9|17|2[349]|3[14]|4[012])|cn(1[1235789]|21|3[0-5]))$/.test(x.id))w+=210;
     if(window.AdaptiveQuestionBank?.familyFor({pid:x.id}))w+=60;
@@ -7319,7 +7331,7 @@ function sprintWeight(x,opt,k,stage){
 function sprintMix(plan,stage){
   const subs=["en","math","cn"],n=plan.target,b=plan.sizes;
   if(stage===12)return [6,6,3];
-  const goals=[Math.round(n*45/110),Math.round(n*40/110)];
+  const goals=n===80?[32,32]:[Math.round(n*45/110),Math.round(n*40/110)];
   goals.push(n-goals[0]-goals[1]);
   const priority=subs.indexOf(window.familyPriority);
   if(priority>=0&&n!==40){goals[priority]++;goals[priority===0?1:0]--}
@@ -7335,6 +7347,97 @@ function sprintMix(plan,stage){
   };
   const total=allot(left,b[4]+b[5]),challenge=allot(total,b[4]);
   return stage===2?challenge:total.map((v,j)=>v-challenge[j]);
+}
+// Score-focused repair is derived from answer history. No migration, no additional question count.
+// A guided answer / a revealed solution is learning, not independent mastery.
+function scoreKey(a){
+  if(!a.pid&&(a.skill===7||a.k===7||a.adaptiveFamily==="when"||/时间问句|开始和结束时间/.test(a.topic||a.tag||"")))return "clock";
+  return adaptiveKey(a);
+}
+function scoreEvidence(s,date){
+  const out=new Map(),seen=new Set(),cut=new Date(Date.parse(date)-4*86400000).toISOString().slice(0,10);
+  for(const a of [...(s.attempts||[])].sort((a,b)=>a.at-b.at)){
+    const stem=adaptiveStem(a),repeat=a.repeat===true||seen.has(stem);seen.add(stem);
+    const day=studyDay(a),key=scoreKey(a);
+    if(!key||day<cut||day>date||repeat||a.guided||!String(a.given??"").trim()||a.result==="不会或空白")continue;
+    if(!a.right&&!["独立答错","不确定","用提示"].includes(a.result))continue;
+    const row=out.get(key)||{key,subj:a.subj,misses:0,forms:new Set(),days:new Set(),lastMiss:"",last:"",lastSolo:"",hinted:0};
+    row.last=day;
+    if(a.solo===true&&a.right===true&&a.result==="独立答对"){
+      row.forms.add(a.adaptiveForm||adaptiveShape(a));row.days.add(day);row.lastSolo=day;
+      // Two genuinely different forms on different days following the last miss.
+      if(row.forms.size>=2&&row.days.size>=2){row.misses=0;row.hinted=0;row.lastMiss="";}
+    }else{
+      row.misses++;row.hinted+=Number(a.result==="用提示");
+      row.lastMiss=day;row.forms.clear();row.days.clear();
+    }
+    out.set(key,row);
+  }
+  return out;
+}
+function scoreRef(key,label){
+  if(key==="clock")return {skill:7,tag:"时间问句",subj:"en",stage:label};
+  const x=pointList[key];
+  return x?{pid:key,tag:x[1],subj:x[0],stage:label}:null;
+}
+function scoreFresh(key,level,role,queue,seed,excludeForms=null){
+  const labels={guide:"错因补强 · 跟着做",verify:"错因补强 · 换问法独立试",recall:"隔天复测 · 先独立作答"};
+  const ref=scoreRef(key,labels[role]);if(!ref)return null;
+  const q=adaptivePick(ref,role==="guide"?1:2,level,seed,adaptiveBlock(queue),adaptiveMemo(state),excludeForms);
+  if(!q)return null;
+  q.scoreRepairKey=key;q.scoreRepairRole=role;
+  if(role==="guide")q.lesson=q.tip+" "+q.exp;
+  return q;
+}
+function scoreSlots(queue,start,subj,key){
+  // Replace only untouched, same-subject independent slots; never touch an existing remedy or example.
+  return queue.map((q,i)=>({q,i})).filter(({q,i})=>i>=start&&q.subj===subj&&!q.lesson&&!q.repair&&!q.dueReview&&!q.recall&&!q.scoreRepairRole&&!String(q.stage||"").includes("换题试一试")).sort((a,b)=>Number(scoreKey(b.q)===key)-Number(scoreKey(a.q)===key)||a.i-b.i).map(x=>x.i);
+}
+function scorePair(queue,start,key,seed){
+  const ref=scoreRef(key,"");if(!ref)return false;
+  const slots=scoreSlots(queue,start,ref.subj,key);
+  let pair=null;
+  for(const i of slots){const j=slots.filter(j=>j>=i+2).sort((a,b)=>a-b)[0];if(j!=null){pair=[i,j];break}}
+  if(!pair)return false;
+  const guide=scoreFresh(key,0,"guide",queue,seed);if(!guide)return false;
+  const verify=scoreFresh(key,1,"verify",[...queue,guide],seed+113,new Set([guide.adaptiveForm]));
+  if(!verify)return false;
+  queue[pair[0]]=guide;queue[pair[1]]=verify;
+  return true;
+}
+function scorePrepareRound(queue,stage,date){
+  if(date<"2027-01-02"||date>"2027-01-07"||![8,9,10,2].includes(stage))return;
+  const rows=[...scoreEvidence(state,date).values()].filter(x=>x.misses>=2&&scoreRef(x.key,"")&&window.AdaptiveQuestionBank?.familyFor(scoreRef(x.key,"")));
+  const priority=key=>key==="clock"?5:["en10","en13","en15","en16","math24","math39","math11","math16","math17","math5"].includes(key)?2:0;
+  rows.sort((a,b)=>b.misses+priority(b.key)-a.misses-priority(a.key));
+  const used=new Set();
+  for(const x of rows){
+    if(used.has(x.subj)||!queue.some(q=>q.subj===x.subj))continue;
+    const takenToday=(state.attempts||[]).some(a=>studyDay(a)===date&&a.scoreRepairKey===x.key);
+    if(takenToday||queue.some(q=>q.scoreRepairKey===x.key))continue;
+    const seed=coachSeed()+stage*997+rows.indexOf(x)*61;
+    if(x.lastMiss<date && x.lastSolo!==date){
+      const slot=scoreSlots(queue,0,x.subj,x.key).sort((a,b)=>a-b)[0];
+      if(slot==null)continue;
+      const recall=scoreFresh(x.key,x.key==="clock"?0:1,"recall",queue,seed,x.forms);
+      if(!recall)continue;
+      queue[slot]=recall;used.add(x.subj);
+    }else if(x.lastMiss===date&&scorePair(queue,0,x.key,seed))used.add(x.subj);
+  }
+}
+function scoreAdaptRound(r,q,solo){
+  if(!r.scorePolicy||![8,9,10,2].includes(r.stage)||solo||q.lesson||q.scoreRepairRole==="guide"||q.scoreRepairRole==="verify")return;
+  if(r.date<"2027-01-02"||r.date>"2027-01-07")return;
+  const key=scoreKey(q),x=scoreEvidence(state,r.date).get(key);
+  if(!x||x.misses<2||!scoreRef(key,""))return;
+  // At most one extra pair per subject in each section. Retain broad knowledge coverage.
+  if(r.queue.some(z=>z.scoreRepairRole==="guide"&&z.subj===q.subj))return;
+  if(r.queue.slice(r.index).some(z=>z.lesson&&scoreKey(z)===key||z.scoreRepairKey===key))return;
+  if((state.attempts||[]).some(a=>studyDay(a)===r.date&&a.scoreRepairKey===key&&a.scoreRepairRole==="verify"))return;
+  if(scorePair(r.queue,r.index,key,coachSeed()+r.stage*997+r.index*131)){
+    const offset=r.index-(session.idx+1);
+    for(let i=r.index;i<r.queue.length;i++)session.queue[i-offset]=r.queue[i];
+  }
 }
 function sprintRound(stage){
   const plan=currentCoach().sprint,date=getTodayDateKey(),special=stage>=8&&stage<=10;
@@ -7366,7 +7469,8 @@ function sprintRound(stage){
       queue.push(q);
     }
   }
-  return {date,stage,queue,index:0,solo:0,checks:0};
+  scorePrepareRound(queue,stage,date);
+  return {date,stage,queue,index:0,solo:0,checks:0,scorePolicy:date>="2027-01-02"&&date<="2027-01-07"};
 }
 function pointCard(q){
   if(q.adaptiveLevel!=null)return adaptiveFeedback(q);
@@ -7544,15 +7648,7 @@ function sprintLayout(s,d){
   if(d==="2026-12-31")target=80;
   else if(d==="2027-01-01")target=90;
   else if(d==="2027-01-08")target=40;
-  else{
-    const prev=new Date(Date.parse(d)-86400000).toISOString().slice(0,10);
-    const rows=(s.attempts||[]).filter(a=>studyDay(a)===prev);
-    const checks=rows.filter(a=>!a.guided&&!a.repeat).slice(-40);
-    const rate=checks.filter(a=>a.solo&&a.right).length/checks.length;
-    if(checks.length>=20&&rate<0.35)target=80;
-    else if(checks.length>=20&&rate<0.5||rows.length<80)target=100;
-    else if(checks.length>=35&&rate>=0.75&&rows.length>=110)target=120;
-  }
+  else target=80; // 考前提分：新的一天不因昨天未做完而加量。
   return sprintPlan(target);
 }
 function sprintPlan(target){
@@ -7621,9 +7717,10 @@ function sprintHint(p){
   if(x.id===6)return "准备纸笔，建议 "+(p.total===40?15:45)+" 分钟。";
   return "全天还剩 "+(p.total-p.done)+" 题 · 一路点下一题，随时暂停后接着学。";
 }
+function scoreCappedDay(){const d=getTodayDateKey();return d>="2027-01-02"&&d<="2027-01-07"}
 function startBonus(){
   const p=todayPath();
-  if(!p.plan||p.current||p.bonus||p.total===40)return;
+  if(!p.plan||p.current||p.bonus||p.total===40||scoreCappedDay())return;
   journal().bonus=true;saveState();renderDashboard();startDaily();
 }
 function continueDay(btn){
@@ -7687,6 +7784,7 @@ function advanceRound(q,solo,log){
   log.rounds ||= {};
   const done=r.index===r.queue.length;
   log.rounds[r.stage]={done:r.index,total:r.queue.length,solo:r.solo,checks:r.checks};
+  if(!done)scoreAdaptRound(r,q,solo);
   if(done){
     state.tickets+=r.stage===2?2:1;
     if(r.stage===1&&r.solo>0)addGrowth(1);
@@ -8422,7 +8520,7 @@ function coachCard(){
   return `<section style="margin:12px 0;padding:14px;border-radius:20px;background:var(--card);border:1px solid #7eae9a55;font-size:14px;line-height:1.8">
   ${pathMeter(p)}
   <div style="margin-top:10px">${escapeText(petName())} · ${note}</div>
-    ${p.plan&&!p.current&&!p.bonus&&p.total!==40?'<button class="btn btn-outline btn-full" style="margin-top:10px" onclick="startBonus()">还有精力，自愿加练 15 题</button>':""}
+    ${p.plan&&!p.current&&!p.bonus&&p.total!==40&&!scoreCappedDay()?'<button class="btn btn-outline btn-full" style="margin-top:10px" onclick="startBonus()">还有精力，自愿加练 15 题</button>':""}
     <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">英语随身卡　10 个词 · 3 个短语</summary>${sheet[0]}<br><b>${sheet[1]}</b></details>
       ${window.MathMini?.menu()||""}
   </section>`;
@@ -8578,7 +8676,7 @@ function coachCard(){
       const correct=q.type==="fill"?q.answer:q.opts?.[q.ans]??q.shuffledOpts?.find(o=>o.isCorrect)?.text;
       state.attempts ||= [];
       const eventId=globalThis.crypto?.randomUUID?.() ?? (Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2));
-      state.attempts.push({eventId,scoreBoostId:q.scoreBoostId,scoreBoostSlot:q.scoreBoostSlot,adaptiveStem:adaptiveStem(q),adaptiveFamily:q.adaptiveFamily,adaptiveForm:q.adaptiveForm,adaptiveLevel:q.adaptiveLevel,at:Date.now(),seconds:Math.max(0,Math.floor((Date.now()-session.startedAt)/1000)),repair:q.repair,later:q.later,pid:q.pid,guided:!!q.lesson,skill:q.skill??q.k,subj:q.subj,topic:q.tag||subjectLabel[q.subj]||q.id,question:String(q.q).slice(0,200),given:skip?"":String(given??"").slice(0,100),correct:String(correct??"").slice(0,120),result,solo,right});
+      state.attempts.push({eventId,scoreBoostId:q.scoreBoostId,scoreBoostSlot:q.scoreBoostSlot,scoreRepairKey:q.scoreRepairKey,scoreRepairRole:q.scoreRepairRole,adaptiveStem:adaptiveStem(q),adaptiveFamily:q.adaptiveFamily,adaptiveForm:q.adaptiveForm,adaptiveLevel:q.adaptiveLevel,at:Date.now(),seconds:Math.max(0,Math.floor((Date.now()-session.startedAt)/1000)),repair:q.repair,later:q.later,pid:q.pid,guided:!!q.lesson,skill:q.skill??q.k,subj:q.subj,topic:q.tag||subjectLabel[q.subj]||q.id,question:String(q.q).slice(0,200),given:skip?"":String(given??"").slice(0,100),correct:String(correct??"").slice(0,120),result,solo,right});
       session.evidence=evidenceRows(state).at(-1);
       session.evidence.a.repeat=session.evidence.repeat;
 
@@ -8631,7 +8729,7 @@ function coachCard(){
       const t=journal(),k=t.check??focusDue()[0]??0;
       const english=(state.attempts||[]).filter(a=>studyDay(a)===getTodayDateKey()&&a.subj==="en"&&!a.guided);
       const r=t.recovery;
-      return [...roundSummary(t),adaptiveReport(state,getTodayDateKey()),
+      return [...roundSummary(t),adaptiveReport(state,getTodayDateKey()),...([scoreRepairReport(state,getTodayDateKey())].filter(Boolean)),
         ...(window.MathMini?.report()||[]),
         ...(r?[`拆步完成 ${r.done}/${r.opened} · 跳过 ${r.skip} · 当天换题独立答对 ${r.pass}/${r.tests} · 隔天独立答对 ${r.kept}/${r.later} · 精灵额外成长 +${r.bonus}`]:[]),
         ...(english.length?["今日英语独立答对 "+english.filter(a=>a.solo).length+"/"+english.length+"（排除带讲解跟练）"]:[]),
