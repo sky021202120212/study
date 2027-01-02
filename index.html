@@ -1569,8 +1569,8 @@
     </button>
   </nav>
 
-  <link rel="stylesheet" href="math-mini.css?v=1">
-  <script src="math-mini.js?v=1"></script>
+  <link rel="stylesheet" href="math-mini.css?v=2">
+  <script src="math-mini.js?v=2"></script>
   <script defer src="adaptive-question-bank.js?v=3"></script>
   <script>
     // =========================================================================
@@ -5944,8 +5944,9 @@ ${wear?petAccessories():""}        </g></svg>`;
       nextQuestion();
     }
 
-    function nextQuestion() {
+    function nextQuestion(resuming=false) {
       if (!session || session.locked || (session.coach&&!session.answered)) return;
+      if(!resuming&&session.coach&&session.idx+1<session.queue.length&&journal().all%5===0&&window.MathMini?.reviewBefore(()=>nextQuestion(true)))return;
       session.answered = false;
       session.unknown=session.unsure=session.hinted=false; session.given="";
       session.currentShuffledOpts = null;
@@ -7756,7 +7757,8 @@ function dailyStage(){
   }
   return 1;
 }
-function startDaily(){
+function startDaily(fromHome=false){
+  if(fromHome&&window.MathMini?.reviewBefore(()=>startDaily()))return;
   const s=dailyStage();
   if(s===0)return startCoach();
   if(s===7)return startEvening();
@@ -8506,13 +8508,13 @@ function dailyHero(){
   const p=todayPath();
   if(p.plan)return `<div class="heroCopy"><div class="eyebrow">全天线上 ${p.score} 题</div>
   <h1>${s===5?"线上完成":s===6?"纸笔任务":s===12?"自愿加练":"今日学习"}</h1><p>${sprintHint(p)}</p>
-  <button class="mainAction" onclick="startDaily()">${sprintAction(p)}　→</button></div>`;
+  <button class="mainAction" onclick="startDaily(true)">${sprintAction(p)}　→</button></div>`;
   const label=["第 1 步","第 2 步","第 3 步","第 5 步","今日加练","线上完成","第 4 步","今日加练"][s];
   const button=["开始今日学习","继续补强 · 16 题","开始挑战 · 20 题","开始晚练 · 7 题","开始补强","查看今日战报","打开纸笔任务","开始补强"][s];
   const desc=["先做 5 题，慢慢来","先跟我练，再自己试","休息 10 分钟再开始","回想今天学过的内容","一起再练练","今天辛苦啦","准备纸笔，约 60 分钟","一起再练练"][s];
   return `<div class="heroCopy"><div class="eyebrow">全天线上 ${p.score} 题</div>
   <h1>${s===5?"线上完成":roundTitles[s]}</h1><p>${label} · ${r?.index?"接着上次练":desc}</p>
-  <button class="mainAction" onclick="startDaily()">${r?.index?"继续第 "+(r.index+1)+" 题":button}　→</button></div>`;
+  <button class="mainAction" onclick="startDaily(true)">${r?.index?"继续第 "+(r.index+1)+" 题":button}　→</button></div>`;
 }
 function coachCard(){
   const s=dailyStage(),c=currentCoach(),t=journal(),sheet=coachSheet(),p=todayPath();
@@ -8615,6 +8617,7 @@ function coachCard(){
       document.getElementById("solutionText").textContent="答案是 "+answer+"。 "+q.exp;
       preview.hidden=false;
       preview.scrollIntoView({block:"nearest"});
+      window.MathMini?.help(q);
     }
     function skipUnknown(){
       if(!session||session.answered)return;

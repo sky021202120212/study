@@ -34,3 +34,8 @@ body:has(#mathMini[open]) {overflow:hidden}
 #mathMini .mmShow {animation:mmShow .3s ease-out both}
 @keyframes mmShow {from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#mathMini .mmShow{animation:none}}
+
+#mathMini .mmTip {border-left:4px solid #138774;padding:6px 10px;background:#edf7f2}
+#mathMini.mmSlow .mmDraw {animation-duration:1s}
+#mathMini.mmSlow .mmShow {animation-duration:.65s}
+#mathMini .mmPage {overflow-wrap:anywhere}
